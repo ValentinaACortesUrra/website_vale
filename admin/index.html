@@ -706,6 +706,45 @@
             border-radius: 0 6px 6px 0;
         }
 
+        /* ── Section switch (News & Media / Publications & presentations) ── */
+        .section-nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+            padding-right: 220px;
+        }
+
+        .section-nav a {
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1px solid var(--grey-100);
+            color: var(--grey-500);
+            text-decoration: none;
+            transition: border-color var(--transition), color var(--transition);
+        }
+
+        .section-nav a:hover {
+            border-color: var(--terracotta-light);
+            color: var(--ink);
+        }
+
+        .section-nav a[aria-current="page"] {
+            background: var(--sidebar-bg);
+            border-color: var(--sidebar-bg);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .section-nav {
+                padding-right: 0;
+            }
+        }
+
         [hidden] {
             display: none !important;
         }
@@ -743,6 +782,11 @@
 
         <!-- ══════════ ADMIN (only shown after the key has been checked) ══════════ -->
         <div id="app" hidden>
+
+            <nav class="section-nav" data-i18n-aria="nav.aria">
+                <a href="./" aria-current="page" data-i18n="nav.news"></a>
+                <a href="publications.html" data-i18n="nav.pubs"></a>
+            </nav>
 
             <header class="admin-header">
                 <div class="admin-eyebrow" data-i18n="eyebrow">Website admin</div>
@@ -950,6 +994,9 @@
                 eyebrow: 'Website admin',
                 h1: 'News & Media',
                 intro: 'Add new items to the News & Media page, or edit and delete existing ones. The preview shows exactly how a card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page (the image you\'ll need to choose again).',
+                'nav.aria': 'Sections',
+                'nav.news': 'News & Media',
+                'nav.pubs': 'Publications & presentations',
                 'tab.add': 'Add new item',
                 'tab.manage': 'Edit or delete',
                 'manage.title': 'Existing items',
@@ -1121,6 +1168,9 @@
                 eyebrow: 'Administración del sitio',
                 h1: 'News & Media',
                 intro: 'Agrega ítems nuevos a la página News & Media, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá una tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página (solo tendrás que volver a elegir la imagen).',
+                'nav.aria': 'Secciones',
+                'nav.news': 'News & Media',
+                'nav.pubs': 'Publicaciones y presentaciones',
                 'tab.add': 'Agregar ítem nuevo',
                 'tab.manage': 'Editar o eliminar',
                 'manage.title': 'Ítems existentes',
@@ -2524,6 +2574,9 @@
         $('lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('f-token').value.trim()); });
         $('f-remember').addEventListener('change', () => { if (state.tokenCheck === 'ok') saveToken(); });
         $('signOut').addEventListener('click', signOut);
+        window.addEventListener('beforeunload', e => {
+            if (state.busy || (state.editing && formSnapshot() !== state.editing.initial)) { e.preventDefault(); e.returnValue = ''; }
+        });
 
         // ── Start ──
         // The admin part stays hidden until a working key has been confirmed by GitHub.

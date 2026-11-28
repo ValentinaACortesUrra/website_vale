@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Publications &amp; presentations · Website admin</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <!-- The site's own stylesheet: gives the admin page the same look,
+       and makes the preview identical to the real website. -->
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+        /* ── Admin page layout (only used on this page) ── */
+        .admin-wrap {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 56px 40px 100px;
+        }
+
+        .admin-eyebrow {
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--terracotta);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .admin-eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: var(--terracotta);
+        }
+
+        .admin-header h1 {
+            font-family: var(--serif);
+            font-size: 2.6rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .admin-sub {
+            font-size: 0.92rem;
+            color: var(--grey-500);
+            font-style: italic;
+            margin-bottom: 48px;
+            max-width: 640px;
+            line-height: 1.6;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 56px;
+        }
+
+        @media (min-width: 1200px) {
+            .admin-grid {
+                grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+            }
+
+            .preview-col {
+                position: sticky;
+                top: 24px;
+                align-self: start;
+                max-height: calc(100vh - 48px);
+                overflow-y: auto;
+                padding-right: 6px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-wrap {
+                padding: 40px 20px 80px;
+            }
+
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Step headings inside the form */
+        .step-title {
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: var(--ink);
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--grey-100);
+        }
+
+        /* Type choice (three big buttons) */
+        .type-choice {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 36px;
+        }
+
+        @media (max-width: 560px) {
+            .type-choice {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .type-option {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 16px 16px 18px;
+            border: 1px solid var(--grey-100);
+            border-radius: 8px;
+            background: var(--off-white);
+            cursor: pointer;
+            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+        }
+
+        .type-option:hover {
+            border-color: var(--terracotta-light);
+        }
+
+        .type-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .type-option strong {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--ink);
+        }
+
+        .type-option span {
+            font-size: 0.8rem;
+            color: var(--grey-500);
+            line-height: 1.45;
+        }
+
+        .type-option.selected {
+            border-color: var(--terracotta);
+            background: var(--terracotta-faint);
+            box-shadow: 0 0 0 3px rgba(184, 92, 62, 0.10);
+        }
+
+        .type-option:focus-within {
+            box-shadow: 0 0 0 3px rgba(184, 92, 62, 0.25);
+        }
+
+        /* Form details on top of the site's .form-group styles */
+        .form-group .hint {
+            font-size: 0.8rem;
+            color: var(--grey-500);
+            line-height: 1.55;
+        }
+
+        .form-group .req {
+            color: var(--terracotta);
+        }
+
+        .form-group .optional {
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+            color: var(--grey-300);
+        }
+
+        .form-group textarea {
+            min-height: 190px;
+            line-height: 1.6;
+        }
+
+        .form-group input[type="file"] {
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+
+        .form-group .status {
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .status.ok {
+            color: #3c7a4a;
+        }
+
+        .status.warn {
+            color: #9a5b12;
+        }
+
+        .status.err {
+            color: #a33a2a;
+        }
+
+        .choice-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 22px;
+        }
+
+        .form-group .choice-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 0.92rem;
+            font-weight: 400;
+            color: var(--ink);
+        }
+
+        .form-group .choice-row input {
+            padding: 0;
+            accent-color: var(--terracotta);
+            width: 16px;
+            height: 16px;
+        }
+
+        .thumb {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .thumb img {
+            max-height: 90px;
+            max-width: 140px;
+            border-radius: 4px;
+            border: 1px solid var(--grey-50);
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font: inherit;
+            font-size: 0.8rem;
+            color: var(--terracotta);
+            border-bottom: 1px solid var(--terracotta-pale);
+        }
+
+        .form-group>.link-btn {
+            align-self: flex-start;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        /* Preview column */
+        .checklist {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            background: var(--off-white);
+            border: 1px solid var(--grey-100);
+            color: var(--grey-800);
+        }
+
+        .checklist.done {
+            background: #eef5ef;
+            border-color: #cfe3d3;
+            color: #2f6b3c;
+        }
+
+        .checklist ul {
+            list-style: disc;
+            padding-left: 20px;
+            margin-top: 6px;
+        }
+
+        .checklist .warn-list {
+            color: #9a5b12;
+        }
+
+        .preview-surface {
+            padding: 32px;
+            border-radius: 10px;
+            background: var(--white);
+            border: 1px dashed var(--grey-100);
+            margin-bottom: 24px;
+        }
+
+        .preview-empty {
+            font-size: 0.9rem;
+            color: var(--grey-300);
+            font-style: italic;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        details.code {
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+        }
+
+        details.code summary {
+            cursor: pointer;
+            color: var(--grey-500);
+        }
+
+        details.code pre {
+            margin-top: 12px;
+            padding: 16px;
+            background: var(--grey-800);
+            color: #f2eee7;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.72rem;
+            line-height: 1.55;
+            white-space: pre;
+        }
+
+        .publish-box {
+            padding: 22px 24px;
+            border-radius: 8px;
+            border: 1px solid var(--terracotta-pale);
+            background: var(--terracotta-faint);
+            font-size: 0.88rem;
+            color: var(--grey-800);
+            line-height: 1.6;
+        }
+
+        .publish-box .step-title {
+            margin-bottom: 16px;
+        }
+
+        .publish-box .form-group input[type="password"] {
+            background: var(--white);
+        }
+
+        .form-group .choice-row input[type="checkbox"] {
+            border-radius: 3px;
+        }
+
+        .position-info {
+            font-size: 0.88rem;
+            color: var(--grey-800);
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .form-submit:disabled {
+            background: var(--grey-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .publish-hint {
+            font-size: 0.8rem;
+            color: var(--grey-500);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .publish-log {
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            background: var(--white);
+            border: 1px solid var(--grey-100);
+            color: var(--grey-800);
+        }
+
+        .publish-log.ok {
+            background: #eef5ef;
+            border-color: #cfe3d3;
+            color: #2f6b3c;
+        }
+
+        .publish-log.err {
+            background: #fbefec;
+            border-color: #ecc9c0;
+            color: #8a3324;
+        }
+
+        .publish-log a {
+            color: inherit;
+            border-bottom: 1px solid currentColor;
+        }
+
+        .publish-log .small {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        #afterBtn {
+            margin-top: 14px;
+        }
+
+        .publish-log button.link-btn {
+            margin-left: 4px;
+            font-size: 0.85rem;
+            color: inherit;
+            border-bottom-color: currentColor;
+        }
+
+        /* Tabs */
+        .view-tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--grey-100);
+            margin: -16px 0 40px;
+        }
+
+        .view-tabs button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            color: var(--grey-500);
+            padding: 12px 18px;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .view-tabs button[aria-selected="true"] {
+            color: var(--terracotta);
+            border-bottom-color: var(--terracotta);
+        }
+
+        /* Edit mode banner */
+        .edit-banner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            align-items: baseline;
+            margin-bottom: 28px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: var(--terracotta-faint);
+            border: 1px solid var(--terracotta-pale);
+            font-size: 0.88rem;
+            color: var(--grey-800);
+        }
+
+        /* List of existing items */
+        #manageView {
+            max-width: 920px;
+        }
+
+        .manage-intro {
+            font-size: 0.9rem;
+            color: var(--grey-500);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        #reloadList {
+            margin-bottom: 24px;
+        }
+
+        #manageLog {
+            margin: 0 0 24px;
+        }
+
+        .manage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .manage-item {
+            border: 1px solid var(--grey-100);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        .manage-row {
+            display: grid;
+            grid-template-columns: 72px 1fr auto;
+            gap: 16px;
+            align-items: center;
+            padding: 12px 16px;
+        }
+
+        .manage-thumb {
+            width: 72px;
+            height: 54px;
+            border-radius: 4px;
+            background: var(--grey-50);
+            object-fit: cover;
+            display: block;
+        }
+
+        .manage-thumb.none {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--grey-300);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+
+        .manage-meta {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--terracotta);
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .manage-title {
+            font-size: 0.95rem;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+
+        .manage-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            font-family: var(--sans);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--grey-100);
+            background: var(--off-white);
+            color: var(--grey-800);
+        }
+
+        .btn-small:hover {
+            border-color: var(--terracotta-light);
+        }
+
+        .btn-small.danger {
+            color: #8a3324;
+        }
+
+        .btn-small.danger-solid {
+            background: #a33a2a;
+            border-color: #a33a2a;
+            color: #fff;
+        }
+
+        .btn-small:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .delete-confirm {
+            border-top: 1px dashed var(--grey-100);
+            padding: 18px 16px;
+            background: #fbefec;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .delete-confirm p {
+            font-size: 0.88rem;
+            color: var(--grey-800);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .delete-confirm .media-card-list {
+            margin-bottom: 16px;
+        }
+
+        .delete-confirm .card {
+            background: var(--white);
+        }
+
+        @media (max-width: 640px) {
+            .manage-row {
+                grid-template-columns: 56px 1fr;
+            }
+
+            .manage-thumb {
+                width: 56px;
+                height: 42px;
+            }
+
+            .manage-actions {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Language switch + small extras */
+        .admin-wrap {
+            position: relative;
+        }
+
+        .lang-switch {
+            position: absolute;
+            top: 48px;
+            right: 40px;
+            display: flex;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 100px;
+            background: var(--grey-50);
+        }
+
+        .lang-switch button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            color: var(--grey-500);
+            padding: 7px 14px;
+            border-radius: 100px;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .lang-switch button[aria-pressed="true"] {
+            background: var(--terracotta);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .lang-switch {
+                position: static;
+                align-self: flex-start;
+                margin-bottom: 24px;
+                width: max-content;
+            }
+        }
+
+        .lock {
+            max-width: 520px;
+            margin: 9vh auto 0;
+        }
+
+        .lock h1 {
+            font-family: var(--serif);
+            font-size: 2.4rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .lock .admin-sub {
+            margin-bottom: 32px;
+        }
+
+        .signed-in {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            align-items: baseline;
+            margin-bottom: 18px;
+            font-size: 0.85rem;
+        }
+
+        .field-label {
+            font-size: 0.71rem;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            font-weight: 500;
+        }
+
+        .lang-note {
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--grey-800);
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-left: 3px solid var(--terracotta);
+            background: var(--terracotta-faint);
+            border-radius: 0 6px 6px 0;
+        }
+
+        /* ── Section switch (News & Media / Publications & presentations) ── */
+        .section-nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+            padding-right: 220px;
+        }
+
+        .section-nav a {
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1px solid var(--grey-100);
+            color: var(--grey-500);
+            text-decoration: none;
+            transition: border-color var(--transition), color var(--transition);
+        }
+
+        .section-nav a:hover {
+            border-color: var(--terracotta-light);
+            color: var(--ink);
+        }
+
+        .section-nav a[aria-current="page"] {
+            background: var(--sidebar-bg);
+            border-color: var(--sidebar-bg);
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .section-nav {
+                padding-right: 0;
+            }
+        }
+
+        /* ── Publications page ── */
+        .type-choice.five {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .doi-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .doi-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doi-row .btn-small {
+            white-space: nowrap;
+        }
+
+        .form-group input.short {
+            max-width: 220px;
+        }
+
+        .form-group textarea.small {
+            min-height: 84px;
+        }
+
+        .link-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .link-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 8px;
+        }
+
+        .link-row input {
+            font-family: var(--sans);
+            font-size: 0.9rem;
+            color: var(--ink);
+            background: var(--off-white);
+            border: 1px solid var(--grey-100);
+            border-radius: 6px;
+            padding: 11px 14px;
+            outline: none;
+            min-width: 0;
+        }
+
+        .link-row input:focus {
+            border-color: var(--terracotta-light);
+            box-shadow: 0 0 0 3px rgba(184, 92, 62, 0.08);
+        }
+
+        .sub-title {
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--ink);
+            margin: 34px 0 14px;
+        }
+
+        #talkSection {
+            border-left: 3px solid var(--terracotta-pale);
+            padding-left: 18px;
+            margin: 8px 0 20px;
+        }
+
+        #talkSection .sub-title {
+            margin-top: 4px;
+        }
+
+        .preview-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            font-weight: 500;
+            margin: 0 0 8px;
+        }
+
+        #previews .preview-surface {
+            margin-bottom: 22px;
+        }
+
+        .position-info ul {
+            list-style: disc;
+            padding-left: 20px;
+            margin-top: 4px;
+        }
+
+        .pair-note {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: var(--grey-500);
+        }
+
+        .manage-row.no-thumb {
+            grid-template-columns: 1fr auto;
+        }
+
+        .manage-badge {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--grey-500);
+            background: var(--grey-50);
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+
+        #manageList>.sub-title:first-child {
+            margin-top: 8px;
+        }
+
+        .also-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+            cursor: pointer;
+        }
+
+        .also-row input {
+            accent-color: var(--terracotta);
+            width: 16px;
+            height: 16px;
+        }
+
+        .delete-confirm .card-list {
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .link-row {
+                grid-template-columns: 1fr;
+            }
+
+            .manage-row.no-thumb {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-wrap">
+
+        <div class="lang-switch" role="group" aria-label="Language / Idioma">
+            <button type="button" data-lang="en">English</button>
+            <button type="button" data-lang="es">Español</button>
+        </div>
+
+        <!-- ══════════ LOCK SCREEN (shown until a working key is entered) ══════════ -->
+        <section class="lock" id="lock">
+            <div class="admin-eyebrow" data-i18n="eyebrow"></div>
+            <h1 data-i18n="lock.title"></h1>
+            <p class="admin-sub" data-i18n="lock.intro"></p>
+            <form id="lockForm" novalidate autocomplete="off">
+                <div class="form-group">
+                    <label for="f-token" data-i18n="token.label"></label>
+                    <input id="f-token" type="password" autocomplete="off" spellcheck="false"
+                        placeholder="github_pat_…" />
+                    <span class="hint" data-i18n="token.hint"></span>
+                    <div class="choice-row">
+                        <label><input type="checkbox" id="f-remember" /> <span
+                                data-i18n="token.remember"></span></label>
+                    </div>
+                    <span class="status" id="tokenStatus" hidden></span>
+                </div>
+                <button type="submit" class="form-submit" id="unlockBtn" data-i18n="lock.button"></button>
+            </form>
+        </section>
+
+        <!-- ══════════ ADMIN (only shown after the key has been checked) ══════════ -->
+        <div id="app" hidden>
+
+            <nav class="section-nav" data-i18n-aria="nav.aria">
+                <a href="./" data-i18n="nav.news"></a>
+                <a href="publications.html" aria-current="page" data-i18n="nav.pubs"></a>
+            </nav>
+
+            <header class="admin-header">
+                <div class="admin-eyebrow" data-i18n="eyebrow"></div>
+                <h1 data-i18n="h1"></h1>
+                <p class="admin-sub" data-i18n="intro"></p>
+                <nav class="view-tabs" role="tablist">
+                    <button type="button" role="tab" data-view="add" data-i18n="tab.add"></button>
+                    <button type="button" role="tab" data-view="manage" data-i18n="tab.manage"></button>
+                </nav>
+            </header>
+
+            <div class="admin-grid" id="addView">
+
+                <!-- ══════════ FORM ══════════ -->
+                <form id="itemForm" novalidate autocomplete="off">
+
+                    <div class="edit-banner" id="editBanner" hidden>
+                        <span data-i18n="edit.banner"></span> <strong id="editTitle"></strong>
+                        <button type="button" class="link-btn" id="cancelEdit" data-i18n="edit.cancel"></button>
+                    </div>
+
+                    <h2 class="step-title" data-i18n="step1"></h2>
+                    <div class="type-choice five" role="radiogroup" data-i18n-aria="typeAria">
+                        <label class="type-option"><input type="radio" name="type" value="article" /><strong
+                                data-i18n="type.article"></strong><span data-i18n="type.article.desc"></span></label>
+                        <label class="type-option"><input type="radio" name="type" value="book" /><strong
+                                data-i18n="type.book"></strong><span data-i18n="type.book.desc"></span></label>
+                        <label class="type-option"><input type="radio" name="type" value="chapter" /><strong
+                                data-i18n="type.chapter"></strong><span data-i18n="type.chapter.desc"></span></label>
+                        <label class="type-option"><input type="radio" name="type" value="paper" /><strong
+                                data-i18n="type.paper"></strong><span data-i18n="type.paper.desc"></span></label>
+                        <label class="type-option"><input type="radio" name="type" value="talk" /><strong
+                                data-i18n="type.talk"></strong><span data-i18n="type.talk.desc"></span></label>
+                    </div>
+
+                    <div id="fields" hidden>
+                        <h2 class="step-title" data-i18n="step2"></h2>
+                        <p class="lang-note" data-i18n="englishNote"></p>
+
+                        <div class="form-group" data-types="article book chapter">
+                            <label for="f-doi"><span data-i18n="doi.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <div class="doi-row">
+                                <input id="f-doi" name="doi" type="text" spellcheck="false" placeholder="10.1080/…" />
+                                <button type="button" class="btn-small" id="doiBtn" data-i18n="doi.button"></button>
+                            </div>
+                            <span class="hint" data-i18n="doi.hint"></span>
+                            <span class="status" id="doiStatus" hidden></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="f-year"><span data-i18n="year.label"></span> <span class="req">*</span></label>
+                            <input id="f-year" name="year" type="text" inputmode="numeric" maxlength="4"
+                                placeholder="2026" class="short" />
+                            <span class="hint" data-hint-type="article book chapter" data-i18n="year.hint.pub"></span>
+                            <span class="hint" data-hint-type="paper talk" data-i18n="year.hint.conf"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="f-title"><span data-i18n="title.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-title" name="title" type="text" maxlength="400" />
+                            <span class="hint" data-i18n="title.hint"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="f-authors"><span data-i18n="authors.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-authors" name="authors" type="text" maxlength="600" />
+                            <span class="hint" data-i18n="authors.hint"></span>
+                        </div>
+
+                        <!-- Journal article -->
+                        <div class="form-group" data-types="article">
+                            <label for="f-journal"><span data-i18n="journal.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-journal" name="journal" type="text" />
+                        </div>
+                        <div class="form-group" data-types="article">
+                            <label for="f-details"><span data-i18n="details.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-details" name="details" type="text" placeholder="43 (1), 1-20" />
+                            <span class="hint" data-i18n="details.hint"></span>
+                        </div>
+                        <div class="form-group" data-types="article">
+                            <label for="f-url"><span data-i18n="url.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-url" name="url" type="url" placeholder="https://" />
+                            <span class="hint" data-i18n="url.hint"></span>
+                        </div>
+
+                        <!-- Book chapter -->
+                        <div class="form-group" data-types="chapter">
+                            <label for="f-bookTitle"><span data-i18n="bookTitle.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-bookTitle" name="bookTitle" type="text" />
+                        </div>
+                        <div class="form-group" data-types="chapter">
+                            <label for="f-editors"><span data-i18n="editors.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-editors" name="editors" type="text" placeholder="G. Brau Pani" />
+                        </div>
+
+                        <!-- Book + chapter -->
+                        <div class="form-group" data-types="book chapter">
+                            <label for="f-publisher"><span data-i18n="publisher.label"></span> <span class="req"
+                                    data-req-type="book">*</span><span class="optional" data-opt-type="chapter"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-publisher" name="publisher" type="text" />
+                        </div>
+                        <div class="form-group" data-types="chapter">
+                            <label for="f-chapterNo"><span data-i18n="chapterNo.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-chapterNo" name="chapterNo" type="text" class="short" placeholder="7" />
+                        </div>
+
+                        <!-- Conference paper -->
+                        <div class="form-group" data-types="paper">
+                            <label for="f-event"><span data-i18n="event.label"></span> <span
+                                    class="req">*</span></label>
+                            <textarea id="f-event" name="event" class="small"></textarea>
+                            <span class="hint" data-i18n="event.hint"></span>
+                        </div>
+                        <div class="form-group" data-types="paper">
+                            <label for="f-location"><span data-i18n="location.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-location" name="location" type="text" placeholder="Oslo, Norway" />
+                        </div>
+                        <div class="form-group" data-types="paper">
+                            <label for="f-placeDates"><span data-i18n="placeDates.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-placeDates" name="placeDates" type="text"
+                                placeholder="Oslo, Norway, 30 June-3 July 2026" />
+                            <span class="hint" data-i18n="placeDates.hint"></span>
+                        </div>
+                        <div class="form-group" data-types="paper">
+                            <label for="f-confDate"><span data-i18n="confDate.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-confDate" name="confDate" type="date" class="short" />
+                            <span class="hint" data-i18n="confDate.hint"></span>
+                        </div>
+
+                        <!-- Pages / ISBN (chapter, book, paper) -->
+                        <div class="form-group" data-types="chapter paper">
+                            <label for="f-pages"><span data-i18n="pages.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-pages" name="pages" type="text" class="short" placeholder="89-99" />
+                        </div>
+                        <div class="form-group" data-types="book paper">
+                            <label for="f-isbn"><span data-label-type="book" data-i18n="isbn.label"></span><span
+                                    data-label-type="paper" data-i18n="isbn.label.paper"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-isbn" name="isbn" type="text" placeholder="978-…" />
+                        </div>
+
+                        <!-- Other links (book, chapter) -->
+                        <div class="form-group" data-types="book chapter">
+                            <span class="field-label"><span data-i18n="links.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></span>
+                            <div class="link-rows">
+                                <div class="link-row"><input name="link1Text" type="text"
+                                        data-i18n-placeholder="link.text" /><input name="link1Url" type="url"
+                                        placeholder="https://" /></div>
+                                <div class="link-row"><input name="link2Text" type="text"
+                                        data-i18n-placeholder="link.text" /><input name="link2Url" type="url"
+                                        placeholder="https://" /></div>
+                                <div class="link-row"><input name="link3Text" type="text"
+                                        data-i18n-placeholder="link.text" /><input name="link3Url" type="url"
+                                        placeholder="https://" /></div>
+                            </div>
+                            <span class="hint" data-i18n="links.hint"></span>
+                        </div>
+
+                        <div class="form-group" data-types="article book chapter paper">
+                            <label for="f-tags"><span data-i18n="tags.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-tags" name="tags" type="text" data-i18n-placeholder="tags.placeholder" />
+                            <span class="hint" data-i18n="tags.hint"></span>
+                        </div>
+
+                        <div class="form-group" data-types="paper">
+                            <div class="choice-row">
+                                <label><input type="checkbox" name="alsoTalk" id="f-alsoTalk" checked /> <strong
+                                        data-i18n="alsoTalk"></strong></label>
+                            </div>
+                            <span class="hint" data-i18n="alsoTalk.hint"></span>
+                        </div>
+
+                        <!-- On the Conference presentations page (paper + "also", or presentation only) -->
+                        <div id="talkSection" hidden>
+                            <h3 class="sub-title" data-only-paper data-i18n="talk.heading"></h3>
+                            <div class="form-group" data-only-paper>
+                                <label for="f-talkTitle"><span data-i18n="talkTitle.label"></span> <span
+                                        class="optional" data-i18n="optional"></span></label>
+                                <input id="f-talkTitle" name="talkTitle" type="text" maxlength="400" />
+                                <span class="hint" data-i18n="talkTitle.hint"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-conference"><span data-i18n="conference.label"></span> <span
+                                        class="req">*</span></label>
+                                <textarea id="f-conference" name="conference" class="small"></textarea>
+                                <span class="hint" data-i18n="conference.hint"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-group"><span data-i18n="group.label"></span> <span class="optional"
+                                        data-i18n="optional"></span></label>
+                                <input id="f-group" name="group" type="text" />
+                                <span class="hint" data-i18n="group.hint"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="f-talkPlaceDates"><span data-i18n="placeDates.label"></span> <span
+                                        class="req">*</span></label>
+                                <input id="f-talkPlaceDates" name="talkPlaceDates" type="text"
+                                    placeholder="Oslo, Norway, 30 June-3 July 2026" />
+                                <span class="hint" data-only-paper data-i18n="talkPlaceDates.hint"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions" id="formActions">
+                            <button type="button" class="link-btn" id="clearForm" data-i18n="clear"></button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- ══════════ PREVIEW + PUBLISH ══════════ -->
+                <section class="preview-col" data-i18n-aria="preview">
+                    <h2 class="step-title" data-i18n="preview"></h2>
+                    <div class="checklist" id="checklist"></div>
+                    <div id="previews"></div>
+
+                    <div class="publish-box" id="publishBox">
+                        <h2 class="step-title" data-i18n="step3"></h2>
+                        <div class="position-info" id="posInfo" hidden></div>
+                        <p class="signed-in">
+                            <span class="status ok" data-i18n="token.ok"></span>
+                            <button type="button" class="link-btn" id="signOut" data-i18n="signOut"></button>
+                        </p>
+                        <button type="button" class="form-submit" id="publishBtn" disabled></button>
+                        <p class="hint publish-hint" id="publishHint"></p>
+                        <div class="publish-log" id="publishLog" aria-live="polite" hidden></div>
+                        <button type="button" class="link-btn" id="afterBtn" hidden></button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ══════════ EDIT OR DELETE ══════════ -->
+            <section id="manageView" hidden>
+                <h2 class="step-title" data-i18n="manage.title"></h2>
+                <p class="manage-intro" data-i18n="manage.intro"></p>
+                <button type="button" class="link-btn" id="reloadList" data-i18n="manage.reload"></button>
+                <div class="publish-log" id="manageLog" aria-live="polite" hidden></div>
+                <div id="manageList"></div>
+            </section>
+
+        </div><!-- /#app -->
+    </div>
+
+    <script>
+        // ════════════════════════════════════════════════════════════════
+        //  INTERFACE TEXTS (English / Español). The cards themselves stay as written.
+        // ════════════════════════════════════════════════════════════════
+
+        const I18N = {
+            en: {
+                docTitle: 'Publications & presentations · Website admin',
+                eyebrow: 'Website admin',
+                'nav.aria': 'Sections',
+                'nav.news': 'News & Media',
+                'nav.pubs': 'Publications & presentations',
+                h1: 'Publications & presentations',
+                intro: 'Add new publications and conference presentations, or edit and delete existing ones. The preview shows exactly how each card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page.',
+                'tab.add': 'Add new item',
+                'tab.manage': 'Edit or delete',
+                step1: '1. What are you adding?',
+                typeAria: 'Type of item',
+                'type.article': 'Journal article',
+                'type.article.desc': 'An article in a journal.',
+                'type.book': 'Book',
+                'type.book.desc': 'A book or a dissertation.',
+                'type.chapter': 'Book chapter',
+                'type.chapter.desc': 'A chapter in an edited book.',
+                'type.paper': 'Conference paper',
+                'type.paper.desc': 'A paper presented at a conference, usually also shown under Conference presentations.',
+                'type.talk': 'Presentation only',
+                'type.talk.desc': 'A conference presentation that isn\'t listed as a paper under Publications.',
+                step2: '2. Details',
+                englishNote: '',
+                'doi.label': 'DOI',
+                'doi.button': 'Fill in from DOI',
+                'doi.hint': 'If it has a DOI (for example 10.1080/14036096.2025.2586823), paste it and click “Fill in from DOI”: most fields are filled in automatically. Always check them afterwards.',
+                'doi.loading': 'Looking up the DOI…',
+                'doi.ok': '✓ Filled in from the DOI. Please check every field, and add tags.',
+                'doi.switched': '✓ Filled in from the DOI, and the type was changed to “{type}” to match. Please check every field, and add tags.',
+                'doi.invalid': 'This doesn\'t look like a DOI. A DOI starts with “10.”, for example 10.1080/14036096.2025.2586823.',
+                'doi.notFound': 'This DOI wasn\'t found. Check it, or fill in the fields by hand.',
+                'doi.failed': 'Looking up the DOI didn\'t work right now. You can fill in the fields by hand.',
+                'year.label': 'Year',
+                'year.hint.pub': 'The year of publication.',
+                'year.hint.conf': 'The year of the conference.',
+                'title.label': 'Title',
+                'title.hint': 'Exactly as published, in its original language.',
+                'authors.label': 'Authors',
+                'authors.hint': 'In the order of the publication, written like this: Druta, O., Cortés-Urra, V., & Steenhuis, C. Valentina\'s name is shown in bold automatically.',
+                'journal.label': 'Journal',
+                'details.label': 'Volume, issue and pages',
+                'details.hint': 'For example: 43 (1), 1-20',
+                'url.label': 'Link',
+                'url.hint': 'Only needed if there is no DOI: a link to where the article can be read.',
+                'bookTitle.label': 'Title of the book',
+                'editors.label': 'Editor(s)',
+                'publisher.label': 'Publisher',
+                'chapterNo.label': 'Chapter number',
+                'event.label': 'Conference (as shown under Publications)',
+                'event.hint': 'This comes after “Presented at:”. For example: Working Group Welfare Policy, Homelessness and Social Exclusion (WELPHASE), ENHR Oslo 2026: “Homeownership, Prosperity, and Inequality in the 21st Century”',
+                'location.label': 'City and country',
+                'placeDates.label': 'Place and dates',
+                'placeDates.hint': 'For example: Oslo, Norway, 30 June-3 July 2026',
+                'confDate.label': 'First day of the conference',
+                'confDate.hint': 'If this day is still in the future, the card says “To be presented at:”, and changes by itself to “Presented at:” on that day.',
+                'pages.label': 'Pages',
+                'isbn.label': 'ISBN',
+                'isbn.label.paper': 'Proceedings ISBN',
+                'links.label': 'Other links',
+                'links.hint': 'For example a link to the online version, or to order a printed copy. The text is what is shown as the link, for example “Online” or “Physical”.',
+                'link.text': 'Link text, e.g. Online',
+                'tags.label': 'Tags',
+                'tags.placeholder': 'e.g. Housing First, Homelessness, The Netherlands',
+                'tags.hint': 'Short keywords shown as small labels on the card. Separate them with commas.',
+                alsoTalk: 'Also show under Conference presentations',
+                'alsoTalk.hint': 'The Conference presentations page has its own card for this, usually with a bit more detail about the conference.',
+                'talk.heading': 'On the Conference presentations page',
+                'talkTitle.label': 'Title of the presentation, if different',
+                'talkTitle.hint': 'Only if the talk had a different title than the paper. Leave empty to use the same title.',
+                'conference.label': 'Conference',
+                'conference.hint': 'For example: European Network for Housing Research (ENHR) Conference: "Affordable Housing in Greening Cities"',
+                'group.label': 'Working group or workshop',
+                'group.hint': 'Shown in grey. For example: Collaborative Housing Working Group, Workshop Nr. 1',
+                'talkPlaceDates.hint': 'Filled in from above; change it if it should be different here.',
+                optional: '(optional)',
+                clear: 'Clear the form and start over',
+                'clear.confirm': 'Clear the whole form and start over?',
+                preview: 'Preview',
+                'preview.empty': 'The card will appear here once you\'ve chosen a type and filled in the year.',
+                'preview.on.articles': 'Under Publications → Journal Articles',
+                'preview.on.books': 'Under Publications → Books & Chapters',
+                'preview.on.papers': 'Under Publications → Conference Papers',
+                'preview.on.talks': 'Under Conference presentations',
+                'preview.title': 'Title',
+                'check.start': 'Choose what you\'re adding to get started.',
+                'check.missing': 'Still needed:',
+                'check.done': '✓ Everything is filled in. Check the preview to see if it looks right.',
+                'miss.type': 'Choose what you are adding',
+                'miss.year': 'Year (4 digits)',
+                'miss.title': 'Title',
+                'miss.authors': 'Authors',
+                'miss.journal': 'Journal',
+                'miss.publisher': 'Publisher',
+                'miss.bookTitle': 'Title of the book',
+                'miss.event': 'Conference (as shown under Publications)',
+                'miss.location': 'City and country',
+                'miss.placeDates': 'Place and dates',
+                'miss.conference': 'Conference (on the presentations page)',
+                'miss.talkPlaceDates': 'Place and dates (on the presentations page)',
+                'miss.doi': 'A valid DOI (starting with “10.”), or leave it empty',
+                'miss.link': 'Valid links (they should start with https://)',
+                'warn.noVale': 'Valentina\'s name wasn\'t found in the authors. Write it as “Cortés-Urra, V.” so it is shown in bold.',
+                'warn.lossy': 'This item contains formatting or parts that this form can\'t edit. If you save, it will look exactly like the preview, so those parts will be gone.',
+                'list.articles': 'Journal Articles',
+                'list.books': 'Books & Chapters',
+                'list.papers': 'Conference Papers',
+                'list.talks': 'Conference presentations',
+                'pos.first': '{list}: it will be the first item.',
+                'pos.top': '{list}: at the top, above the items from {next}.',
+                'pos.bottom': '{list}: at the bottom, below the items from {prev}.',
+                'pos.middle': '{list}: item {n} of {total}, between the items from {prev} and {next}.',
+                'pos.heading': 'Where it goes',
+                'token.label': 'Access key',
+                'token.hint': 'The key that allows this page to update the website. Keep it private: anyone who has it can change the website.',
+                'token.remember': 'Remember the key on this computer',
+                'token.checking': 'Checking the access key…',
+                'token.empty': 'Enter the access key first.',
+                'token.ok': '✓ Connected to the website.',
+                signOut: 'Sign out',
+                'lock.title': 'Enter the access key',
+                'lock.intro': 'This page is only for the people who maintain this website. Enter the access key to continue.',
+                'lock.button': 'Continue',
+                step3: '3. Publish',
+                publish: 'Publish to website',
+                save: 'Save changes',
+                'reason.published': 'This item has been published. Use “Add another item” to start a new one.',
+                'reason.incomplete': 'Fill in everything in the form first (see the list at the top of the preview).',
+                'reason.unchanged': 'No unsaved changes.',
+                'reason.ready': 'Ready. After publishing, the website updates within a minute or two.',
+                'step.reading': 'Reading the current website…',
+                'step.saving': 'Saving the changes…',
+                'step.undoing': 'Undoing…',
+                'step.retry': 'The website was changed by someone else at the same moment. Trying again…',
+                'dup.confirm': 'An item with this title is already listed under {list}. Do you want to add it again anyway?',
+                cancelled: 'Cancelled. Nothing on the website was changed.',
+                'done.title': '✓ Published!',
+                'done.saved': '✓ Saved!',
+                'done.deleted': '✓ Deleted.',
+                'done.undone': '✓ Undone.',
+                'done.text': 'The website usually updates within a minute or two.',
+                'done.waiting': 'Waiting for the website to update…',
+                'done.updated': '✓ The website has been updated. ',
+                'done.viewSite': 'View on the website',
+                'done.slow': 'The website is taking longer than usual to update. The change is saved, so just check again in a few minutes.',
+                'done.github': 'View the change on GitHub',
+                'done.githubNote': '(for the site maintainer)',
+                undo: 'Undo',
+                addAnother: 'Add another item',
+                backToList: 'Back to the list',
+                'manage.title': 'Existing items',
+                'manage.intro': 'Everything under Publications and Conference presentations, newest first. Changes are published straight away, and you can undo your last change.',
+                'manage.reload': 'Reload the list',
+                'manage.loading': 'Loading…',
+                'manage.empty': 'No items yet.',
+                'manage.edit': 'Edit',
+                'manage.delete': 'Delete',
+                'manage.untitled': '(no title)',
+                'manage.linkedTalk': 'Also under Conference presentations',
+                'manage.linkedPaper': 'Also under Publications',
+                'del.question': 'Delete this item from the website?',
+                'del.note': 'You can undo this right afterwards.',
+                'del.alsoPartner': 'Also delete it from {list}',
+                'del.yes': 'Yes, delete it',
+                'del.cancel': 'Cancel',
+                'edit.banner': 'You are editing an existing item:',
+                'edit.cancel': 'Stop editing',
+                'edit.leaveConfirm': 'Stop editing? Changes you made to this item will not be saved.',
+                'edit.pairNote': 'This item is shown both under Publications and under Conference presentations. Both cards are saved together.',
+                'err.nothingChanged': ' Nothing on the website was changed.',
+                'err.markers': 'The website file has been changed in a way this page doesn\'t recognise (the markers around “{list}” are missing or duplicated). Please ask the site maintainer to check.',
+                'err.unexpected': 'Something unexpected went wrong ({detail}).',
+                'err.network': 'This page couldn\'t reach GitHub. Check your internet connection. If you\'re on a work or university network, it may be blocking GitHub; try another network.',
+                'err.401': 'The access key isn\'t valid or has expired. Please ask the site maintainer for a new one.',
+                'err.rate': 'GitHub is temporarily limiting requests. Please wait a few minutes and try again.',
+                'err.403': 'The access key isn\'t allowed to change the website. It needs the permission “Contents: Read and write”. Please ask the site maintainer.',
+                'err.404': 'The access key can\'t see the website\'s repository. It must be created for {repo}. Please ask the site maintainer.',
+                'err.422': 'The website was being changed by someone else at the same moment, and trying again didn\'t help. Please wait a minute and try again.',
+                'err.5xx': 'GitHub is having problems right now. Please try again in a few minutes.',
+                'err.other': 'GitHub refused the change ({detail}).',
+                'err.conflict': 'This item was changed or removed by someone else after you opened it. The list has been refreshed; please open the item again.',
+                'err.undoConflict': 'This item has been changed since, so the change can\'t be undone automatically. Please ask the site maintainer.',
+                'err.nothing': 'Nothing was changed, so there is nothing to save.',
+            },
+
+            es: {
+                docTitle: 'Publicaciones y presentaciones · Administración del sitio',
+                eyebrow: 'Administración del sitio',
+                'nav.aria': 'Secciones',
+                'nav.news': 'News & Media',
+                'nav.pubs': 'Publicaciones y presentaciones',
+                h1: 'Publicaciones y presentaciones',
+                intro: 'Agrega publicaciones y presentaciones en congresos, o edita y elimina las existentes. La vista previa muestra exactamente cómo se verá cada tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página.',
+                'tab.add': 'Agregar ítem nuevo',
+                'tab.manage': 'Editar o eliminar',
+                step1: '1. ¿Qué vas a agregar?',
+                typeAria: 'Tipo de ítem',
+                'type.article': 'Artículo de revista',
+                'type.article.desc': 'Un artículo en una revista.',
+                'type.book': 'Libro',
+                'type.book.desc': 'Un libro o una tesis doctoral.',
+                'type.chapter': 'Capítulo de libro',
+                'type.chapter.desc': 'Un capítulo en un libro editado.',
+                'type.paper': 'Ponencia en congreso',
+                'type.paper.desc': 'Un paper presentado en un congreso, que normalmente también aparece en Conference presentations.',
+                'type.talk': 'Solo presentación',
+                'type.talk.desc': 'Una presentación en un congreso que no aparece como paper en Publications.',
+                step2: '2. Detalles',
+                englishNote: 'Importante: el sitio web está en inglés. Escribe los textos de la tarjeta en inglés; los títulos pueden quedar en su idioma original.',
+                'doi.label': 'DOI',
+                'doi.button': 'Completar desde el DOI',
+                'doi.hint': 'Si tiene DOI (por ejemplo 10.1080/14036096.2025.2586823), pégalo y haz clic en “Completar desde el DOI”: la mayoría de los campos se completan solos. Revísalos siempre después.',
+                'doi.loading': 'Buscando el DOI…',
+                'doi.ok': '✓ Completado desde el DOI. Revisa cada campo y agrega etiquetas.',
+                'doi.switched': '✓ Completado desde el DOI, y el tipo se cambió a “{type}” para que coincida. Revisa cada campo y agrega etiquetas.',
+                'doi.invalid': 'Esto no parece un DOI. Un DOI empieza con “10.”, por ejemplo 10.1080/14036096.2025.2586823.',
+                'doi.notFound': 'No se encontró este DOI. Revísalo, o completa los campos a mano.',
+                'doi.failed': 'La búsqueda del DOI no funcionó en este momento. Puedes completar los campos a mano.',
+                'year.label': 'Año',
+                'year.hint.pub': 'El año de publicación.',
+                'year.hint.conf': 'El año del congreso.',
+                'title.label': 'Título',
+                'title.hint': 'Tal como se publicó, en su idioma original.',
+                'authors.label': 'Autores',
+                'authors.hint': 'En el orden de la publicación, escritos así: Druta, O., Cortés-Urra, V., & Steenhuis, C. El nombre de Valentina se muestra en negrita automáticamente.',
+                'journal.label': 'Revista',
+                'details.label': 'Volumen, número y páginas',
+                'details.hint': 'Por ejemplo: 43 (1), 1-20',
+                'url.label': 'Enlace',
+                'url.hint': 'Solo si no hay DOI: un enlace a donde se puede leer el artículo.',
+                'bookTitle.label': 'Título del libro',
+                'editors.label': 'Editor(es)',
+                'publisher.label': 'Editorial',
+                'chapterNo.label': 'Número de capítulo',
+                'event.label': 'Congreso (como aparece en Publications)',
+                'event.hint': 'Va después de “Presented at:”. Por ejemplo: Working Group Welfare Policy, Homelessness and Social Exclusion (WELPHASE), ENHR Oslo 2026: “Homeownership, Prosperity, and Inequality in the 21st Century”',
+                'location.label': 'Ciudad y país',
+                'placeDates.label': 'Lugar y fechas',
+                'placeDates.hint': 'Por ejemplo: Oslo, Norway, 30 June-3 July 2026',
+                'confDate.label': 'Primer día del congreso',
+                'confDate.hint': 'Si ese día todavía no llega, la tarjeta dice “To be presented at:”, y cambia sola a “Presented at:” ese día.',
+                'pages.label': 'Páginas',
+                'isbn.label': 'ISBN',
+                'isbn.label.paper': 'ISBN de las actas',
+                'links.label': 'Otros enlaces',
+                'links.hint': 'Por ejemplo un enlace a la versión en línea, o para pedir una copia impresa. El texto es lo que se muestra como enlace, por ejemplo “Online” o “Physical”.',
+                'link.text': 'Texto del enlace, p. ej. Online',
+                'tags.label': 'Etiquetas',
+                'tags.placeholder': 'p. ej. Housing First, Homelessness, The Netherlands',
+                'tags.hint': 'Palabras clave cortas que se muestran como pequeñas etiquetas en la tarjeta. Sepáralas con comas.',
+                alsoTalk: 'Mostrar también en Conference presentations',
+                'alsoTalk.hint': 'La página Conference presentations tiene su propia tarjeta para esto, normalmente con un poco más de detalle sobre el congreso.',
+                'talk.heading': 'En la página Conference presentations',
+                'talkTitle.label': 'Título de la presentación, si es distinto',
+                'talkTitle.hint': 'Solo si la presentación tuvo un título distinto al del paper. Déjalo vacío para usar el mismo título.',
+                'conference.label': 'Congreso',
+                'conference.hint': 'Por ejemplo: European Network for Housing Research (ENHR) Conference: "Affordable Housing in Greening Cities"',
+                'group.label': 'Grupo de trabajo o taller',
+                'group.hint': 'Se muestra en gris. Por ejemplo: Collaborative Housing Working Group, Workshop Nr. 1',
+                'talkPlaceDates.hint': 'Se completa desde arriba; cámbialo si aquí debe ser distinto.',
+                optional: '(opcional)',
+                clear: 'Borrar el formulario y empezar de nuevo',
+                'clear.confirm': '¿Borrar todo el formulario y empezar de nuevo?',
+                preview: 'Vista previa',
+                'preview.empty': 'La tarjeta aparecerá aquí cuando hayas elegido un tipo y completado el año.',
+                'preview.on.articles': 'En Publications → Journal Articles',
+                'preview.on.books': 'En Publications → Books & Chapters',
+                'preview.on.papers': 'En Publications → Conference Papers',
+                'preview.on.talks': 'En Conference presentations',
+                'preview.title': 'Título',
+                'check.start': 'Elige qué vas a agregar para empezar.',
+                'check.missing': 'Falta completar:',
+                'check.done': '✓ Todo está completo. Revisa la vista previa para ver si se ve bien.',
+                'miss.type': 'Elegir qué vas a agregar',
+                'miss.year': 'Año (4 dígitos)',
+                'miss.title': 'Título',
+                'miss.authors': 'Autores',
+                'miss.journal': 'Revista',
+                'miss.publisher': 'Editorial',
+                'miss.bookTitle': 'Título del libro',
+                'miss.event': 'Congreso (como aparece en Publications)',
+                'miss.location': 'Ciudad y país',
+                'miss.placeDates': 'Lugar y fechas',
+                'miss.conference': 'Congreso (en la página de presentaciones)',
+                'miss.talkPlaceDates': 'Lugar y fechas (en la página de presentaciones)',
+                'miss.doi': 'Un DOI válido (que empiece con “10.”), o déjalo vacío',
+                'miss.link': 'Enlaces válidos (deben empezar con https://)',
+                'warn.noVale': 'No se encontró el nombre de Valentina entre los autores. Escríbelo como “Cortés-Urra, V.” para que aparezca en negrita.',
+                'warn.lossy': 'Este ítem tiene formato o partes que este formulario no puede editar. Si guardas, quedará exactamente como en la vista previa, así que esas partes desaparecerán.',
+                'list.articles': 'Journal Articles',
+                'list.books': 'Books & Chapters',
+                'list.papers': 'Conference Papers',
+                'list.talks': 'Conference presentations',
+                'pos.first': '{list}: será el primer ítem.',
+                'pos.top': '{list}: arriba de todo, sobre los ítems de {next}.',
+                'pos.bottom': '{list}: al final, debajo de los ítems de {prev}.',
+                'pos.middle': '{list}: ítem {n} de {total}, entre los ítems de {prev} y de {next}.',
+                'pos.heading': 'Dónde aparecerá',
+                'token.label': 'Clave de acceso',
+                'token.hint': 'La clave que permite a esta página actualizar el sitio web. Mantenla en privado: cualquiera que la tenga puede cambiar el sitio.',
+                'token.remember': 'Recordar la clave en este computador',
+                'token.checking': 'Comprobando la clave de acceso…',
+                'token.empty': 'Primero ingresa la clave de acceso.',
+                'token.ok': '✓ Conectada al sitio web.',
+                signOut: 'Cerrar sesión',
+                'lock.title': 'Ingresa la clave de acceso',
+                'lock.intro': 'Esta página es solo para quienes mantienen este sitio web. Ingresa la clave de acceso para continuar.',
+                'lock.button': 'Continuar',
+                step3: '3. Publicar',
+                publish: 'Publicar en el sitio web',
+                save: 'Guardar cambios',
+                'reason.published': 'Este ítem ya se publicó. Usa “Agregar otro ítem” para empezar uno nuevo.',
+                'reason.incomplete': 'Primero completa todo el formulario (ve la lista arriba de la vista previa).',
+                'reason.unchanged': 'No hay cambios sin guardar.',
+                'reason.ready': 'Listo. Después de publicar, el sitio web se actualiza en uno o dos minutos.',
+                'step.reading': 'Leyendo el sitio web actual…',
+                'step.saving': 'Guardando los cambios…',
+                'step.undoing': 'Deshaciendo…',
+                'step.retry': 'Otra persona cambió el sitio web en ese mismo momento. Intentando de nuevo…',
+                'dup.confirm': 'Ya hay un ítem con este título en {list}. ¿Quieres agregarlo de nuevo de todos modos?',
+                cancelled: 'Cancelado. No se cambió nada en el sitio web.',
+                'done.title': '✓ ¡Publicado!',
+                'done.saved': '✓ ¡Guardado!',
+                'done.deleted': '✓ Eliminado.',
+                'done.undone': '✓ Deshecho.',
+                'done.text': 'El sitio web normalmente se actualiza en uno o dos minutos.',
+                'done.waiting': 'Esperando a que se actualice el sitio web…',
+                'done.updated': '✓ El sitio web ya se actualizó. ',
+                'done.viewSite': 'Ver en el sitio web',
+                'done.slow': 'El sitio web está tardando más de lo normal en actualizarse. El cambio está guardado, así que vuelve a revisar en unos minutos.',
+                'done.github': 'Ver el cambio en GitHub',
+                'done.githubNote': '(para quien mantiene el sitio)',
+                undo: 'Deshacer',
+                addAnother: 'Agregar otro ítem',
+                backToList: 'Volver a la lista',
+                'manage.title': 'Ítems existentes',
+                'manage.intro': 'Todo lo que aparece en Publications y en Conference presentations, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                'manage.reload': 'Actualizar la lista',
+                'manage.loading': 'Cargando…',
+                'manage.empty': 'Todavía no hay ítems.',
+                'manage.edit': 'Editar',
+                'manage.delete': 'Eliminar',
+                'manage.untitled': '(sin título)',
+                'manage.linkedTalk': 'También en Conference presentations',
+                'manage.linkedPaper': 'También en Publications',
+                'del.question': '¿Eliminar este ítem del sitio web?',
+                'del.note': 'Puedes deshacerlo justo después.',
+                'del.alsoPartner': 'Eliminarlo también de {list}',
+                'del.yes': 'Sí, eliminarlo',
+                'del.cancel': 'Cancelar',
+                'edit.banner': 'Estás editando un ítem existente:',
+                'edit.cancel': 'Dejar de editar',
+                'edit.leaveConfirm': '¿Dejar de editar? Los cambios que hiciste en este ítem no se guardarán.',
+                'edit.pairNote': 'Este ítem aparece tanto en Publications como en Conference presentations. Las dos tarjetas se guardan juntas.',
+                'err.nothingChanged': ' No se cambió nada en el sitio web.',
+                'err.markers': 'El archivo del sitio web fue modificado de una forma que esta página no reconoce (faltan los marcadores de “{list}” o están duplicados). Pídele a quien mantiene el sitio que lo revise.',
+                'err.unexpected': 'Ocurrió un error inesperado ({detail}).',
+                'err.network': 'Esta página no pudo conectarse con GitHub. Revisa tu conexión a internet. Si estás en una red del trabajo o de la universidad, puede que esté bloqueando GitHub; prueba con otra red.',
+                'err.401': 'La clave de acceso no es válida o ya expiró. Pídele una nueva a quien mantiene el sitio.',
+                'err.rate': 'GitHub está limitando las solicitudes temporalmente. Espera unos minutos e inténtalo de nuevo.',
+                'err.403': 'La clave de acceso no tiene permiso para cambiar el sitio web. Necesita el permiso “Contents: Read and write”. Pídeselo a quien mantiene el sitio.',
+                'err.404': 'La clave de acceso no puede ver el repositorio del sitio web. Debe crearse para {repo}. Pídeselo a quien mantiene el sitio.',
+                'err.422': 'Otra persona estaba cambiando el sitio web en ese mismo momento, y volver a intentarlo no funcionó. Espera un minuto e inténtalo de nuevo.',
+                'err.5xx': 'GitHub tiene problemas en este momento. Inténtalo de nuevo en unos minutos.',
+                'err.other': 'GitHub rechazó el cambio ({detail}).',
+                'err.conflict': 'Otra persona cambió o eliminó este ítem después de que lo abriste. La lista se actualizó; por favor abre el ítem de nuevo.',
+                'err.undoConflict': 'Este ítem cambió desde entonces, así que el cambio no se puede deshacer automáticamente. Pídeselo a quien mantiene el sitio.',
+                'err.nothing': 'No se cambió nada, así que no hay nada que guardar.',
+            },
+        };
+
+        const LANG_KEY = 'vale-admin-lang';
+        let lang = (() => {
+            try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) return s; } catch { }
+            return /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+        })();
+
+        function t(key, params = {}) {
+            const s = I18N[lang][key] ?? I18N.en[key] ?? key;
+            return s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m));
+        }
+
+        function applyStaticTexts() {
+            document.documentElement.lang = lang;
+            document.title = t('docTitle');
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+            document.querySelectorAll('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+            document.querySelectorAll('.lang-note').forEach(n => { n.hidden = !t('englishNote'); });
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  BASICS
+        // ════════════════════════════════════════════════════════════════
+
+        function escapeHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function oneLine(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+        const stripDot = s => oneLine(s).replace(/\.$/, '').trim();
+        const isYear = y => /^\d{4}$/.test(String(y || '').trim());
+        function slugify(s, max = 40) {
+            return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+                .slice(0, max).replace(/-+$/, '');
+        }
+        function parseUrl(s) {
+            try {
+                const u = new URL(String(s || '').trim());
+                return (u.protocol === 'https:' || u.protocol === 'http:') ? u : null;
+            } catch { return null; }
+        }
+        function isValidIsoDate(iso) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+            if (!m) return false;
+            const d = new Date(+m[1], +m[2] - 1, +m[3]);
+            return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+        }
+        function isFutureDate(iso) {
+            if (!isValidIsoDate(iso)) return false;
+            const [y, m, d] = iso.split('-').map(Number);
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            return new Date(y, m - 1, d) > today;
+        }
+        function parseTags(s) {
+            const seen = new Set();
+            return String(s || '').split(',')
+                .map(x => oneLine(x).replace(/^#+/, ''))
+                .filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+        }
+        // "https://doi.org/10.1/x", "doi:10.1/x" or "10.1/x" → "10.1/x"
+        function normalizeDoi(s) {
+            return oneLine(s).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '').trim();
+        }
+        const isDoi = s => /^10\.\d{4,9}\/\S+$/.test(s);
+
+        // ════════════════════════════════════════════════════════════════
+        //  CARD TEMPLATES — same structure as the existing cards on the site.
+        //  Valentina's name is always shown in bold.
+        // ════════════════════════════════════════════════════════════════
+
+        const VALE_RE = /Cort(?:é|e)s[- ]Urra,\s*V\.(?:\s*A\.)?/;
+        const hasVale = authors => VALE_RE.test(authors || '');
+        const LINK_STYLE = 'color:var(--terracotta);font-size:0.82rem;';
+        const I1 = ' '.repeat(10), I2 = ' '.repeat(12), I3 = ' '.repeat(14);
+
+        // style 'schema' (Publications) or 'plain' (Conference presentations)
+        function authorsHtml(authors, style) {
+            const strong = style === 'schema'
+                ? '<strong itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">Cortés-Urra, V.</span></strong>'
+                : '<strong>Cortés-Urra, V.</strong>';
+            return escapeHtml(oneLine(authors)).replace(VALE_RE, strong);
+        }
+
+        function linkHtml(href, text, first) {
+            return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener"${first ? ' itemprop="url"' : ''} style="${LINK_STYLE}">${escapeHtml(text)}</a>`;
+        }
+
+        // DOI first (as "DOI: …"), then the other links. The first link gets itemprop="url".
+        function linkLines(d) {
+            const out = [];
+            const doi = normalizeDoi(d.doi);
+            if (doi) out.push(linkHtml(`https://doi.org/${doi}`, `DOI: ${doi}`, true));
+            (d.links || []).filter(l => oneLine(l.url)).forEach(l => out.push(linkHtml(oneLine(l.url), oneLine(l.text) || 'Online', out.length === 0)));
+            return out;
+        }
+
+        function tagsBlock(tags) {
+            const list = parseTags(tags);
+            if (!list.length) return [];
+            return [`${I2}<div class="card-tags">`, ...list.map(x => `${I3}<span class="tag" itemprop="keywords">${escapeHtml(x)}</span>`), `${I2}</div>`];
+        }
+
+        function metaBlock(lines) {
+            return [`${I2}<div class="card-meta">`, I3 + lines.join(`<br>\n${I3}`), `${I2}</div>`];
+        }
+
+        function pageMetas(pages) {
+            const m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(pages || '');
+            return m ? [`${I2}<meta itemprop="pageStart" content="${m[1]}" />`, `${I2}<meta itemprop="pageEnd" content="${m[2]}" />`] : [];
+        }
+
+        function buildArticle(d) {
+            const details = oneLine(d.details);
+            const lines = [
+                `<span itemprop="author">${authorsHtml(d.authors, 'schema')}</span>`,
+                `<span itemprop="isPartOf" itemscope itemtype="https://schema.org/Periodical"><em itemprop="name">${escapeHtml(oneLine(d.journal))}</em></span>${details ? ', ' + escapeHtml(stripDot(details)) : ''}.`,
+            ];
+            const doi = normalizeDoi(d.doi);
+            if (doi) lines.push(linkHtml(`https://doi.org/${doi}`, `DOI: ${doi}`, true));
+            else if (oneLine(d.url)) lines.push(linkHtml(oneLine(d.url), 'Online', true));
+            return [
+                `${I1}<div class="card" itemscope itemtype="https://schema.org/ScholarlyArticle">`,
+                `${I2}<meta itemprop="datePublished" content="${d.year}" />`,
+                `${I2}<div class="card-year">${d.year}</div>`,
+                `${I2}<div class="card-title" itemprop="headline">${escapeHtml(oneLine(d.title))}</div>`,
+                ...metaBlock(lines), ...tagsBlock(d.tags), `${I1}</div>`,
+            ].join('\n');
+        }
+
+        function buildBook(d) {
+            const isbn = oneLine(d.isbn);
+            const lines = [
+                `<span itemprop="author">${authorsHtml(d.authors, 'schema')}</span>`,
+                `<span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><span itemprop="name">${escapeHtml(oneLine(d.publisher))}</span></span>${isbn ? ', ISBN: ' + escapeHtml(isbn) : ''}.`,
+                ...linkLines(d),
+            ];
+            return [
+                `${I1}<div class="card" itemscope itemtype="https://schema.org/Book">`,
+                `${I2}<meta itemprop="datePublished" content="${d.year}" />`,
+                ...(isbn ? [`${I2}<meta itemprop="isbn" content="${escapeHtml(isbn)}" />`] : []),
+                `${I2}<div class="card-year">${d.year}</div>`,
+                `${I2}<div class="card-title" itemprop="name">${escapeHtml(oneLine(d.title))}</div>`,
+                ...metaBlock(lines), ...tagsBlock(d.tags), `${I1}</div>`,
+            ].join('\n');
+        }
+
+        function buildChapter(d) {
+            const editors = oneLine(d.editors), publisher = oneLine(d.publisher), chapterNo = oneLine(d.chapterNo), pages = oneLine(d.pages);
+            let inLine = `In: <span itemprop="isPartOf" itemscope itemtype="https://schema.org/Book"><span itemprop="name">${escapeHtml(oneLine(d.bookTitle))}</span>`;
+            if (editors) inLine += `, <span itemprop="editor" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(editors)}</span></span> (Ed.)`;
+            if (publisher) inLine += `, <span itemprop="publisher">${escapeHtml(publisher)}</span>`;
+            inLine += '</span>';
+            if (chapterNo) inLine += `, Chapter ${escapeHtml(chapterNo)}`;
+            if (pages) inLine += `, ${escapeHtml(pages)}`;
+            inLine += '.';
+            const lines = [`<span itemprop="author">${authorsHtml(d.authors, 'schema')}</span>`, inLine, ...linkLines(d)];
+            return [
+                `${I1}<div class="card" itemscope itemtype="https://schema.org/Chapter">`,
+                `${I2}<meta itemprop="datePublished" content="${d.year}" />`,
+                ...pageMetas(pages),
+                `${I2}<div class="card-year">${d.year}</div>`,
+                `${I2}<div class="card-title" itemprop="headline">${escapeHtml(oneLine(d.title))}</div>`,
+                ...metaBlock(lines), ...tagsBlock(d.tags), `${I1}</div>`,
+            ].join('\n');
+        }
+
+        function statusHtml(confDate) {
+            return isFutureDate(confDate)
+                ? `<span data-switch-on="${confDate}" data-switch-text="Presented at:">To be presented at:</span>`
+                : 'Presented at:';
+        }
+
+        function buildPaper(d, pairId) {
+            const pages = oneLine(d.pages), isbn = oneLine(d.isbn);
+            const lines = [
+                `<span itemprop="author">${authorsHtml(d.authors, 'schema')}</span>`,
+                `${statusHtml(d.confDate)} <span itemprop="isPartOf" itemscope itemtype="https://schema.org/Event"><span itemprop="name">${escapeHtml(oneLine(d.event))}</span>, <span itemprop="location">${escapeHtml(oneLine(d.location))}</span></span>.`,
+                `${escapeHtml(stripDot(d.placeDates))}.`,
+            ];
+            if (pages) lines.push(`pp. ${escapeHtml(pages)}.`);
+            if (isbn) lines.push(`Proceedings ISBN: ${escapeHtml(isbn)}`);
+            return [
+                `${I1}<div class="card"${pairId ? ` data-pair="${escapeHtml(pairId)}"` : ''} itemscope itemtype="https://schema.org/ScholarlyArticle">`,
+                `${I2}<meta itemprop="genre" content="Conference Paper" />`,
+                `${I2}<meta itemprop="datePublished" content="${d.year}" />`,
+                ...pageMetas(pages),
+                ...(isbn ? [`${I2}<meta itemprop="isbn" content="${escapeHtml(isbn)}" />`] : []),
+                `${I2}<div class="card-year">${d.year}</div>`,
+                `${I2}<div class="card-title" itemprop="headline">${escapeHtml(oneLine(d.title))}</div>`,
+                ...metaBlock(lines), ...tagsBlock(d.tags), `${I1}</div>`,
+            ].join('\n');
+        }
+
+        function buildTalk(d, pairId) {
+            const group = oneLine(d.group);
+            const lines = [authorsHtml(d.authors, 'plain'), escapeHtml(oneLine(d.conference))];
+            if (group) lines.push(`<span class="course-responsible">${escapeHtml(group)}</span>`);
+            lines.push(`${escapeHtml(stripDot(d.talkPlaceDates))}.`);
+            return [
+                `${I1}<div class="card"${pairId ? ` data-pair="${escapeHtml(pairId)}"` : ''}>`,
+                `${I2}<div class="card-year">${d.year}</div>`,
+                `${I2}<div class="card-title">${escapeHtml(oneLine(d.talkTitle || d.title))}</div>`,
+                ...metaBlock(lines), `${I1}</div>`,
+            ].join('\n');
+        }
+
+        // Form data → the card(s) it produces: [{ list, html, year }]
+        function buildItems(d, pairId) {
+            const y = String(d.year).trim();
+            if (d.type === 'article') return [{ list: 'articles', html: buildArticle(d), year: y }];
+            if (d.type === 'book') return [{ list: 'books', html: buildBook(d), year: y }];
+            if (d.type === 'chapter') return [{ list: 'books', html: buildChapter(d), year: y }];
+            if (d.type === 'talk') return [{ list: 'talks', html: buildTalk(d, null), year: y }];
+            if (d.type === 'paper') {
+                const pair = d.alsoTalk ? pairId : null;
+                const items = [{ list: 'papers', html: buildPaper(d, pair), year: y }];
+                if (d.alsoTalk) items.push({ list: 'talks', html: buildTalk(d, pair), year: y });
+                return items;
+            }
+            return [];
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  READING EXISTING CARDS BACK INTO FORM DATA
+        // ════════════════════════════════════════════════════════════════
+
+        function parseCardEl(html) {
+            const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+            return doc.body.firstElementChild;
+        }
+
+        // The lines of .card-meta (split on <br>), each with its own element and text.
+        function metaLinesOf(card) {
+            const meta = card.querySelector('.card-meta');
+            if (!meta) return [];
+            return meta.innerHTML.split(/<br\s*\/?>/i).map(h => {
+                const el = document.createElement('div');
+                el.innerHTML = h;
+                return { el, text: oneLine(el.textContent) };
+            }).filter(l => l.text);
+        }
+
+        const textOf = (root, sel) => { const e = root.querySelector(sel); return e ? oneLine(e.textContent) : ''; };
+        const yearOf = card => ((textOf(card, '.card-year').match(/\d{4}/) || [])[0]) || '';
+        const tagsOf = card => [...card.querySelectorAll('.card-tags .tag')].map(x => oneLine(x.textContent)).join(', ');
+        const pagesOf = card => {
+            const s = card.querySelector('meta[itemprop="pageStart"]'), e = card.querySelector('meta[itemprop="pageEnd"]');
+            return s && e ? `${s.content}-${e.content}` : '';
+        };
+
+        function linksOf(card) {
+            let doi = '';
+            const links = [];
+            card.querySelectorAll('.card-meta a').forEach(a => {
+                const href = a.getAttribute('href') || '';
+                const m = /^https?:\/\/(dx\.)?doi\.org\/(.+)$/i.exec(href);
+                if (m && !doi) doi = decodeURIComponent(m[2]);
+                else links.push({ text: oneLine(a.textContent), url: href });
+            });
+            return { doi, links };
+        }
+
+        function parseItem(list, html) {
+            const card = parseCardEl(html);
+            if (!card) return null;
+            const lines = metaLinesOf(card);
+            const base = {
+                year: yearOf(card), title: textOf(card, '.card-title'), authors: lines[0] ? lines[0].text : '',
+                tags: tagsOf(card), pair: card.getAttribute('data-pair') || ''
+            };
+
+            if (list === 'articles') {
+                const journal = textOf(card, '[itemprop="isPartOf"] [itemprop="name"]');
+                const jLine = lines.find(l => l.el.querySelector('[itemprop="isPartOf"]'));
+                let details = '';
+                if (jLine) { const i = jLine.text.indexOf(journal); details = stripDot(jLine.text.slice(i + journal.length).replace(/^\s*,\s*/, '')); }
+                const { doi, links } = linksOf(card);
+                return { ...base, type: 'article', journal, details, doi, url: links[0] ? links[0].url : '' };
+            }
+
+            if (list === 'books') {
+                const isChapter = /Chapter/.test(card.getAttribute('itemtype') || '');
+                const { doi, links } = linksOf(card);
+                if (!isChapter) {
+                    const isbnMeta = card.querySelector('meta[itemprop="isbn"]');
+                    const pubLine = lines.find(l => l.el.querySelector('[itemprop="publisher"]'));
+                    const isbnText = pubLine ? (/ISBN:\s*([^\s.]+(?:\s[^\s.]+)*?)\.?$/.exec(pubLine.text) || [])[1] : '';
+                    return {
+                        ...base, type: 'book', publisher: textOf(card, '[itemprop="publisher"]'),
+                        isbn: isbnMeta ? isbnMeta.content : (isbnText || ''), doi, links
+                    };
+                }
+                const inLine = lines.find(l => l.el.querySelector('[itemprop="isPartOf"]'));
+                const inText = inLine ? inLine.text : '';
+                const chapterNo = (/Chapter\s+([^,.]+)/.exec(inText) || [])[1] || '';
+                let pages = pagesOf(card);
+                if (!pages) pages = (/,\s*(\d+\s*[-–]\s*\d+)\.?$/.exec(inText) || [])[1] || '';
+                return {
+                    ...base, type: 'chapter',
+                    bookTitle: textOf(card, '[itemprop="isPartOf"] > [itemprop="name"]'),
+                    editors: textOf(card, '[itemprop="editor"]'),
+                    publisher: textOf(card, '[itemprop="isPartOf"] [itemprop="publisher"]'),
+                    chapterNo: oneLine(chapterNo), pages: oneLine(pages), doi, links
+                };
+            }
+
+            if (list === 'papers') {
+                const evLineIdx = lines.findIndex(l => l.el.querySelector('[itemprop="isPartOf"]'));
+                const sw = card.querySelector('[data-switch-on]');
+                const rest = lines.slice(evLineIdx + 1);
+                const ppLine = rest.find(l => /^pp\.\s/.test(l.text));
+                const isbnLine = rest.find(l => /^Proceedings ISBN:/i.test(l.text));
+                const placeLine = rest.find(l => l !== ppLine && l !== isbnLine);
+                const isbnMeta = card.querySelector('meta[itemprop="isbn"]');
+                return {
+                    ...base, type: 'paper',
+                    event: textOf(card, '[itemprop="isPartOf"] > [itemprop="name"]'),
+                    location: textOf(card, '[itemprop="location"]'),
+                    placeDates: placeLine ? stripDot(placeLine.text) : '',
+                    confDate: sw ? sw.getAttribute('data-switch-on') : '',
+                    pages: pagesOf(card) || (ppLine ? stripDot(ppLine.text.replace(/^pp\.\s*/, '')) : ''),
+                    isbn: isbnMeta ? isbnMeta.content : (isbnLine ? oneLine(isbnLine.text.replace(/^Proceedings ISBN:\s*/i, '')) : '')
+                };
+            }
+
+            if (list === 'talks') {
+                const groupLine = lines.find(l => l.el.querySelector('.course-responsible'));
+                const others = lines.slice(1).filter(l => l !== groupLine);
+                return {
+                    ...base, type: 'talk',
+                    conference: others.length > 1 ? others[0].text : '',
+                    group: groupLine ? groupLine.text : '',
+                    talkPlaceDates: others.length ? stripDot(others[others.length - 1].text) : ''
+                };
+            }
+            return null;
+        }
+
+        // Fingerprint of what a card *contains* (text and links), ignoring markup details.
+        // Used to warn when re-saving an old card would drop something the form can't hold.
+        function cardSignature(html) {
+            const card = parseCardEl(html);
+            if (!card) return '';
+            card.querySelectorAll('[data-switch-on]').forEach(e => e.replaceWith('Presented at:'));
+            const links = [...card.querySelectorAll('a')].map(a => a.getAttribute('href')).sort().join(' ');
+            const text = (card.textContent || '').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '');
+            return links + '|' + text;
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  LISTS IN index.html
+        //  Each list sits between <!-- NAME:START …--> and <!-- NAME:END -->.
+        //  Items are top-level <div class="card"> blocks, newest year first.
+        // ════════════════════════════════════════════════════════════════
+
+        const LISTS = { articles: 'PUB-ARTICLES', books: 'PUB-BOOKS', papers: 'PUB-PAPERS', talks: 'PRESENTATIONS' };
+        class MarkerError extends Error { }
+        const normNl = s => String(s).replace(/\r\n/g, '\n');
+
+        function locateItems(html, list) {
+            const name = LISTS[list];
+            const S = `<!-- ${name}:START`, E = `<!-- ${name}:END -->`;
+            const s = html.indexOf(S), e = html.indexOf(E);
+            if (s < 0 || e < 0 || e < s || html.indexOf(S, s + 1) >= 0 || html.indexOf(E, e + 1) >= 0) throw new MarkerError(list);
+            const regionStart = html.indexOf('-->', s) + 3;
+            if (regionStart < 3 || regionStart > e) throw new MarkerError(list);
+            const re = /<!--[\s\S]*?-->|<div\b[^>]*>|<\/div\s*>/gi;
+                re.lastIndex = regionStart;
+            const items = [];
+            let depth = 0, start = -1, m;
+            while ((m = re.exec(html)) && m.index < e) {
+                if (m[0].startsWith('<!--')) continue;
+                if (m[0][1] !== '/') { if (depth === 0) start = m.index; depth++; }
+                else if (depth > 0) {
+                    depth--;
+                    if (depth === 0) {
+                        const h = html.slice(start, re.lastIndex);
+                        items.push({
+                            start, html: h, year: ((/<div class="card-year">[^<]*?(\d{4})/.exec(h) || [])[1]) || null,
+                            pair: (/data-pair="([^"]+)"/.exec(h.slice(0, h.indexOf('>'))) || [])[1] || null
+                        });
+                    }
+                }
+            }
+            if (depth !== 0) throw new MarkerError(list);
+            return { items, endMarker: e };
+        }
+
+        function findItem(html, list, itemHtml) {
+            const want = normNl(itemHtml).trim();
+            return locateItems(html, list).items.find(i => normNl(i.html) === want) || null;
+        }
+
+        function findInsertion(html, list, year) {
+            const { items, endMarker } = locateItems(html, list);
+            let index = items.findIndex(i => i.year && i.year <= year);
+            if (index < 0) index = items.length;
+            const lineStart = pos => html.lastIndexOf('\n', pos - 1) + 1;
+            return {
+                at: index < items.length ? lineStart(items[index].start) : lineStart(endMarker), index, total: items.length + 1,
+                prevYear: index > 0 ? items[index - 1].year : null, nextYear: index < items.length ? items[index].year : null
+            };
+        }
+
+        // How cards in this list are separated: with a blank line or without (copied for new cards).
+        function listSeparator(html, list) {
+            const { items } = locateItems(html, list);
+            if (items.length < 2) return '\n\n';
+            const between = html.slice(items[0].start + items[0].html.length, items[1].start);
+            return /\n[ \t]*\r?\n/.test(between) ? '\n\n' : '\n';
+        }
+
+        function insertItem(html, list, itemHtml, year, sep) {
+            const pos = findInsertion(html, list, year);
+            const nl = html.includes('\r\n') ? '\r\n' : '\n';
+            const block = (itemHtml + (sep || listSeparator(html, list))).replace(/\r?\n/g, nl);
+            return { ...pos, html: html.slice(0, pos.at) + block + html.slice(pos.at) };
+        }
+
+        // Removes a card together with the whitespace up to the next card (or the end marker), and
+        // remembers that whitespace exactly, so "Undo" can put back precisely what was there.
+        function removeItemText(html, item, list) {
+            const lineStart = pos => html.lastIndexOf('\n', pos - 1) + 1;
+            const s = lineStart(item.start);
+            const end = item.start + item.html.length;
+            const { items, endMarker } = locateItems(html, list);
+            const idx = items.findIndex(x => x.start === item.start);
+            let next = idx + 1 < items.length ? lineStart(items[idx + 1].start) : lineStart(endMarker);
+            if (/\S/.test(html.slice(end, next))) {          // something else sits in between: only take the line break
+                const m = /^[ \t]*\r?\n/.exec(html.slice(end));
+                next = end + (m ? m[0].length : 0);
+            }
+            return { html: html.slice(0, s) + html.slice(next), indent: html.slice(s, item.start), sep: html.slice(end, next) };
+        }
+
+
+        function partnerOf(html, list, pair) {
+            if (!pair) return null;
+            const other = list === 'papers' ? 'talks' : list === 'talks' ? 'papers' : null;
+            if (!other) return null;
+            const it = locateItems(html, other).items.find(i => i.pair === pair);
+            return it ? { list: other, html: it.html } : null;
+        }
+
+        function newPairId(html, year, title) {
+            const base = `${year}-${slugify(title, 30) || 'item'}`;
+            let id = base, n = 2;
+            while (html.includes(`data-pair="${id}"`)) id = `${base}-${n++}`;
+            return id;
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  CHANGES (add / edit / delete / undo), each one commit:
+        //  { remove: [{ list, html }], insert: [{ list, html, year }], message }
+        //  Applying a change also produces its exact opposite (for "Undo").
+        // ════════════════════════════════════════════════════════════════
+
+        class ConflictError extends Error { }
+        class NothingChangedError extends Error { }
+
+        function insertItemAt(html, list, itemHtml, index, sep) {
+            if (!sep) sep = listSeparator(html, list);
+            const { items, endMarker } = locateItems(html, list);
+            const lineStart = pos => html.lastIndexOf('\n', pos - 1) + 1;
+            const at = index < items.length ? lineStart(items[index].start) : lineStart(endMarker);
+            const nl = html.includes('\r\n') ? '\r\n' : '\n';
+            return html.slice(0, at) + (itemHtml + sep).replace(/\r?\n/g, nl) + html.slice(at);
+        }
+
+        // Edits keep an item in its place (unless its year changes); undo puts items back exactly where they were.
+        function applyChange(html, op) {
+            let out = html;
+            const removed = [], inserted = [], freed = [];
+            for (const r of op.remove) {
+                const it = findItem(out, r.list, r.html);
+                if (!it) throw new ConflictError(op.isUndo ? 'undo' : 'item');
+                const index = locateItems(out, r.list).items.findIndex(x => x.start === it.start);
+                const res = removeItemText(out, it, r.list);
+                removed.push({ list: r.list, html: res.indent + it.html, year: it.year, index, sep: res.sep });
+                freed.push({ list: r.list, year: it.year, index, sep: res.sep });
+                out = res.html;
+            }
+            for (const ins of op.insert) {
+                let index = Number.isInteger(ins.index) ? ins.index : null, sep = ins.sep || null;
+                if (index === null) {
+                    const slot = freed.findIndex(f => f.list === ins.list && f.year === ins.year);
+                    if (slot >= 0) { index = freed[slot].index; sep = freed[slot].sep; freed.splice(slot, 1); }
+                }
+                out = index !== null ? insertItemAt(out, ins.list, ins.html, index, sep) : insertItem(out, ins.list, ins.html, ins.year, sep).html;
+                inserted.push({ list: ins.list, html: normNl(ins.html).trim() });
+            }
+            if (normNl(out) === normNl(html)) throw new NothingChangedError();
+            return {
+                html: out,
+                inserted: inserted.map(i => i.html),
+                removed: removed.map(r => normNl(r.html).trim()),
+                undo: {
+                    remove: inserted, insert: removed.slice().reverse(), isUndo: true,
+                    message: `Undo: ${op.message.split('\n')[0]}\n\nUndone via the website admin page.`
+                },
+            };
+        }
+
+
+        // ════════════════════════════════════════════════════════════════
+        //  GITHUB (same as the News & Media page)
+        //  One change = one commit. The branch is only moved at the very last step,
+        //  so if anything fails before that, the website is not changed at all.
+        // ════════════════════════════════════════════════════════════════
+
+        const REPO = { owner: 'ValentinaACortesUrra', name: 'website_vale', branch: 'main', file: 'index.html' };
+        const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+        const RAW = 'application/vnd.github.raw+json';
+        const TOKEN_KEY = 'vale-admin-token';
+
+        class GitHubError extends Error { constructor(status, message) { super(message); this.status = status; } }
+
+        async function gh(token, method, path, body, accept) {
+            let res;
+            try {
+                res = await fetch(API + path, {
+                    method, cache: 'no-store',
+                    headers: {
+                        'Authorization': `Bearer ${token}`, 'Accept': accept || 'application/vnd.github+json',
+                        ...(body ? { 'Content-Type': 'application/json' } : {})
+                    },
+                    body: body ? JSON.stringify(body) : undefined,
+                });
+            } catch { throw new GitHubError(0, 'network'); }
+            if (!res.ok) {
+                let msg = '';
+                try { msg = (await res.json()).message || ''; } catch { }
+                throw new GitHubError(res.status, msg);
+            }
+            if (accept === RAW) return res.text();
+            return res.status === 204 ? null : res.json();
+        }
+
+        function friendlyError(err, withSuffix = true) {
+            const suffix = withSuffix ? t('err.nothingChanged') : '';
+            if (err instanceof MarkerError) return t('err.markers', { list: t('list.' + err.message) }) + suffix;
+            if (err instanceof ConflictError) return t(err.message === 'undo' ? 'err.undoConflict' : 'err.conflict') + suffix;
+            if (err instanceof NothingChangedError) return t('err.nothing');
+            if (!(err instanceof GitHubError)) return t('err.unexpected', { detail: err && err.message ? err.message : String(err) }) + suffix;
+            const m = (err.message || '').toLowerCase();
+            if (err.status === 0) return t('err.network') + suffix;
+            if (err.status === 401) return t('err.401') + suffix;
+            if (err.status === 403 && (m.includes('rate limit') || m.includes('secondary'))) return t('err.rate') + suffix;
+            if (err.status === 403) return t('err.403') + suffix;
+            if (err.status === 404) return t('err.404', { repo: `${REPO.owner}/${REPO.name}` }) + suffix;
+            if (err.status === 422) return t('err.422') + suffix;
+            if (err.status >= 500) return t('err.5xx') + suffix;
+            return t('err.other', { detail: err.status + (err.message ? ': ' + err.message : '') }) + suffix;
+        }
+
+        async function commitChange(token, makeOp, onStep) {
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                onStep('step.reading');
+                const ref = await gh(token, 'GET', `/git/ref/heads/${REPO.branch}`);
+                const headSha = ref.object.sha;
+                const head = await gh(token, 'GET', `/git/commits/${headSha}`);
+                const html = await gh(token, 'GET', `/contents/${REPO.file}?ref=${headSha}`, null, RAW);
+                Object.keys(LISTS).forEach(l => locateItems(html, l));   // fails early if markers are missing
+
+                const op = await makeOp(html, attempt);
+                if (!op) return null;
+                let change;
+                try { change = applyChange(html, op); }
+                catch (err) { if (err instanceof ConflictError) err.html = html; throw err; }
+
+                onStep(op.isUndo ? 'step.undoing' : 'step.saving');
+                const blob = await gh(token, 'POST', '/git/blobs', { content: change.html, encoding: 'utf-8' });
+                const tree = await gh(token, 'POST', '/git/trees', {
+                    base_tree: head.tree.sha,
+                    tree: [{ path: REPO.file, mode: '100644', type: 'blob', sha: blob.sha }]
+                });
+                const commit = await gh(token, 'POST', '/git/commits', { message: op.message, tree: tree.sha, parents: [headSha] });
+                try {
+                    await gh(token, 'PATCH', `/git/refs/heads/${REPO.branch}`, { sha: commit.sha, force: false });
+                } catch (err) {
+                    if (err instanceof GitHubError && err.status === 422 && attempt < 3) { onStep('step.retry'); continue; }
+                    throw err;
+                }
+                return { commitUrl: commit.html_url, html: change.html, change, op };
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  DOI LOOKUP (Crossref's free public metadata service)
+        // ════════════════════════════════════════════════════════════════
+
+        class DoiNotFound extends Error { }
+        const CROSSREF_TYPES = {
+            'journal-article': 'article',
+            'book-chapter': 'chapter', 'book-section': 'chapter', 'book-part': 'chapter',
+            'book': 'book', 'monograph': 'book', 'edited-book': 'book', 'reference-book': 'book', 'dissertation': 'book',
+        };
+        const plainText = s => { const d = document.createElement('div'); d.innerHTML = String(s || ''); return oneLine(d.textContent); };
+        const initials = given => String(given || '').split(/\s+/).filter(Boolean).map(g => g[0].toUpperCase() + '.').join(' ');
+
+        function personName(p, style) {
+            const family = oneLine(p.family || p.name || '');
+            if (/cort[eé]s[\s-]?urra/i.test(family)) return 'Cortés-Urra, V.';   // always written the same way
+            const ini = initials(p.given);
+            if (!ini) return family;
+            return style === 'editor' ? `${ini} ${family}` : `${family}, ${ini}`;
+        }
+        function joinNames(names) {
+            if (names.length <= 1) return names.join('');
+            if (names.length === 2) return `${names[0]} & ${names[1]}`;
+            return names.slice(0, -1).join(', ') + ', & ' + names[names.length - 1];
+        }
+
+        async function lookupDoi(doi) {
+            let res;
+            try { res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(doi)}`); }
+            catch { throw new Error('network'); }
+            if (res.status === 404) throw new DoiNotFound();
+            if (!res.ok) throw new Error('status ' + res.status);
+            const m = (await res.json()).message || {};
+            const dateParts = (m.issued || m.published || m['published-print'] || m['published-online'] || {})['date-parts'];
+            const volume = oneLine(m.volume), issue = oneLine(m.issue), page = oneLine(m.page);
+            return {
+                type: CROSSREF_TYPES[m.type] || null,
+                title: plainText((m.title || [])[0]),
+                authors: joinNames((m.author || []).map(p => personName(p, 'author'))),
+                year: dateParts && dateParts[0] && dateParts[0][0] ? String(dateParts[0][0]) : '',
+                journal: plainText((m['container-title'] || [])[0]),
+                details: volume ? `${volume}${issue ? ` (${issue})` : ''}${page ? `, ${page}` : ''}` : page,
+                publisher: oneLine(m.publisher),
+                isbn: oneLine((m.ISBN || [])[0]),
+                bookTitle: plainText((m['container-title'] || [])[0]),
+                editors: joinNames((m.editor || []).map(p => personName(p, 'editor'))),
+                pages: page,
+            };
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  PAGE LOGIC
+        // ════════════════════════════════════════════════════════════════
+
+        const form = document.getElementById('itemForm');
+        const $ = id => document.getElementById(id);
+        const DRAFT_KEY = 'vale-admin-pubs-draft-v1';
+        const FIELDS = ['type', 'year', 'title', 'authors', 'doi', 'journal', 'details', 'url', 'bookTitle', 'editors', 'publisher',
+            'chapterNo', 'event', 'location', 'placeDates', 'confDate', 'pages', 'isbn', 'tags',
+            'link1Text', 'link1Url', 'link2Text', 'link2Url', 'link3Text', 'link3Url',
+            'talkTitle', 'conference', 'group', 'talkPlaceDates'];
+
+        const state = {
+            view: 'add',
+            token: '', tokenCheck: null, tokenError: null,
+            siteHtml: null,
+            editing: null,          // { originals: [{list, html}], pairId, title, lossy, initial, saved }
+            confirmDelete: null,    // { list, html }
+            busy: false, published: false,
+            talkPlaceEdited: false, // the presentation's "place and dates" was typed by hand
+            doiMsg: null,           // { kind, key, params }
+            logs: { add: null, manage: null },
+            lastUndo: null,
+        };
+
+        function readForm() {
+            const fd = new FormData(form);
+            const d = {};
+            FIELDS.forEach(k => { d[k] = String(fd.get(k) || ''); });
+            d.alsoTalk = $('f-alsoTalk').checked;
+            d.links = [1, 2, 3].map(i => ({ text: d[`link${i}Text`], url: d[`link${i}Url`] })).filter(l => oneLine(l.url) || oneLine(l.text));
+            return d;
+        }
+
+        function fillForm(d) {
+            form.reset();
+            FIELDS.forEach(k => {
+                const el = form.elements[k];
+                if (!el) return;
+                if (el instanceof RadioNodeList) el.forEach(r => { r.checked = r.value === d[k]; });
+                else el.value = d[k] || '';
+            });
+            (d.links || []).slice(0, 3).forEach((l, i) => {
+                form.elements[`link${i + 1}Text`].value = l.text || '';
+                form.elements[`link${i + 1}Url`].value = l.url || '';
+            });
+            $('f-alsoTalk').checked = d.type === 'paper' ? !!d.alsoTalk : true;
+        }
+
+        const formSnapshot = () => JSON.stringify(readForm());
+
+        function applyType(d) {
+            const type = d.type;
+            $('fields').hidden = !type;
+            document.querySelectorAll('.type-option').forEach(o => o.classList.toggle('selected', o.querySelector('input').value === type));
+            const match = (el, attr) => (el.getAttribute(attr) || '').split(' ').includes(type);
+            document.querySelectorAll('[data-types]').forEach(el => { el.hidden = !match(el, 'data-types'); });
+            for (const attr of ['data-label-type', 'data-hint-type', 'data-req-type', 'data-opt-type']) {
+                document.querySelectorAll(`[${attr}]`).forEach(el => { el.hidden = !match(el, attr); });
+            }
+            $('talkSection').hidden = !(type === 'talk' || (type === 'paper' && d.alsoTalk));
+            document.querySelectorAll('[data-only-paper]').forEach(el => { el.hidden = type !== 'paper'; });
+        }
+
+        function validate(d) {
+            const missing = [], warnings = [];
+            if (!d.type) return { missing: ['miss.type'], warnings };
+            if (!isYear(d.year)) missing.push('miss.year');
+            if (!oneLine(d.title)) missing.push('miss.title');
+            if (!oneLine(d.authors)) missing.push('miss.authors');
+            else if (!hasVale(d.authors)) warnings.push('warn.noVale');
+            if (d.type === 'article' && !oneLine(d.journal)) missing.push('miss.journal');
+            if (d.type === 'book' && !oneLine(d.publisher)) missing.push('miss.publisher');
+            if (d.type === 'chapter' && !oneLine(d.bookTitle)) missing.push('miss.bookTitle');
+            if (d.type === 'paper') {
+                if (!oneLine(d.event)) missing.push('miss.event');
+                if (!oneLine(d.location)) missing.push('miss.location');
+                if (!oneLine(d.placeDates)) missing.push('miss.placeDates');
+            }
+            if (d.type === 'talk' || (d.type === 'paper' && d.alsoTalk)) {
+                if (!oneLine(d.conference)) missing.push('miss.conference');
+                if (!oneLine(d.talkPlaceDates)) missing.push('miss.talkPlaceDates');
+            }
+            if (['article', 'book', 'chapter'].includes(d.type) && oneLine(d.doi) && !isDoi(normalizeDoi(d.doi))) missing.push('miss.doi');
+            const urls = [d.type === 'article' ? d.url : '', ...(['book', 'chapter'].includes(d.type) ? d.links.map(l => l.url) : [])].filter(u => oneLine(u));
+            if (urls.some(u => !parseUrl(u))) missing.push('miss.link');
+            if (state.editing && state.editing.lossy) warnings.push('warn.lossy');
+            return { missing, warnings };
+        }
+
+        // The site's lists with the item being edited taken out (to show where the new version goes).
+        function siteWithoutOriginals() {
+            let html = state.siteHtml;
+            if (!html || !state.editing) return html;
+            for (const o of state.editing.originals) { const it = findItem(html, o.list, o.html); if (it) html = removeItemText(html, it, o.list).html; }
+            return html;
+        }
+
+        function positionLine(html, list, year) {
+            const p = findInsertion(html, list, year);
+            const params = { list: t('list.' + list), n: p.index + 1, total: p.total, prev: p.prevYear, next: p.nextYear };
+            if (p.total === 1) return t('pos.first', params);
+            if (p.index === 0) return t('pos.top', params);
+            if (p.index === p.total - 1) return t('pos.bottom', params);
+            return t('pos.middle', params);
+        }
+
+        function update() {
+            const d = readForm();
+
+            // The presentation's place & dates follow the paper's, until typed by hand.
+            if (d.type === 'paper' && d.alsoTalk && !state.talkPlaceEdited) {
+                $('f-talkPlaceDates').value = d.placeDates; d.talkPlaceDates = d.placeDates;
+            }
+            applyType(d);
+
+            // DOI status
+            const ds = $('doiStatus');
+            if (state.doiMsg) { ds.className = 'status ' + state.doiMsg.kind; ds.textContent = t(state.doiMsg.key, state.doiMsg.params); ds.hidden = false; }
+            else ds.hidden = true;
+
+            // Edit banner
+            $('editBanner').hidden = !state.editing;
+            if (state.editing) {
+                $('editTitle').textContent = state.editing.title || t('manage.untitled');
+                $('editTitle').title = state.editing.originals.length > 1 ? t('edit.pairNote') : '';
+            }
+            $('formActions').hidden = !!state.editing;
+
+            // Checklist
+            const { missing, warnings } = validate(d);
+            const cl = $('checklist');
+            cl.className = 'checklist' + (d.type && !missing.length ? ' done' : '');
+            cl.innerHTML = '';
+            if (!d.type) cl.textContent = t('check.start');
+            else if (missing.length) {
+                cl.append(t('check.missing'));
+                const ul = document.createElement('ul');
+                missing.forEach(k => { const li = document.createElement('li'); li.textContent = t(k); ul.append(li); });
+                cl.append(ul);
+            } else cl.textContent = t('check.done');
+            if (d.type && warnings.length) {
+                const ul = document.createElement('ul'); ul.className = 'warn-list';
+                warnings.forEach(k => { const li = document.createElement('li'); li.textContent = t(k); ul.append(li); });
+                cl.append(ul);
+            }
+            if (state.editing && state.editing.originals.length > 1) {
+                const p = document.createElement('p'); p.className = 'pair-note'; p.textContent = t('edit.pairNote'); cl.append(p);
+            }
+
+            // Previews (one per page the item appears on)
+            const pv = $('previews');
+            pv.innerHTML = '';
+            if (!d.type || !isYear(d.year)) {
+                const p = document.createElement('p'); p.className = 'preview-empty preview-surface'; p.textContent = t('preview.empty'); pv.append(p);
+            } else {
+                const shown = { ...d, title: d.title || t('preview.title') };
+                for (const item of buildItems(shown, 'preview')) {
+                    const label = document.createElement('div'); label.className = 'preview-label'; label.textContent = t('preview.on.' + item.list);
+                    const surface = document.createElement('div'); surface.className = 'preview-surface';
+                    const listEl = document.createElement('div'); listEl.className = 'card-list';
+                    listEl.innerHTML = item.html;
+                    listEl.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+                    surface.append(listEl);
+                    pv.append(label, surface);
+                }
+            }
+
+            // Where it goes
+            const pi = $('posInfo');
+            pi.hidden = true;
+            if (state.siteHtml && d.type && isYear(d.year) && !state.published) {
+                try {
+                    const html = siteWithoutOriginals();
+                    const lines = buildItems(d, 'x').map(i => positionLine(html, i.list, d.year));
+                    pi.innerHTML = '';
+                    const h = document.createElement('strong'); h.textContent = t('pos.heading');
+                    const ul = document.createElement('ul');
+                    lines.forEach(l => { const li = document.createElement('li'); li.textContent = l; ul.append(li); });
+                    pi.append(h, ul); pi.hidden = false;
+                } catch { /* markers missing: reported when saving */ }
+            }
+
+            // Publish button
+            $('publishBtn').textContent = t(state.editing ? 'save' : 'publish');
+            let reason = '';
+            if (!state.editing && state.published) reason = 'reason.published';
+            else if (!d.type || missing.length) reason = 'reason.incomplete';
+            else if (state.editing && formSnapshot() === state.editing.initial) reason = 'reason.unchanged';
+            $('publishBtn').disabled = !!reason || state.busy;
+            $('publishHint').textContent = state.busy ? '' : t(reason || 'reason.ready');
+            $('afterBtn').textContent = t(state.editing ? 'backToList' : 'addAnother');
+            $('afterBtn').hidden = state.editing ? !state.editing.saved : !state.published;
+
+            renderLogs();
+            saveDraft();
+        }
+
+        // ── Result boxes ──
+        function renderLogs() {
+            for (const view of ['add', 'manage']) {
+                const el = $(view === 'add' ? 'publishLog' : 'manageLog');
+                const log = state.logs[view];
+                el.hidden = !log;
+                if (log) { el.className = 'publish-log' + (log.kind ? ' ' + log.kind : ''); log.render(el); }
+            }
+        }
+        function setLog(view, kind, render) { state.logs[view] = render ? { kind, render } : null; renderLogs(); }
+        function textLog(view, kind, fn) { setLog(view, kind, el => { el.textContent = fn(); }); }
+
+        function renderResult(el, res) {
+            el.innerHTML = '';
+            const strong = document.createElement('strong'); strong.textContent = t(res.titleKey);
+            el.append(strong, ' ' + t('done.text') + ' ');
+            const status = document.createElement('span');
+            if (res.live.status === 'waiting') status.textContent = t('done.waiting');
+            else if (res.live.status === 'slow') status.textContent = t('done.slow');
+            else if (res.live.status === 'live') {
+                status.textContent = t('done.updated');
+                const a = document.createElement('a');
+                a.href = res.anchor; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('done.viewSite');
+                status.append(a);
+            }
+            el.append(status);
+            if (res.undo && state.lastUndo === res.undo) {
+                const u = document.createElement('button');
+                u.type = 'button'; u.className = 'link-btn'; u.textContent = t('undo'); u.disabled = state.busy;
+                u.addEventListener('click', () => runUndo(res.view));
+                el.append(' ', u);
+            }
+            el.append(document.createElement('br'));
+            const small = document.createElement('span'); small.className = 'small';
+            const gl = document.createElement('a'); gl.href = res.commitUrl; gl.target = '_blank'; gl.rel = 'noopener'; gl.textContent = t('done.github');
+            small.append(gl, ' ' + t('done.githubNote'));
+            el.append(small);
+        }
+
+        async function watchLive(change, live) {
+            if (!/^https?:$/.test(location.protocol)) { live.status = 'unknown'; renderLogs(); return; }
+            const page = new URL('../index.html', location.href).href;
+            const deadline = Date.now() + 6 * 60 * 1000;
+            while (Date.now() < deadline) {
+                await new Promise(r => setTimeout(r, 10000));
+                try {
+                    const res = await fetch(`${page}?check=${Date.now()}`, { cache: 'no-store' });
+                    const text = res.ok ? normNl(await res.text()) : '';
+                    if (text && change.inserted.every(h => text.includes(h)) && change.removed.every(h => !text.includes(h))) {
+                        live.status = 'live'; renderLogs(); return;
+                    }
+                } catch { /* keep trying */ }
+            }
+            live.status = 'slow'; renderLogs();
+        }
+
+        function anchorFor(op) {
+            const lists = [...op.insert, ...op.remove].map(x => x.list);
+            return lists.length && lists.every(l => l === 'talks') ? '../#presentations' : '../#publications';
+        }
+
+        async function runChange(view, makeOp, titleKey) {
+            if (state.busy) return null;
+            state.busy = true; update(); renderManage();
+            textLog(view, '', () => t('step.reading'));
+            try {
+                const res = await commitChange(state.token, makeOp, key => textLog(view, '', () => t(key)));
+                if (!res) { textLog(view, '', () => t('cancelled')); return null; }
+                state.siteHtml = res.html;
+                state.lastUndo = res.change.undo;
+                const result = { view, titleKey, commitUrl: res.commitUrl, live: { status: 'waiting' }, undo: res.change.undo, anchor: anchorFor(res.op) };
+                setLog(view, 'ok', el => renderResult(el, result));
+                watchLive(res.change, result.live);
+                return res;
+            } catch (err) {
+                console.error(err);
+                if (err instanceof ConflictError && err.html) state.siteHtml = err.html;
+                textLog(view, 'err', () => friendlyError(err));
+                return null;
+            } finally {
+                state.busy = false; update(); renderManage();
+            }
+        }
+
+        async function runUndo(view) {
+            const undo = state.lastUndo;
+            if (!undo) return;
+            if (state.editing) { stopEdit(false); setView('manage'); view = 'manage'; }
+            const res = await runChange(view, async () => undo, 'done.undone');
+            if (res) state.lastUndo = null;
+            renderLogs();
+        }
+
+        // ── Draft (new items only) ──
+        function saveDraft() {
+            if (state.published || state.editing) return;
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...readForm(), talkPlaceEdited: state.talkPlaceEdited })); } catch { }
+        }
+        function loadDraft() {
+            try {
+                const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+                if (!d) return;
+                fillForm(d);
+                state.talkPlaceEdited = !!d.talkPlaceEdited;
+            } catch { }
+        }
+        function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { } }
+
+        // ── Views & edit mode ──
+        function setView(view) {
+            state.view = view;
+            $('addView').hidden = view !== 'add';
+            $('manageView').hidden = view !== 'manage';
+            document.querySelectorAll('.view-tabs button').forEach(b =>
+                b.setAttribute('aria-selected', String(b.dataset.view === (state.editing ? 'manage' : view))));
+            if (view === 'manage') renderManage();
+            window.scrollTo({ top: 0 });
+        }
+
+        function resetAddForm({ keepDraft }) {
+            form.reset();
+            state.editing = null; state.published = false; state.talkPlaceEdited = false; state.doiMsg = null;
+            state.logs.add = null;
+            if (keepDraft) loadDraft(); else clearDraft();
+            update();
+        }
+
+        // Opens an existing item (and its partner on the other page, if linked) in the form.
+        function startEdit(list, html) {
+            const item = parseItem(list, html);
+            if (!item) return;
+            const partner = partnerOf(state.siteHtml, list, item.pair);
+            let d, originals = [{ list, html }];
+            if (partner) {
+                originals.push(partner);
+                const paper = list === 'papers' ? item : parseItem('papers', partner.html);
+                const talk = list === 'talks' ? item : parseItem('talks', partner.html);
+                d = {
+                    ...paper, type: 'paper', alsoTalk: true, conference: talk.conference, group: talk.group,
+                    talkPlaceDates: talk.talkPlaceDates, talkTitle: talk.title !== paper.title ? talk.title : ''
+                };
+            } else if (list === 'papers') {
+                d = { ...item, alsoTalk: false };
+            } else d = item;
+
+            fillForm(d);
+            state.talkPlaceEdited = true;   // keep the presentation's own wording
+            state.doiMsg = null;
+            state.published = false;
+            state.logs.add = null;
+            const rebuilt = buildItems(d, item.pair || 'x');
+            const lossy = originals.some(o => {
+                const r = rebuilt.find(x => x.list === o.list);
+                return !r || cardSignature(r.html) !== cardSignature(o.html);
+            });
+            state.editing = {
+                originals, pairId: item.pair || null, title: (partner && list === 'talks') ? parseItem('papers', partner.html).title : item.title,
+                lossy, saved: false, initial: null
+            };
+            setView('add');
+            update();
+            state.editing.initial = formSnapshot();
+            update();
+        }
+
+        function stopEdit(ask) {
+            if (ask && state.editing && formSnapshot() !== state.editing.initial && !confirm(t('edit.leaveConfirm'))) return false;
+            resetAddForm({ keepDraft: true });
+            return true;
+        }
+
+        // ── List of existing items ──
+        const TYPE_KEY = { articles: 'type.article', papers: 'type.paper', talks: 'type.talk' };
+
+        function renderManage() {
+            const box = $('manageList');
+            box.innerHTML = '';
+            if (!state.siteHtml) { box.textContent = t('manage.loading'); return; }
+            for (const list of Object.keys(LISTS)) {
+                const head = document.createElement('h3'); head.className = 'sub-title'; head.textContent = t('list.' + list);
+                box.append(head);
+                let items;
+                try { items = locateItems(state.siteHtml, list).items; }
+                catch (err) { const p = document.createElement('p'); p.textContent = friendlyError(err, false); box.append(p); continue; }
+                const wrap = document.createElement('div'); wrap.className = 'manage-list';
+                if (!items.length) { const p = document.createElement('p'); p.className = 'manage-intro'; p.textContent = t('manage.empty'); wrap.append(p); }
+                for (const it of items) wrap.append(renderManageItem(list, it));
+                box.append(wrap);
+            }
+        }
+
+        function renderManageItem(list, it) {
+            const info = parseItem(list, it.html) || {};
+            const partner = partnerOf(state.siteHtml, list, it.pair);
+            const typeKey = list === 'books' ? (info.type === 'chapter' ? 'type.chapter' : 'type.book') : TYPE_KEY[list];
+            const item = document.createElement('div'); item.className = 'manage-item';
+            const row = document.createElement('div'); row.className = 'manage-row no-thumb';
+            const text = document.createElement('div');
+            const meta = document.createElement('div'); meta.className = 'manage-meta';
+            meta.textContent = `${it.year || '?'} · ${t(list === 'talks' && partner ? 'type.paper' : typeKey)}`;
+            const title = document.createElement('div'); title.className = 'manage-title'; title.textContent = info.title || t('manage.untitled');
+            text.append(meta, title);
+            if (partner) {
+                const badge = document.createElement('div'); badge.className = 'manage-badge';
+                badge.textContent = t(list === 'papers' ? 'manage.linkedTalk' : 'manage.linkedPaper');
+                text.append(badge);
+            }
+            const actions = document.createElement('div'); actions.className = 'manage-actions';
+            const edit = document.createElement('button');
+            edit.type = 'button'; edit.className = 'btn-small'; edit.textContent = t('manage.edit'); edit.disabled = state.busy;
+            edit.addEventListener('click', () => { state.confirmDelete = null; state.logs.manage = null; startEdit(list, it.html); });
+            const del = document.createElement('button');
+            del.type = 'button'; del.className = 'btn-small danger'; del.textContent = t('manage.delete'); del.disabled = state.busy;
+            del.addEventListener('click', () => { state.confirmDelete = { list, html: it.html }; renderManage(); });
+            actions.append(edit, del);
+            row.append(text, actions);
+            item.append(row);
+
+            if (state.confirmDelete && state.confirmDelete.list === list && normNl(state.confirmDelete.html) === normNl(it.html)) {
+                const box = document.createElement('div'); box.className = 'delete-confirm';
+                const q = document.createElement('p');
+                const qs = document.createElement('strong'); qs.textContent = t('del.question');
+                q.append(qs, ' ' + t('del.note'));
+                const prev = document.createElement('div'); prev.className = 'card-list'; prev.innerHTML = it.html;
+                prev.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+                box.append(q, prev);
+                let also = null;
+                if (partner) {
+                    const lab = document.createElement('label'); lab.className = 'also-row';
+                    also = document.createElement('input'); also.type = 'checkbox'; also.checked = true;
+                    lab.append(also, ' ' + t('del.alsoPartner', { list: t('list.' + partner.list) }));
+                    box.append(lab);
+                }
+                const yes = document.createElement('button');
+                yes.type = 'button'; yes.className = 'btn-small danger-solid'; yes.textContent = t('del.yes'); yes.disabled = state.busy;
+                yes.addEventListener('click', () => deleteItem(list, it.html, info, also && also.checked ? partner : null));
+                const no = document.createElement('button');
+                no.type = 'button'; no.className = 'btn-small'; no.textContent = t('del.cancel');
+                no.addEventListener('click', () => { state.confirmDelete = null; renderManage(); });
+                const btns = document.createElement('div'); btns.className = 'manage-actions'; btns.append(yes, no);
+                box.append(btns);
+                item.append(box);
+            }
+            return item;
+        }
+
+        async function reloadSite() {
+            try { state.siteHtml = await gh(state.token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW); }
+            catch (err) { textLog('manage', 'err', () => friendlyError(err, false)); }
+            renderManage(); update();
+        }
+
+        // ── The changes ──
+        async function publishNew() {
+            const d = readForm();
+            const res = await runChange('add', async (html, attempt) => {
+                const pairId = d.type === 'paper' && d.alsoTalk ? newPairId(html, d.year, d.title) : null;
+                const items = buildItems(d, pairId);
+                if (attempt === 1) {
+                    for (const it of items) {
+                        const titles = locateItems(html, it.list).items.map(x => oneLine((parseItem(it.list, x.html) || {}).title).toLowerCase());
+                        const mine = oneLine(it.list === 'talks' ? (d.talkTitle || d.title) : d.title).toLowerCase();
+                        if (titles.includes(mine) && !confirm(t('dup.confirm', { list: t('list.' + it.list) }))) return null;
+                    }
+                }
+                return { remove: [], insert: items, message: `Add publication/presentation: ${oneLine(d.title)}\n\nAdded via the website admin page.` };
+            }, 'done.title');
+            if (res) { state.published = true; clearDraft(); update(); }
+        }
+
+        async function saveEdit() {
+            const d = readForm();
+            const ed = state.editing;
+            const res = await runChange('add', async html => {
+                const pairId = d.type === 'paper' && d.alsoTalk ? (ed.pairId || newPairId(html, d.year, d.title)) : null;
+                return {
+                    remove: ed.originals, insert: buildItems(d, pairId),
+                    message: `Edit publication/presentation: ${oneLine(d.title)}\n\nEdited via the website admin page.`
+                };
+            }, 'done.saved');
+            if (res && state.editing === ed) {
+                // Keep the item open: from now on "the original" is the saved version.
+                ed.originals = res.op.insert.map((ins, i) => ({ list: ins.list, html: res.change.inserted[i] }));
+                const first = res.op.insert[0];
+                ed.pairId = (/data-pair="([^"]+)"/.exec(first.html) || [])[1] || null;
+                ed.title = oneLine(d.title); ed.lossy = false; ed.saved = true;
+                ed.initial = formSnapshot();
+                update();
+            }
+        }
+
+        async function deleteItem(list, html, info, partner) {
+            await runChange('manage', async () => ({
+                remove: [{ list, html }, ...(partner ? [partner] : [])],
+                insert: [],
+                message: `Delete publication/presentation: ${oneLine(info.title)}\n\nDeleted via the website admin page.`,
+            }), 'done.deleted');
+            state.confirmDelete = null;
+            renderManage();
+        }
+
+        async function fillFromDoi() {
+            const doi = normalizeDoi($('f-doi').value);
+            if (!isDoi(doi)) { state.doiMsg = { kind: 'err', key: 'doi.invalid' }; update(); return; }
+            state.doiMsg = { kind: '', key: 'doi.loading' }; update();
+            $('doiBtn').disabled = true;
+            try {
+                const r = await lookupDoi(doi);
+                const current = readForm();
+                const type = r.type && r.type !== current.type ? r.type : current.type;
+                const keep = { tags: current.tags, links: current.links };
+                const next = { ...current, type, doi, year: r.year || current.year, title: r.title || current.title, authors: r.authors || current.authors };
+                if (type === 'article') Object.assign(next, { journal: r.journal || current.journal, details: r.details || current.details });
+                if (type === 'book') Object.assign(next, { publisher: r.publisher || current.publisher, isbn: r.isbn || current.isbn });
+                if (type === 'chapter') Object.assign(next, {
+                    bookTitle: r.bookTitle || current.bookTitle, editors: r.editors || current.editors,
+                    publisher: r.publisher || current.publisher, pages: r.pages || current.pages
+                });
+                fillForm({ ...next, ...keep });
+                state.doiMsg = type !== current.type
+                    ? { kind: 'ok', key: 'doi.switched', params: { type: t('type.' + type) } }
+                    : { kind: 'ok', key: 'doi.ok' };
+            } catch (err) {
+                state.doiMsg = { kind: 'err', key: err instanceof DoiNotFound ? 'doi.notFound' : 'doi.failed' };
+            } finally {
+                $('doiBtn').disabled = false;
+                update();
+            }
+        }
+
+        // ── Access key / lock screen ──
+        function saveToken() {
+            try {
+                localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY);
+                if (state.token) ($('f-remember').checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, state.token);
+            } catch { }
+        }
+        function loadToken() {
+            try {
+                const remembered = localStorage.getItem(TOKEN_KEY);
+                if (remembered) { $('f-remember').checked = true; return remembered; }
+                return sessionStorage.getItem(TOKEN_KEY) || '';
+            } catch { return ''; }
+        }
+        function setStatus(el, kind, text) { el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text || ''; el.hidden = !text; }
+        function renderLockStatus() {
+            const el = $('tokenStatus');
+            if (state.tokenCheck === 'checking') setStatus(el, '', t('token.checking'));
+            else if (state.tokenCheck === 'empty') setStatus(el, 'err', t('token.empty'));
+            else if (state.tokenCheck === 'error') setStatus(el, 'err', friendlyError(state.tokenError, false));
+            else setStatus(el, '', '');
+        }
+        function showApp(unlocked) { $('lock').hidden = unlocked; $('app').hidden = !unlocked; }
+
+        async function unlock(token) {
+            if (!token) { state.tokenCheck = 'empty'; renderLockStatus(); return; }
+            state.tokenCheck = 'checking'; renderLockStatus();
+            $('unlockBtn').disabled = true;
+            try {
+                await gh(token, 'GET', '');
+                state.siteHtml = await gh(token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW);
+                state.token = token; state.tokenCheck = 'ok';
+                saveToken(); showApp(true); setView(state.view); update();
+            } catch (err) {
+                state.tokenCheck = 'error'; state.tokenError = err;
+                if (err instanceof GitHubError && err.status !== 0) { state.token = ''; saveToken(); }
+                showApp(false);
+            } finally {
+                $('unlockBtn').disabled = false; renderLockStatus();
+            }
+        }
+
+        function signOut() {
+            if (state.editing && !stopEdit(true)) return;
+            state.token = ''; state.tokenCheck = null; state.siteHtml = null; state.lastUndo = null;
+            state.logs = { add: null, manage: null };
+            $('f-token').value = ''; $('f-remember').checked = false;
+            saveToken(); showApp(false); renderLockStatus(); $('f-token').focus();
+        }
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem(LANG_KEY, l); } catch { }
+            applyStaticTexts(); renderLockStatus(); update(); renderManage();
+        }
+
+        // ── Events ──
+        document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+        document.querySelectorAll('.view-tabs button').forEach(b => b.addEventListener('click', () => {
+            if (state.editing && !stopEdit(true)) return;
+            setView(b.dataset.view);
+        }));
+        form.addEventListener('input', e => {
+            if (e.target.name === 'talkPlaceDates') state.talkPlaceEdited = e.target.value.trim() !== '';
+            update();
+        });
+        form.addEventListener('change', () => update());
+        $('doiBtn').addEventListener('click', fillFromDoi);
+        $('f-doi').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fillFromDoi(); } });
+        $('clearForm').addEventListener('click', () => {
+            if (!confirm(t('clear.confirm'))) return;
+            resetAddForm({ keepDraft: false }); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        $('cancelEdit').addEventListener('click', () => { if (stopEdit(true)) setView('manage'); });
+        $('afterBtn').addEventListener('click', () => {
+            if (state.editing) { stopEdit(false); setView('manage'); }
+            else { resetAddForm({ keepDraft: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+        $('publishBtn').addEventListener('click', () => {
+            const d = readForm();
+            if (validate(d).missing.length || state.busy || (!state.editing && state.published)) return;
+            if (state.editing) saveEdit(); else publishNew();
+        });
+        $('reloadList').addEventListener('click', () => { state.logs.manage = null; reloadSite(); });
+        $('lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('f-token').value.trim()); });
+        $('f-remember').addEventListener('change', () => { if (state.tokenCheck === 'ok') saveToken(); });
+        $('signOut').addEventListener('click', signOut);
+        window.addEventListener('beforeunload', e => {
+            if (state.busy || (state.editing && formSnapshot() !== state.editing.initial)) { e.preventDefault(); e.returnValue = ''; }
+        });
+
+        // ── Start ──
+        applyStaticTexts();
+        loadDraft();
+        update();
+        const savedToken = loadToken();
+        if (savedToken) { $('f-token').value = savedToken; unlock(savedToken); }
+        else { showApp(false); $('f-token').focus(); }
+    </script>
+</body>
+
+</html>
