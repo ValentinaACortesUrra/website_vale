@@ -5,2587 +5,632 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Add a News &amp; Media item · Website admin</title>
+    <title>News &amp; Media · Website admin</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-    <!-- The site's own stylesheet: gives the admin page the same look,
-       and makes the preview identical to the real website. -->
+    <!-- The site's own stylesheet (so previews look exactly like the website), then the admin styles. -->
     <link rel="stylesheet" href="../style.css" />
-    <style>
-        /* ── Admin page layout (only used on this page) ── */
-        .admin-wrap {
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 56px 40px 100px;
-        }
-
-        .admin-eyebrow {
-            font-size: 0.72rem;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--terracotta);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .admin-eyebrow::before {
-            content: '';
-            width: 24px;
-            height: 2px;
-            background: var(--terracotta);
-        }
-
-        .admin-header h1 {
-            font-family: var(--serif);
-            font-size: 2.6rem;
-            font-weight: 400;
-            letter-spacing: -0.02em;
-            line-height: 1.1;
-            margin-bottom: 10px;
-        }
-
-        .admin-sub {
-            font-size: 0.92rem;
-            color: var(--grey-500);
-            font-style: italic;
-            margin-bottom: 48px;
-            max-width: 640px;
-            line-height: 1.6;
-        }
-
-        .admin-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 56px;
-        }
-
-        @media (min-width: 1200px) {
-            .admin-grid {
-                grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
-            }
-
-            .preview-col {
-                position: sticky;
-                top: 24px;
-                align-self: start;
-                max-height: calc(100vh - 48px);
-                overflow-y: auto;
-                padding-right: 6px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .admin-wrap {
-                padding: 40px 20px 80px;
-            }
-
-            .admin-header h1 {
-                font-size: 2rem;
-            }
-        }
-
-        /* Step headings inside the form */
-        .step-title {
-            font-family: var(--serif);
-            font-size: 1.15rem;
-            font-weight: 500;
-            color: var(--ink);
-            margin: 0 0 14px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .step-title::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--grey-100);
-        }
-
-        /* Type choice (three big buttons) */
-        .type-choice {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 36px;
-        }
-
-        @media (max-width: 560px) {
-            .type-choice {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .type-option {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 16px 16px 18px;
-            border: 1px solid var(--grey-100);
-            border-radius: 8px;
-            background: var(--off-white);
-            cursor: pointer;
-            transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
-        }
-
-        .type-option:hover {
-            border-color: var(--terracotta-light);
-        }
-
-        .type-option input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .type-option strong {
-            font-weight: 500;
-            font-size: 0.95rem;
-            color: var(--ink);
-        }
-
-        .type-option span {
-            font-size: 0.8rem;
-            color: var(--grey-500);
-            line-height: 1.45;
-        }
-
-        .type-option.selected {
-            border-color: var(--terracotta);
-            background: var(--terracotta-faint);
-            box-shadow: 0 0 0 3px rgba(184, 92, 62, 0.10);
-        }
-
-        .type-option:focus-within {
-            box-shadow: 0 0 0 3px rgba(184, 92, 62, 0.25);
-        }
-
-        /* Form details on top of the site's .form-group styles */
-        .form-group .hint {
-            font-size: 0.8rem;
-            color: var(--grey-500);
-            line-height: 1.55;
-        }
-
-        .form-group .req {
-            color: var(--terracotta);
-        }
-
-        .form-group .optional {
-            text-transform: none;
-            letter-spacing: 0;
-            font-weight: 400;
-            color: var(--grey-300);
-        }
-
-        .form-group textarea {
-            min-height: 190px;
-            line-height: 1.6;
-        }
-
-        .form-group input[type="file"] {
-            padding: 10px 12px;
-            cursor: pointer;
-        }
-
-        .form-group .status {
-            font-size: 0.82rem;
-            line-height: 1.5;
-        }
-
-        .status.ok {
-            color: #3c7a4a;
-        }
-
-        .status.warn {
-            color: #9a5b12;
-        }
-
-        .status.err {
-            color: #a33a2a;
-        }
-
-        .choice-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 22px;
-        }
-
-        .form-group .choice-row label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            text-transform: none;
-            letter-spacing: 0;
-            font-size: 0.92rem;
-            font-weight: 400;
-            color: var(--ink);
-        }
-
-        .form-group .choice-row input {
-            padding: 0;
-            accent-color: var(--terracotta);
-            width: 16px;
-            height: 16px;
-        }
-
-        .thumb {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-            margin-top: 4px;
-        }
-
-        .thumb img {
-            max-height: 90px;
-            max-width: 140px;
-            border-radius: 4px;
-            border: 1px solid var(--grey-50);
-        }
-
-        .link-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            font: inherit;
-            font-size: 0.8rem;
-            color: var(--terracotta);
-            border-bottom: 1px solid var(--terracotta-pale);
-        }
-
-        .form-group>.link-btn {
-            align-self: flex-start;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 18px;
-            align-items: center;
-            margin-top: 8px;
-        }
-
-        /* Preview column */
-        .checklist {
-            padding: 16px 20px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            font-size: 0.88rem;
-            line-height: 1.6;
-            background: var(--off-white);
-            border: 1px solid var(--grey-100);
-            color: var(--grey-800);
-        }
-
-        .checklist.done {
-            background: #eef5ef;
-            border-color: #cfe3d3;
-            color: #2f6b3c;
-        }
-
-        .checklist ul {
-            list-style: disc;
-            padding-left: 20px;
-            margin-top: 6px;
-        }
-
-        .checklist .warn-list {
-            color: #9a5b12;
-        }
-
-        .preview-surface {
-            padding: 32px;
-            border-radius: 10px;
-            background: var(--white);
-            border: 1px dashed var(--grey-100);
-            margin-bottom: 24px;
-        }
-
-        .preview-empty {
-            font-size: 0.9rem;
-            color: var(--grey-300);
-            font-style: italic;
-            text-align: center;
-            padding: 40px 0;
-        }
-
-        details.code {
-            margin-bottom: 24px;
-            font-size: 0.85rem;
-        }
-
-        details.code summary {
-            cursor: pointer;
-            color: var(--grey-500);
-        }
-
-        details.code pre {
-            margin-top: 12px;
-            padding: 16px;
-            background: var(--grey-800);
-            color: #f2eee7;
-            border-radius: 8px;
-            overflow-x: auto;
-            font-size: 0.72rem;
-            line-height: 1.55;
-            white-space: pre;
-        }
-
-        .publish-box {
-            padding: 22px 24px;
-            border-radius: 8px;
-            border: 1px solid var(--terracotta-pale);
-            background: var(--terracotta-faint);
-            font-size: 0.88rem;
-            color: var(--grey-800);
-            line-height: 1.6;
-        }
-
-        .publish-box .step-title {
-            margin-bottom: 16px;
-        }
-
-        .publish-box .form-group input[type="password"] {
-            background: var(--white);
-        }
-
-        .form-group .choice-row input[type="checkbox"] {
-            border-radius: 3px;
-        }
-
-        .position-info {
-            font-size: 0.88rem;
-            color: var(--grey-800);
-            line-height: 1.6;
-            margin-bottom: 18px;
-        }
-
-        .form-submit:disabled {
-            background: var(--grey-300);
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .publish-hint {
-            font-size: 0.8rem;
-            color: var(--grey-500);
-            margin-top: 10px;
-            line-height: 1.5;
-        }
-
-        .publish-log {
-            margin-top: 18px;
-            padding: 16px 18px;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            line-height: 1.65;
-            background: var(--white);
-            border: 1px solid var(--grey-100);
-            color: var(--grey-800);
-        }
-
-        .publish-log.ok {
-            background: #eef5ef;
-            border-color: #cfe3d3;
-            color: #2f6b3c;
-        }
-
-        .publish-log.err {
-            background: #fbefec;
-            border-color: #ecc9c0;
-            color: #8a3324;
-        }
-
-        .publish-log a {
-            color: inherit;
-            border-bottom: 1px solid currentColor;
-        }
-
-        .publish-log .small {
-            font-size: 0.8rem;
-            opacity: 0.85;
-        }
-
-        #afterBtn {
-            margin-top: 14px;
-        }
-
-        .publish-log button.link-btn {
-            margin-left: 4px;
-            font-size: 0.85rem;
-            color: inherit;
-            border-bottom-color: currentColor;
-        }
-
-        /* Tabs */
-        .view-tabs {
-            display: flex;
-            gap: 4px;
-            border-bottom: 1px solid var(--grey-100);
-            margin: -16px 0 40px;
-        }
-
-        .view-tabs button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-family: var(--sans);
-            font-size: 0.8rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            font-weight: 500;
-            color: var(--grey-500);
-            padding: 12px 18px;
-            border-bottom: 2px solid transparent;
-            margin-bottom: -1px;
-        }
-
-        .view-tabs button[aria-selected="true"] {
-            color: var(--terracotta);
-            border-bottom-color: var(--terracotta);
-        }
-
-        /* Edit mode banner */
-        .edit-banner {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 12px;
-            align-items: baseline;
-            margin-bottom: 28px;
-            padding: 14px 18px;
-            border-radius: 8px;
-            background: var(--terracotta-faint);
-            border: 1px solid var(--terracotta-pale);
-            font-size: 0.88rem;
-            color: var(--grey-800);
-        }
-
-        /* List of existing items */
-        #manageView {
-            max-width: 920px;
-        }
-
-        .manage-intro {
-            font-size: 0.9rem;
-            color: var(--grey-500);
-            line-height: 1.6;
-            margin-bottom: 10px;
-        }
-
-        #reloadList {
-            margin-bottom: 24px;
-        }
-
-        #manageLog {
-            margin: 0 0 24px;
-        }
-
-        .manage-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .manage-item {
-            border: 1px solid var(--grey-100);
-            border-radius: 8px;
-            background: var(--white);
-        }
-
-        .manage-row {
-            display: grid;
-            grid-template-columns: 72px 1fr auto;
-            gap: 16px;
-            align-items: center;
-            padding: 12px 16px;
-        }
-
-        .manage-thumb {
-            width: 72px;
-            height: 54px;
-            border-radius: 4px;
-            background: var(--grey-50);
-            object-fit: cover;
-            display: block;
-        }
-
-        .manage-thumb.none {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.65rem;
-            color: var(--grey-300);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            text-align: center;
-        }
-
-        .manage-meta {
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--terracotta);
-            font-weight: 500;
-            margin-bottom: 3px;
-        }
-
-        .manage-title {
-            font-size: 0.95rem;
-            color: var(--ink);
-            line-height: 1.4;
-        }
-
-        .manage-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-small {
-            font-family: var(--sans);
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            font-weight: 500;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            border: 1px solid var(--grey-100);
-            background: var(--off-white);
-            color: var(--grey-800);
-        }
-
-        .btn-small:hover {
-            border-color: var(--terracotta-light);
-        }
-
-        .btn-small.danger {
-            color: #8a3324;
-        }
-
-        .btn-small.danger-solid {
-            background: #a33a2a;
-            border-color: #a33a2a;
-            color: #fff;
-        }
-
-        .btn-small:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .delete-confirm {
-            border-top: 1px dashed var(--grey-100);
-            padding: 18px 16px;
-            background: #fbefec;
-            border-radius: 0 0 8px 8px;
-        }
-
-        .delete-confirm p {
-            font-size: 0.88rem;
-            color: var(--grey-800);
-            line-height: 1.6;
-            margin-bottom: 14px;
-        }
-
-        .delete-confirm .media-card-list {
-            margin-bottom: 16px;
-        }
-
-        .delete-confirm .card {
-            background: var(--white);
-        }
-
-        @media (max-width: 640px) {
-            .manage-row {
-                grid-template-columns: 56px 1fr;
-            }
-
-            .manage-thumb {
-                width: 56px;
-                height: 42px;
-            }
-
-            .manage-actions {
-                grid-column: 1 / -1;
-            }
-        }
-
-        /* Language switch + small extras */
-        .admin-wrap {
-            position: relative;
-        }
-
-        .lang-switch {
-            position: absolute;
-            top: 48px;
-            right: 40px;
-            display: flex;
-            gap: 2px;
-            padding: 3px;
-            border-radius: 100px;
-            background: var(--grey-50);
-        }
-
-        .lang-switch button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-family: var(--sans);
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            font-weight: 500;
-            color: var(--grey-500);
-            padding: 7px 14px;
-            border-radius: 100px;
-            transition: background var(--transition), color var(--transition);
-        }
-
-        .lang-switch button[aria-pressed="true"] {
-            background: var(--terracotta);
-            color: #fff;
-        }
-
-        @media (max-width: 768px) {
-            .lang-switch {
-                position: static;
-                align-self: flex-start;
-                margin-bottom: 24px;
-                width: max-content;
-            }
-        }
-
-        .lock {
-            max-width: 520px;
-            margin: 9vh auto 0;
-        }
-
-        .lock h1 {
-            font-family: var(--serif);
-            font-size: 2.4rem;
-            font-weight: 400;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-            margin-bottom: 10px;
-        }
-
-        .lock .admin-sub {
-            margin-bottom: 32px;
-        }
-
-        .signed-in {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 14px;
-            align-items: baseline;
-            margin-bottom: 18px;
-            font-size: 0.85rem;
-        }
-
-        .field-label {
-            font-size: 0.71rem;
-            letter-spacing: 0.11em;
-            text-transform: uppercase;
-            color: var(--grey-500);
-            font-weight: 500;
-        }
-
-        .lang-note {
-            font-size: 0.85rem;
-            line-height: 1.55;
-            color: var(--grey-800);
-            margin-bottom: 20px;
-            padding: 12px 16px;
-            border-left: 3px solid var(--terracotta);
-            background: var(--terracotta-faint);
-            border-radius: 0 6px 6px 0;
-        }
-
-        /* ── Section switch (News & Media / Publications & presentations) ── */
-        .section-nav {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 36px;
-            padding-right: 220px;
-        }
-
-        .section-nav a {
-            font-size: 0.74rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            font-weight: 500;
-            padding: 8px 16px;
-            border-radius: 100px;
-            border: 1px solid var(--grey-100);
-            color: var(--grey-500);
-            text-decoration: none;
-            transition: border-color var(--transition), color var(--transition);
-        }
-
-        .section-nav a:hover {
-            border-color: var(--terracotta-light);
-            color: var(--ink);
-        }
-
-        .section-nav a[aria-current="page"] {
-            background: var(--sidebar-bg);
-            border-color: var(--sidebar-bg);
-            color: #fff;
-        }
-
-        @media (max-width: 768px) {
-            .section-nav {
-                padding-right: 0;
-            }
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-    </style>
+    <link rel="stylesheet" href="admin.css" />
 </head>
 
 <body>
-    <div class="admin-wrap">
+    <!-- The shared core (admin-core.js) adds the lock screen, section switch, preview and publish
+       parts around this form. This page only describes what is specific to this section. -->
+    <div class="admin-wrap" id="adminRoot">
+        <form id="itemForm" novalidate autocomplete="off" hidden>
 
-        <div class="lang-switch" role="group" aria-label="Language / Idioma">
-            <button type="button" data-lang="en">English</button>
-            <button type="button" data-lang="es">Español</button>
-        </div>
 
-        <!-- ══════════ LOCK SCREEN (shown until a working key is entered) ══════════ -->
-        <section class="lock" id="lock">
-            <div class="admin-eyebrow" data-i18n="eyebrow"></div>
-            <h1 data-i18n="lock.title"></h1>
-            <p class="admin-sub" data-i18n="lock.intro"></p>
-            <form id="lockForm" novalidate autocomplete="off">
-                <div class="form-group">
-                    <label for="f-token" data-i18n="token.label"></label>
-                    <input id="f-token" type="password" autocomplete="off" spellcheck="false"
-                        placeholder="github_pat_…" />
-                    <span class="hint" data-i18n="token.hint"></span>
-                    <div class="choice-row">
-                        <label><input type="checkbox" id="f-remember" /> <span
-                                data-i18n="token.remember"></span></label>
-                    </div>
-                    <span class="status" id="tokenStatus" hidden></span>
-                </div>
-                <button type="submit" class="form-submit" id="unlockBtn" data-i18n="lock.button"></button>
-            </form>
-        </section>
-
-        <!-- ══════════ ADMIN (only shown after the key has been checked) ══════════ -->
-        <div id="app" hidden>
-
-            <nav class="section-nav" data-i18n-aria="nav.aria">
-                <a href="./" aria-current="page" data-i18n="nav.news"></a>
-                <a href="publications.html" data-i18n="nav.pubs"></a>
-            </nav>
-
-            <header class="admin-header">
-                <div class="admin-eyebrow" data-i18n="eyebrow">Website admin</div>
-                <h1 data-i18n="h1">Add a News &amp; Media item</h1>
-                <p class="admin-sub" data-i18n="intro"></p>
-                <nav class="view-tabs" role="tablist">
-                    <button type="button" role="tab" data-view="add" data-i18n="tab.add"></button>
-                    <button type="button" role="tab" data-view="manage" data-i18n="tab.manage"></button>
-                </nav>
-            </header>
-
-            <div class="admin-grid" id="addView">
-
-                <!-- ══════════ FORM ══════════ -->
-                <form id="itemForm" novalidate autocomplete="off">
-
-                    <div class="edit-banner" id="editBanner" hidden>
-                        <span data-i18n="edit.banner"></span> <strong id="editTitle"></strong>
-                        <button type="button" class="link-btn" id="cancelEdit" data-i18n="edit.cancel"></button>
-                    </div>
-
-                    <h2 class="step-title" data-i18n="step1"></h2>
-                    <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
-                        <label class="type-option">
-                            <input type="radio" name="type" value="linkedin" />
-                            <strong data-i18n="type.linkedin"></strong>
-                            <span data-i18n="type.linkedin.desc"></span>
-                        </label>
-                        <label class="type-option">
-                            <input type="radio" name="type" value="news" />
-                            <strong data-i18n="type.news"></strong>
-                            <span data-i18n="type.news.desc"></span>
-                        </label>
-                        <label class="type-option">
-                            <input type="radio" name="type" value="video" />
-                            <strong data-i18n="type.video"></strong>
-                            <span data-i18n="type.video.desc"></span>
-                        </label>
-                    </div>
-
-                    <div id="fields" hidden>
-                        <h2 class="step-title" data-i18n="step2"></h2>
-                        <p class="lang-note" data-i18n="englishNote"></p>
-
-                        <div class="form-group">
-                            <label for="f-title"><span data-i18n="title.label"></span> <span
-                                    class="req">*</span></label>
-                            <input id="f-title" name="title" type="text" maxlength="200" />
-                            <span class="hint" data-i18n="title.hint"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="f-date"><span data-i18n="date.label"></span> <span class="req">*</span></label>
-                            <input id="f-date" name="date" type="date" />
-                            <span class="hint" data-hint-type="linkedin" data-i18n="date.hint.linkedin"></span>
-                            <span class="hint" data-hint-type="news" data-i18n="date.hint.news"></span>
-                            <span class="hint" data-hint-type="video" data-i18n="date.hint.video"></span>
-                            <span class="hint" data-i18n-html="date.future"></span>
-                        </div>
-
-                        <div class="form-group" data-types="news">
-                            <span class="field-label"><span data-i18n="kind.label"></span> <span
-                                    class="req">*</span></span>
-                            <div class="choice-row">
-                                <label><input type="radio" name="newsKind" value="article" checked /> <span
-                                        data-i18n="kind.article"></span></label>
-                                <label><input type="radio" name="newsKind" value="event" /> <span
-                                        data-i18n="kind.event"></span></label>
-                            </div>
-                            <span class="hint" data-i18n="kind.hint"></span>
-                        </div>
-
-                        <div class="form-group" data-types="linkedin news">
-                            <label for="f-image"><span data-i18n="image.label"></span> <span class="req"
-                                    data-req-type="linkedin">*</span><span class="optional" data-opt-type="news"
-                                    data-i18n="image.optional"></span></label>
-                            <input id="f-image" name="image" type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif" />
-                            <span class="hint" data-i18n="image.hint"></span>
-                            <div class="thumb" id="thumb" hidden>
-                                <img id="thumbImg" alt="" />
-                                <div>
-                                    <div class="status ok" id="imageInfo"></div>
-                                    <button type="button" class="link-btn" id="removeImage"
-                                        data-i18n="image.remove"></button>
-                                </div>
-                            </div>
-                            <span class="status err" id="imageError" hidden></span>
-                        </div>
-
-                        <div class="form-group" data-types="linkedin news" id="altGroup" hidden>
-                            <label for="f-alt"><span data-i18n="alt.label"></span> <span class="req">*</span></label>
-                            <input id="f-alt" name="alt" type="text" maxlength="300" />
-                            <span class="hint" data-i18n="alt.hint"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="f-text"><span data-label-type="linkedin"
-                                    data-i18n="text.label.linkedin"></span><span data-label-type="news video"
-                                    data-i18n="text.label.other"></span> <span class="req">*</span></label>
-                            <textarea id="f-text" name="text"></textarea>
-                            <span class="hint" data-hint-type="linkedin" data-i18n="text.hint.linkedin"></span>
-                            <span class="hint" data-hint-type="news video" data-i18n="text.hint.other"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="f-url">
-                                <span data-label-type="linkedin" data-i18n="url.label.linkedin"></span>
-                                <span data-label-type="news" data-i18n="url.label.news"></span>
-                                <span data-label-type="video" data-i18n="url.label.video"></span>
-                                <span class="req">*</span>
-                            </label>
-                            <input id="f-url" name="url" type="url" placeholder="https://" />
-                            <span class="hint" data-hint-type="linkedin" data-i18n="url.hint.linkedin"></span>
-                            <span class="hint" data-hint-type="news" data-i18n="url.hint.news"></span>
-                            <span class="hint" data-hint-type="video" data-i18n="url.hint.video"></span>
-                            <span class="status" id="urlStatus" hidden></span>
-                        </div>
-
-                        <div class="form-group" data-types="video" id="embedGroup" hidden>
-                            <label for="f-embed"><span data-i18n="embed.label"></span> <span class="optional"
-                                    data-i18n="optional"></span></label>
-                            <input id="f-embed" name="embed" type="text" data-i18n-placeholder="embed.placeholder" />
-                            <span class="hint" data-i18n-html="embed.hint"></span>
-                            <span class="status" id="embedStatus" hidden></span>
-                        </div>
-
-                        <div class="form-group" data-types="news video">
-                            <label for="f-source"><span data-i18n="source.label"></span> <span
-                                    class="req">*</span></label>
-                            <input id="f-source" name="source" type="text" maxlength="80" />
-                            <span class="hint" data-i18n="source.hint"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="f-tags"><span data-i18n="tags.label"></span> <span class="optional"
-                                    data-i18n="optional"></span></label>
-                            <input id="f-tags" name="tags" type="text" data-i18n-placeholder="tags.placeholder" />
-                            <span class="hint" data-i18n="tags.hint"></span>
-                        </div>
-
-                        <div class="form-actions" id="formActions">
-                            <button type="button" class="link-btn" id="clearForm" data-i18n="clear"></button>
-                        </div>
-                    </div>
-                </form>
-
-                <!-- ══════════ PREVIEW + PUBLISH ══════════ -->
-                <section class="preview-col" data-i18n-aria="preview">
-                    <h2 class="step-title" data-i18n="preview"></h2>
-                    <div class="checklist" id="checklist"></div>
-
-                    <div class="preview-surface">
-                        <div class="media-card-list" id="preview"></div>
-                    </div>
-
-                    <details class="code" id="codeDetails" hidden>
-                        <summary data-i18n="code.summary"></summary>
-                        <pre id="codeOut"></pre>
-                        <button type="button" class="link-btn" id="copyCode" data-i18n="code.copy"></button>
-                        <span class="status ok" id="copyStatus"></span>
-                    </details>
-
-                    <div class="publish-box" id="publishBox">
-                        <h2 class="step-title" data-i18n="step3"></h2>
-                        <p class="position-info" id="posInfo" hidden></p>
-
-                        <p class="signed-in">
-                            <span class="status ok" data-i18n="token.ok"></span>
-                            <button type="button" class="link-btn" id="signOut" data-i18n="signOut"></button>
-                        </p>
-
-                        <button type="button" class="form-submit" id="publishBtn" data-i18n="publish" disabled></button>
-                        <p class="hint publish-hint" id="publishHint"></p>
-
-                        <div class="publish-log" id="publishLog" aria-live="polite" hidden></div>
-                        <button type="button" class="link-btn" id="afterBtn" hidden></button>
-                    </div>
-                </section>
-
+            <h2 class="step-title" data-i18n="step1"></h2>
+            <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
+                <label class="type-option">
+                    <input type="radio" name="type" value="linkedin" />
+                    <strong data-i18n="type.linkedin"></strong>
+                    <span data-i18n="type.linkedin.desc"></span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="type" value="news" />
+                    <strong data-i18n="type.news"></strong>
+                    <span data-i18n="type.news.desc"></span>
+                </label>
+                <label class="type-option">
+                    <input type="radio" name="type" value="video" />
+                    <strong data-i18n="type.video"></strong>
+                    <span data-i18n="type.video.desc"></span>
+                </label>
             </div>
 
-            <!-- ══════════ EDIT OR DELETE ══════════ -->
-            <section id="manageView" hidden>
-                <h2 class="step-title" data-i18n="manage.title"></h2>
-                <p class="manage-intro" data-i18n="manage.intro"></p>
-                <button type="button" class="link-btn" id="reloadList" data-i18n="manage.reload"></button>
-                <div class="publish-log" id="manageLog" aria-live="polite" hidden></div>
-                <div class="manage-list" id="manageList"></div>
-            </section>
+            <div id="fields" hidden>
+                <h2 class="step-title" data-i18n="step2"></h2>
+                <p class="lang-note" data-i18n="englishNote"></p>
 
-        </div><!-- /#app -->
+                <div class="form-group">
+                    <label for="f-title"><span data-i18n="title.label"></span> <span class="req">*</span></label>
+                    <input id="f-title" name="title" type="text" maxlength="200" />
+                    <span class="hint" data-i18n="title.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-date"><span data-i18n="date.label"></span> <span class="req">*</span></label>
+                    <input id="f-date" name="date" type="date" />
+                    <span class="hint" data-hint-type="linkedin" data-i18n="date.hint.linkedin"></span>
+                    <span class="hint" data-hint-type="news" data-i18n="date.hint.news"></span>
+                    <span class="hint" data-hint-type="video" data-i18n="date.hint.video"></span>
+                    <span class="hint" data-i18n-html="date.future"></span>
+                </div>
+
+                <div class="form-group" data-types="news">
+                    <span class="field-label"><span data-i18n="kind.label"></span> <span class="req">*</span></span>
+                    <div class="choice-row">
+                        <label><input type="radio" name="newsKind" value="article" checked /> <span
+                                data-i18n="kind.article"></span></label>
+                        <label><input type="radio" name="newsKind" value="event" /> <span
+                                data-i18n="kind.event"></span></label>
+                    </div>
+                    <span class="hint" data-i18n="kind.hint"></span>
+                </div>
+
+                <div class="form-group" data-types="linkedin news">
+                    <label for="f-image"><span data-i18n="image.label"></span> <span class="req"
+                            data-req-type="linkedin">*</span><span class="optional" data-opt-type="news"
+                            data-i18n="image.optional"></span></label>
+                    <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+                    <span class="hint" data-i18n="image.hint"></span>
+                    <div class="thumb" id="thumb" hidden>
+                        <img id="thumbImg" alt="" />
+                        <div>
+                            <div class="status ok" id="imageInfo"></div>
+                            <button type="button" class="link-btn" id="removeImage" data-i18n="image.remove"></button>
+                        </div>
+                    </div>
+                    <span class="status err" id="imageError" hidden></span>
+                </div>
+
+                <div class="form-group" data-types="linkedin news" id="altGroup" hidden>
+                    <label for="f-alt"><span data-i18n="alt.label"></span> <span class="req">*</span></label>
+                    <input id="f-alt" name="alt" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="alt.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-text"><span data-label-type="linkedin" data-i18n="text.label.linkedin"></span><span
+                            data-label-type="news video" data-i18n="text.label.other"></span> <span
+                            class="req">*</span></label>
+                    <textarea id="f-text" name="text"></textarea>
+                    <span class="hint" data-hint-type="linkedin" data-i18n="text.hint.linkedin"></span>
+                    <span class="hint" data-hint-type="news video" data-i18n="text.hint.other"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-url">
+                        <span data-label-type="linkedin" data-i18n="url.label.linkedin"></span>
+                        <span data-label-type="news" data-i18n="url.label.news"></span>
+                        <span data-label-type="video" data-i18n="url.label.video"></span>
+                        <span class="req">*</span>
+                    </label>
+                    <input id="f-url" name="url" type="url" placeholder="https://" />
+                    <span class="hint" data-hint-type="linkedin" data-i18n="url.hint.linkedin"></span>
+                    <span class="hint" data-hint-type="news" data-i18n="url.hint.news"></span>
+                    <span class="hint" data-hint-type="video" data-i18n="url.hint.video"></span>
+                    <span class="status" id="urlStatus" hidden></span>
+                </div>
+
+                <div class="form-group" data-types="video" id="embedGroup" hidden>
+                    <label for="f-embed"><span data-i18n="embed.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-embed" name="embed" type="text" data-i18n-placeholder="embed.placeholder" />
+                    <span class="hint" data-i18n-html="embed.hint"></span>
+                    <span class="status" id="embedStatus" hidden></span>
+                </div>
+
+                <div class="form-group" data-types="news video">
+                    <label for="f-source"><span data-i18n="source.label"></span> <span class="req">*</span></label>
+                    <input id="f-source" name="source" type="text" maxlength="80" />
+                    <span class="hint" data-i18n="source.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-tags"><span data-i18n="tags.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-tags" name="tags" type="text" data-i18n-placeholder="tags.placeholder" />
+                    <span class="hint" data-i18n="tags.hint"></span>
+                </div>
+
+            </div>
+        </form>
     </div>
 
+    <script src="admin-core.js"></script>
     <script>
-        // ════════════════════════════════════════════════════════════════
-        //  INTERFACE TEXTS (English / Español)
-        //  Only the interface is translated. The cards themselves are always
-        //  written in English, like the rest of the website.
-        // ════════════════════════════════════════════════════════════════
+        (function () {
+            'use strict';
+            const { escapeHtml, oneLine, parseUrl, isValidIsoDate, formatDateEn, parseTags, parseHtmlElement, locateItems } = Admin;
+            const t = (...a) => Admin.t(...a);
+            const $ = id => document.getElementById(id);
 
-        const I18N = {
-            en: {
-                docTitle: 'News & Media · Website admin',
-                eyebrow: 'Website admin',
-                h1: 'News & Media',
-                intro: 'Add new items to the News & Media page, or edit and delete existing ones. The preview shows exactly how a card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page (the image you\'ll need to choose again).',
-                'nav.aria': 'Sections',
-                'nav.news': 'News & Media',
-                'nav.pubs': 'Publications & presentations',
-                'tab.add': 'Add new item',
-                'tab.manage': 'Edit or delete',
-                'manage.title': 'Existing items',
-                'manage.intro': 'All items on the News & Media page, newest first. Changes are published straight away, and you can undo your last change.',
-                'manage.reload': 'Reload the list',
-                'manage.empty': 'There are no items yet.',
-                'manage.loading': 'Loading…',
-                'manage.edit': 'Edit',
-                'manage.delete': 'Delete',
-                'manage.untitled': '(no title)',
-                'manage.noImage': 'No image',
-                'del.question': 'Delete this item from the website?',
-                'del.note': 'Its image is removed too (unless another item uses it). You can undo this right afterwards.',
-                'del.yes': 'Yes, delete it',
-                'del.cancel': 'Cancel',
-                'edit.banner': 'You are editing an existing item:',
-                'edit.cancel': 'Stop editing',
-                'edit.leaveConfirm': 'Stop editing? Changes you made to this item will not be saved.',
-                'image.current': 'Current image',
-                save: 'Save changes',
-                backToList: 'Back to the list',
-                undo: 'Undo',
-                'step.undoing': 'Undoing…',
-                'done.saved': '✓ Saved!',
-                'done.deleted': '✓ Deleted.',
-                'done.undone': '✓ Undone.',
-                'done.updated': '✓ The website has been updated. ',
-                'reason.unchanged': 'No unsaved changes.',
-                'warn.lossy': 'This item contains formatting or parts that this form can\'t edit (for example italics or extra links). If you save, the item will look exactly like the preview, so those parts will be gone.',
-                'err.conflict': 'This item was changed or removed by someone else after you opened it. The list has been refreshed; please open the item again.',
-                'err.undoConflict': 'This item has been changed since, so the change can\'t be undone automatically. Please ask the site maintainer.',
-                'err.nothing': 'Nothing was changed, so there is nothing to save.',
-                step1: '1. What are you adding?',
-                typeAria: 'Type of item',
-                'type.linkedin': 'LinkedIn post',
-                'type.linkedin.desc': 'A post from LinkedIn, with one image.',
-                'type.news': 'News or event',
-                'type.news.desc': 'An article, press coverage or event page on another website, with one image.',
-                'type.video': 'Video',
-                'type.video.desc': 'A video (YouTube, Vimeo or another site), shown as a player on the card.',
-                step2: '2. Details',
-                englishNote: '',
-                'title.label': 'Title',
-                'title.hint': 'Not shown on the card itself: it\'s used by search engines (and as the video\'s title). Describe the item in a few words.',
-                'date.label': 'Date',
-                'date.hint.linkedin': 'The date the post was published on LinkedIn.',
-                'date.hint.news': 'The date of the article, or the date of the event.',
-                'date.hint.video': 'The date the video was published or recorded.',
-                'date.future': '<strong>Future dates:</strong> if the date is in the future, the website automatically shows “Upcoming ·” in front of it, and removes that by itself once the date has passed. You don\'t need to type “Upcoming” anywhere.',
-                'kind.label': 'This is',
-                'kind.article': 'An article or news item',
-                'kind.event': 'An event',
-                'kind.hint': 'This sets the link text on the card: “Read on …” for an article, “View event on …” for an event.',
-                'image.label': 'Image',
-                'image.optional': '(optional, but recommended)',
-                'image.hint': 'One image (JPG, PNG or WebP). It\'s resized for the website automatically, and hidden information from your phone or camera (such as location) is removed.',
-                'image.remove': 'Remove image',
-                'image.preparing': 'Preparing image…',
-                'image.ready': '✓ Ready: {w} × {h} px, {kb} KB',
-                'image.tooLarge': 'This image is larger than 40 MB. Please choose a smaller one.',
-                'image.cantOpen': 'This image can\'t be opened. Please save it as JPG or PNG and try again (iPhone “HEIC” photos are not supported by most browsers).',
-                'image.failed': 'Something went wrong while preparing the image. Please try another one.',
-                'alt.label': 'Image description',
-                'alt.hint': 'One sentence describing what\'s in the image, for people who can\'t see it. For example: “Valentina presenting at the ENHR conference in Oslo”.',
-                'text.label.linkedin': 'Post text',
-                'text.label.other': 'Description',
-                'text.hint.linkedin': 'Paste or write the text of the post. Leave an empty line to start a new paragraph.',
-                'text.hint.other': 'A short description of what it is about. Leave an empty line to start a new paragraph.',
-                'url.label.linkedin': 'Link to the LinkedIn post',
-                'url.label.news': 'Link to the article or event page',
-                'url.label.video': 'Link to the video',
-                'url.hint.linkedin': 'Open the post on LinkedIn, click “…” → “Copy link to post”, and paste it here.',
-                'url.hint.news': 'Copy the address from your browser\'s address bar on that page.',
-                'url.hint.video': 'Copy the address from your browser\'s address bar while watching the video. For YouTube and Vimeo, that\'s all you need.',
-                'url.invalid': 'This doesn\'t look like a web link yet. It should start with https://',
-                'url.videoOk': '✓ {platform} video recognised. It will be shown as a player on the card.',
-                'url.videoUnknown': 'This video site isn\'t recognised automatically. See “Embed code or link” below.',
-                'embed.label': 'Embed code or link',
-                'embed.placeholder': 'Paste the embed code or link here',
-                'embed.hint': 'This video site isn\'t recognised automatically. On the video page, look for <strong>Share → Embed</strong> and paste the code (or the link inside it) here. If there isn\'t one, leave this empty: the card will show the description and a link to the video, without a player.',
-                'embed.ok': '✓ Embed link recognised. Check the preview to see if the player works.',
-                'embed.invalid': 'This isn\'t recognised as an embed code or https:// link.',
-                'source.label': 'Website name',
-                'source.hint': 'Shown in the link at the bottom of the card. It\'s filled in from the link automatically; change it if you want a nicer name, e.g. “FAUG UdeC” instead of “faug.udec.cl”.',
-                'tags.label': 'Tags',
-                'tags.placeholder': 'e.g. Housing First, Homelessness, Eindhoven',
-                'tags.hint': 'Short keywords shown as small labels on the card. Separate them with commas.',
-                optional: '(optional)',
-                clear: 'Clear the form and start over',
-                'clear.confirm': 'Clear the whole form and start over?',
-                preview: 'Preview',
-                'preview.emptyType': 'The card will appear here once you\'ve chosen a type and a date.',
-                'preview.title': 'Title',
-                'preview.text.linkedin': 'Post text…',
-                'preview.text.other': 'Description…',
-                'check.start': 'Choose what you\'re adding to get started.',
-                'check.missing': 'Still needed:',
-                'check.done': '✓ Everything is filled in. Check the preview to see if it looks right.',
-                'miss.type': 'Choose what you are adding',
-                'miss.title': 'Title',
-                'miss.date': 'Date',
-                'miss.dateInvalid': 'A valid date',
-                'miss.image': 'Image',
-                'miss.alt': 'Image description',
-                'miss.text.linkedin': 'Post text',
-                'miss.text.other': 'Description',
-                'miss.url': 'Link',
-                'miss.urlInvalid': 'A valid link (it should start with https://)',
-                'miss.source': 'Website name',
-                'warn.notLinkedIn': 'The link doesn\'t look like a LinkedIn link. Please check it.',
-                'warn.embedInvalid': 'The embed code isn\'t recognised, so the card will be shown without a video player.',
-                'warn.noPlayer': 'The video can\'t be shown as a player, so the card will show the description and a link to the video.',
-                'warn.http': 'The link starts with http:// instead of https://. That usually works, but check if an https:// version exists.',
-                'code.summary': 'Show the HTML code (for the site maintainer)',
-                'code.copy': 'Copy code',
-                'code.copied': ' Copied.',
-                'code.copyFailed': ' Copying didn\'t work; select the code and copy it by hand.',
-                step3: '3. Publish',
-                'pos.prefix': 'Where it goes: ',
-                'pos.first': 'It will be the first item in News & Media.',
-                'pos.top': 'It will be placed at the top of News & Media, above the item from {next}.',
-                'pos.bottom': 'It will be placed at the bottom of News & Media, below the item from {prev}.',
-                'pos.middle': 'It will be item {n} of {total} in News & Media, between the items from {prev} (above) and {next} (below).',
-                'token.label': 'Access key',
-                'token.hint': 'The key that allows this page to update the website. Keep it private: anyone who has it can change the website.',
-                'token.remember': 'Remember the key on this computer',
-                'token.checking': 'Checking the access key…',
-                'token.empty': 'Enter the access key first.',
-                'token.ok': '✓ Connected to the website.',
-                signOut: 'Sign out',
-                'lock.title': 'Enter the access key',
-                'lock.intro': 'This page is only for the people who maintain this website. Enter the access key to continue.',
-                'lock.button': 'Continue',
-                publish: 'Publish to website',
-                'reason.published': 'This item has been published. Use “Add another item” to start a new one.',
-                'reason.incomplete': 'Fill in everything in the form first (see the list at the top of the preview).',
-                'reason.ready': 'Ready. After publishing, the website updates within a minute or two.',
-                'step.reading': 'Reading the current website…',
-                'step.image': 'Uploading the image…',
-                'step.saving': 'Saving the changes…',
-                'step.retry': 'The website was changed by someone else at the same moment. Trying again…',
-                'dup.confirm': 'A card with this link is already on the website. Do you want to publish it again anyway?',
-                cancelled: 'Cancelled. Nothing on the website was changed.',
-                'done.title': '✓ Published!',
-                'done.text': 'The website usually updates within a minute or two.',
-                'done.waiting': 'Waiting for the website to update…',
-                'done.viewSite': 'View News & Media',
-                'done.slow': 'The website is taking longer than usual to update. The change is saved, so just check again in a few minutes.',
-                'done.github': 'View the change on GitHub',
-                'done.githubNote': '(for the site maintainer)',
-                addAnother: 'Add another item',
-                'err.nothingChanged': ' Nothing on the website was changed.',
-                'err.markers': 'The website file has been changed in a way this page doesn\'t recognise (the News & Media markers are missing or duplicated). Please ask the site maintainer to check.',
-                'err.unexpected': 'Something unexpected went wrong ({detail}).',
-                'err.network': 'This page couldn\'t reach GitHub. Check your internet connection. If you\'re on a work or university network, it may be blocking GitHub; try another network.',
-                'err.401': 'The access key isn\'t valid or has expired. Please ask the site maintainer for a new one.',
-                'err.rate': 'GitHub is temporarily limiting requests. Please wait a few minutes and try again.',
-                'err.403': 'The access key isn\'t allowed to change the website. It needs the permission “Contents: Read and write”. Please ask the site maintainer.',
-                'err.404': 'The access key can\'t see the website\'s repository. It must be created for {repo}. Please ask the site maintainer.',
-                'err.422': 'The website was being changed by someone else at the same moment, and trying again didn\'t help. Please wait a minute and publish again.',
-                'err.5xx': 'GitHub is having problems right now. Please try again in a few minutes.',
-                'err.other': 'GitHub refused the change ({detail}).',
-                months: 'January February March April May June July August September October November December',
-                dateFormat: '{d} {month} {y}',
-            },
+            // ══════════════════ CARD TEMPLATE (same structure as the existing cards) ══════════════════
+            const LINK_STYLE = 'color:var(--terracotta); border-bottom:1px solid var(--terracotta-pale);';
+            const IMAGE_DIR = 'assets/media/';
+            const IMAGE_MAX_SIDE = 1600, IMAGE_QUALITY = 0.85;
 
-            es: {
-                docTitle: 'News & Media · Administración del sitio',
-                eyebrow: 'Administración del sitio',
-                h1: 'News & Media',
-                intro: 'Agrega ítems nuevos a la página News & Media, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá una tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página (solo tendrás que volver a elegir la imagen).',
-                'nav.aria': 'Secciones',
-                'nav.news': 'News & Media',
-                'nav.pubs': 'Publicaciones y presentaciones',
-                'tab.add': 'Agregar ítem nuevo',
-                'tab.manage': 'Editar o eliminar',
-                'manage.title': 'Ítems existentes',
-                'manage.intro': 'Todos los ítems de la página News & Media, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
-                'manage.reload': 'Actualizar la lista',
-                'manage.empty': 'Todavía no hay ítems.',
-                'manage.loading': 'Cargando…',
-                'manage.edit': 'Editar',
-                'manage.delete': 'Eliminar',
-                'manage.untitled': '(sin título)',
-                'manage.noImage': 'Sin imagen',
-                'del.question': '¿Eliminar este ítem del sitio web?',
-                'del.note': 'Su imagen también se elimina (a menos que otro ítem la use). Puedes deshacerlo justo después.',
-                'del.yes': 'Sí, eliminarlo',
-                'del.cancel': 'Cancelar',
-                'edit.banner': 'Estás editando un ítem existente:',
-                'edit.cancel': 'Dejar de editar',
-                'edit.leaveConfirm': '¿Dejar de editar? Los cambios que hiciste en este ítem no se guardarán.',
-                'image.current': 'Imagen actual',
-                save: 'Guardar cambios',
-                backToList: 'Volver a la lista',
-                undo: 'Deshacer',
-                'step.undoing': 'Deshaciendo…',
-                'done.saved': '✓ ¡Guardado!',
-                'done.deleted': '✓ Eliminado.',
-                'done.undone': '✓ Deshecho.',
-                'done.updated': '✓ El sitio web ya se actualizó. ',
-                'reason.unchanged': 'No hay cambios sin guardar.',
-                'warn.lossy': 'Este ítem tiene formato o partes que este formulario no puede editar (por ejemplo cursivas o enlaces adicionales). Si guardas, el ítem quedará exactamente como en la vista previa, así que esas partes desaparecerán.',
-                'err.conflict': 'Otra persona cambió o eliminó este ítem después de que lo abriste. La lista se actualizó; por favor abre el ítem de nuevo.',
-                'err.undoConflict': 'Este ítem cambió desde entonces, así que el cambio no se puede deshacer automáticamente. Pídeselo a quien mantiene el sitio.',
-                'err.nothing': 'No se cambió nada, así que no hay nada que guardar.',
-                step1: '1. ¿Qué vas a agregar?',
-                typeAria: 'Tipo de ítem',
-                'type.linkedin': 'Publicación de LinkedIn',
-                'type.linkedin.desc': 'Una publicación de LinkedIn, con una imagen.',
-                'type.news': 'Noticia o evento',
-                'type.news.desc': 'Un artículo, una nota de prensa o la página de un evento en otro sitio web, con una imagen.',
-                'type.video': 'Video',
-                'type.video.desc': 'Un video (YouTube, Vimeo u otro sitio), que se muestra como reproductor en la tarjeta.',
-                step2: '2. Detalles',
-                englishNote: 'Importante: el sitio web está en inglés, así que escribe los textos de la tarjeta (título, descripción, descripción de la imagen, etiquetas) en inglés.',
-                'title.label': 'Título',
-                'title.hint': 'No se muestra en la tarjeta: lo usan los buscadores (y como título del video). Describe el ítem en pocas palabras.',
-                'date.label': 'Fecha',
-                'date.hint.linkedin': 'La fecha en que se publicó el post en LinkedIn.',
-                'date.hint.news': 'La fecha del artículo, o la fecha del evento.',
-                'date.hint.video': 'La fecha en que se publicó o grabó el video.',
-                'date.future': '<strong>Fechas futuras:</strong> si la fecha es futura, el sitio muestra automáticamente “Upcoming ·” delante de ella, y lo quita solo cuando la fecha ya pasó. No necesitas escribir “Upcoming” en ninguna parte.',
-                'kind.label': 'Esto es',
-                'kind.article': 'Un artículo o noticia',
-                'kind.event': 'Un evento',
-                'kind.hint': 'Esto define el texto del enlace en la tarjeta: “Read on …” para un artículo, “View event on …” para un evento.',
-                'image.label': 'Imagen',
-                'image.optional': '(opcional, pero recomendada)',
-                'image.hint': 'Una imagen (JPG, PNG o WebP). Se ajusta automáticamente para el sitio web, y se elimina la información oculta de tu teléfono o cámara (como la ubicación).',
-                'image.remove': 'Quitar imagen',
-                'image.preparing': 'Preparando la imagen…',
-                'image.ready': '✓ Lista: {w} × {h} px, {kb} KB',
-                'image.tooLarge': 'Esta imagen pesa más de 40 MB. Por favor elige una más pequeña.',
-                'image.cantOpen': 'No se puede abrir esta imagen. Guárdala como JPG o PNG e inténtalo de nuevo (la mayoría de los navegadores no admite fotos “HEIC” de iPhone).',
-                'image.failed': 'Algo salió mal al preparar la imagen. Por favor prueba con otra.',
-                'alt.label': 'Descripción de la imagen',
-                'alt.hint': 'Una frase que describa lo que se ve en la imagen, para personas que no pueden verla. Por ejemplo: “Valentina presenting at the ENHR conference in Oslo”.',
-                'text.label.linkedin': 'Texto de la publicación',
-                'text.label.other': 'Descripción',
-                'text.hint.linkedin': 'Pega o escribe el texto de la publicación. Deja una línea en blanco para empezar un nuevo párrafo.',
-                'text.hint.other': 'Una descripción breve de qué se trata. Deja una línea en blanco para empezar un nuevo párrafo.',
-                'url.label.linkedin': 'Enlace a la publicación de LinkedIn',
-                'url.label.news': 'Enlace al artículo o a la página del evento',
-                'url.label.video': 'Enlace al video',
-                'url.hint.linkedin': 'Abre la publicación en LinkedIn, haz clic en “…” → “Copiar enlace de la publicación” y pégalo aquí.',
-                'url.hint.news': 'Copia la dirección desde la barra de direcciones del navegador en esa página.',
-                'url.hint.video': 'Copia la dirección desde la barra de direcciones del navegador mientras ves el video. Para YouTube y Vimeo, no necesitas nada más.',
-                'url.invalid': 'Esto todavía no parece un enlace web. Debe empezar con https://',
-                'url.videoOk': '✓ Video de {platform} reconocido. Se mostrará como reproductor en la tarjeta.',
-                'url.videoUnknown': 'Este sitio de video no se reconoce automáticamente. Ve “Código o enlace para insertar” más abajo.',
-                'embed.label': 'Código o enlace para insertar',
-                'embed.placeholder': 'Pega aquí el código o el enlace para insertar',
-                'embed.hint': 'Este sitio de video no se reconoce automáticamente. En la página del video, busca <strong>Compartir → Insertar</strong> y pega aquí el código (o el enlace que contiene). Si no existe, déjalo vacío: la tarjeta mostrará la descripción y un enlace al video, sin reproductor.',
-                'embed.ok': '✓ Enlace para insertar reconocido. Revisa la vista previa para ver si el reproductor funciona.',
-                'embed.invalid': 'Esto no se reconoce como código para insertar ni como enlace https://.',
-                'source.label': 'Nombre del sitio web',
-                'source.hint': 'Se muestra en el enlace al final de la tarjeta. Se completa automáticamente a partir del enlace; cámbialo si quieres un nombre más claro, p. ej. “FAUG UdeC” en vez de “faug.udec.cl”.',
-                'tags.label': 'Etiquetas',
-                'tags.placeholder': 'p. ej. Housing First, Homelessness, Eindhoven',
-                'tags.hint': 'Palabras clave cortas que se muestran como pequeñas etiquetas en la tarjeta. Sepáralas con comas.',
-                optional: '(opcional)',
-                clear: 'Borrar el formulario y empezar de nuevo',
-                'clear.confirm': '¿Borrar todo el formulario y empezar de nuevo?',
-                preview: 'Vista previa',
-                'preview.emptyType': 'La tarjeta aparecerá aquí cuando hayas elegido un tipo y una fecha.',
-                'preview.title': 'Título',
-                'preview.text.linkedin': 'Texto de la publicación…',
-                'preview.text.other': 'Descripción…',
-                'check.start': 'Elige qué vas a agregar para empezar.',
-                'check.missing': 'Falta completar:',
-                'check.done': '✓ Todo está completo. Revisa la vista previa para ver si se ve bien.',
-                'miss.type': 'Elegir qué vas a agregar',
-                'miss.title': 'Título',
-                'miss.date': 'Fecha',
-                'miss.dateInvalid': 'Una fecha válida',
-                'miss.image': 'Imagen',
-                'miss.alt': 'Descripción de la imagen',
-                'miss.text.linkedin': 'Texto de la publicación',
-                'miss.text.other': 'Descripción',
-                'miss.url': 'Enlace',
-                'miss.urlInvalid': 'Un enlace válido (debe empezar con https://)',
-                'miss.source': 'Nombre del sitio web',
-                'warn.notLinkedIn': 'El enlace no parece ser de LinkedIn. Por favor revísalo.',
-                'warn.embedInvalid': 'El código para insertar no se reconoce, así que la tarjeta se mostrará sin reproductor de video.',
-                'warn.noPlayer': 'El video no se puede mostrar como reproductor, así que la tarjeta mostrará la descripción y un enlace al video.',
-                'warn.http': 'El enlace empieza con http:// en vez de https://. Normalmente funciona, pero revisa si existe una versión https://.',
-                'code.summary': 'Mostrar el código HTML (para quien mantiene el sitio)',
-                'code.copy': 'Copiar código',
-                'code.copied': ' Copiado.',
-                'code.copyFailed': ' No se pudo copiar; selecciona el código y cópialo a mano.',
-                step3: '3. Publicar',
-                'pos.prefix': 'Dónde aparecerá: ',
-                'pos.first': 'Será el primer ítem en News & Media.',
-                'pos.top': 'Aparecerá arriba de todo en News & Media, sobre el ítem del {next}.',
-                'pos.bottom': 'Aparecerá al final de News & Media, debajo del ítem del {prev}.',
-                'pos.middle': 'Será el ítem {n} de {total} en News & Media, entre los ítems del {prev} (arriba) y del {next} (abajo).',
-                'token.label': 'Clave de acceso',
-                'token.hint': 'La clave que permite a esta página actualizar el sitio web. Mantenla en privado: cualquiera que la tenga puede cambiar el sitio.',
-                'token.remember': 'Recordar la clave en este computador',
-                'token.checking': 'Comprobando la clave de acceso…',
-                'token.empty': 'Primero ingresa la clave de acceso.',
-                'token.ok': '✓ Conectada al sitio web.',
-                signOut: 'Cerrar sesión',
-                'lock.title': 'Ingresa la clave de acceso',
-                'lock.intro': 'Esta página es solo para quienes mantienen este sitio web. Ingresa la clave de acceso para continuar.',
-                'lock.button': 'Continuar',
-                publish: 'Publicar en el sitio web',
-                'reason.published': 'Este ítem ya se publicó. Usa “Agregar otro ítem” para empezar uno nuevo.',
-                'reason.incomplete': 'Primero completa todo el formulario (ve la lista arriba de la vista previa).',
-                'reason.ready': 'Listo. Después de publicar, el sitio web se actualiza en uno o dos minutos.',
-                'step.reading': 'Leyendo el sitio web actual…',
-                'step.image': 'Subiendo la imagen…',
-                'step.saving': 'Guardando los cambios…',
-                'step.retry': 'Otra persona cambió el sitio web en ese mismo momento. Intentando de nuevo…',
-                'dup.confirm': 'Ya hay una tarjeta con este enlace en el sitio web. ¿Quieres publicarla de nuevo de todos modos?',
-                cancelled: 'Cancelado. No se cambió nada en el sitio web.',
-                'done.title': '✓ ¡Publicado!',
-                'done.text': 'El sitio web normalmente se actualiza en uno o dos minutos.',
-                'done.waiting': 'Esperando a que se actualice el sitio web…',
-                'done.viewSite': 'Ver News & Media',
-                'done.slow': 'El sitio web está tardando más de lo normal en actualizarse. El cambio está guardado, así que vuelve a revisar en unos minutos.',
-                'done.github': 'Ver el cambio en GitHub',
-                'done.githubNote': '(para quien mantiene el sitio)',
-                addAnother: 'Agregar otro ítem',
-                'err.nothingChanged': ' No se cambió nada en el sitio web.',
-                'err.markers': 'El archivo del sitio web fue modificado de una forma que esta página no reconoce (faltan los marcadores de News & Media o están duplicados). Pídele a quien mantiene el sitio que lo revise.',
-                'err.unexpected': 'Ocurrió un error inesperado ({detail}).',
-                'err.network': 'Esta página no pudo conectarse con GitHub. Revisa tu conexión a internet. Si estás en una red del trabajo o de la universidad, puede que esté bloqueando GitHub; prueba con otra red.',
-                'err.401': 'La clave de acceso no es válida o ya expiró. Pídele una nueva a quien mantiene el sitio.',
-                'err.rate': 'GitHub está limitando las solicitudes temporalmente. Espera unos minutos e inténtalo de nuevo.',
-                'err.403': 'La clave de acceso no tiene permiso para cambiar el sitio web. Necesita el permiso “Contents: Read and write”. Pídeselo a quien mantiene el sitio.',
-                'err.404': 'La clave de acceso no puede ver el repositorio del sitio web. Debe crearse para {repo}. Pídeselo a quien mantiene el sitio.',
-                'err.422': 'Otra persona estaba cambiando el sitio web en ese mismo momento, y volver a intentarlo no funcionó. Espera un minuto y publica de nuevo.',
-                'err.5xx': 'GitHub tiene problemas en este momento. Inténtalo de nuevo en unos minutos.',
-                'err.other': 'GitHub rechazó el cambio ({detail}).',
-                months: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
-                dateFormat: '{d} de {month} de {y}',
-            },
-        };
+            function hostName(u) { return u.hostname.replace(/^(www|m)\./, ''); }
 
-        const LANG_KEY = 'vale-admin-lang';
-        let lang = (() => {
-            try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) return s; } catch { }
-            return /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
-        })();
-
-        function t(key, params = {}) {
-            const s = I18N[lang][key] ?? I18N.en[key] ?? key;
-            return s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m));
-        }
-
-        // Date in the interface language (for messages); cards always use formatDate (English).
-        function formatDateUi(iso) {
-            const [y, m, d] = iso.split('-').map(Number);
-            return t('dateFormat', { d, month: t('months').split(' ')[m - 1], y });
-        }
-
-        function applyStaticTexts() {
-            document.documentElement.lang = lang;
-            document.title = t('docTitle');
-            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-            document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
-            document.querySelectorAll('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-            const note = document.querySelector('.lang-note');
-            if (note) note.hidden = !t('englishNote');
-        }
-
-        // ════════════════════════════════════════════════════════════════
-        //  CARD GENERATION (pure functions; always English, like the site)
-        // ════════════════════════════════════════════════════════════════
-
-        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-            'August', 'September', 'October', 'November', 'December'];
-        const LINK_STYLE = 'color:var(--terracotta); border-bottom:1px solid var(--terracotta-pale);';
-        const IMAGE_DIR = 'assets/media/';
-        const IMAGE_MAX_SIDE = 1600;   // px, longest side after resizing
-        const IMAGE_QUALITY = 0.85;    // JPEG quality
-
-        function escapeHtml(s) {
-            return String(s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-
-        function oneLine(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
-
-        // "2026-07-03" → "3 July 2026"
-        function formatDate(iso) {
-            const [y, m, d] = iso.split('-').map(Number);
-            return `${d} ${MONTHS[m - 1]} ${y}`;
-        }
-
-        function isValidIsoDate(iso) {
-            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-            if (!m) return false;
-            const d = new Date(+m[1], +m[2] - 1, +m[3]);
-            return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
-        }
-
-        function slugify(s, max = 40) {
-            return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
-                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-                .slice(0, max).replace(/-+$/, '');
-        }
-
-        function parseUrl(s) {
-            try {
-                const u = new URL(String(s || '').trim());
-                return (u.protocol === 'https:' || u.protocol === 'http:') ? u : null;
-            } catch { return null; }
-        }
-
-        function hostName(u) { return u.hostname.replace(/^(www|m)\./, ''); }
-
-        // Recognise YouTube / Vimeo links and turn them into embed links.
-        function parseVideoUrl(s) {
-            const u = parseUrl(s);
-            if (!u) return null;
-            const host = hostName(u);
-            let id = null;
-            if (host === 'youtu.be') {
-                id = u.pathname.slice(1).split('/')[0];
-            } else if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtube-nocookie.com') {
-                if (u.pathname === '/watch') id = u.searchParams.get('v');
-                else {
-                    const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
-                    if (m) id = m[1];
+            // Recognise YouTube / Vimeo links and turn them into embed links.
+            function parseVideoUrl(s) {
+                const u = parseUrl(s);
+                if (!u) return null;
+                const host = hostName(u);
+                let id = null;
+                if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+                else if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtube-nocookie.com') {
+                    if (u.pathname === '/watch') id = u.searchParams.get('v');
+                    else { const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/); if (m) id = m[1]; }
                 }
+                if (id && /^[\w-]{6,20}$/.test(id)) return { platform: 'YouTube', embed: `https://www.youtube.com/embed/${id}` };
+                if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+                    const m = u.pathname.match(/^\/(?:video\/)?(\d+)/);
+                    if (m) return { platform: 'Vimeo', embed: `https://player.vimeo.com/video/${m[1]}` };
+                }
+                return null;
             }
-            if (id && /^[\w-]{6,20}$/.test(id)) {
-                return { platform: 'YouTube', embed: `https://www.youtube.com/embed/${id}` };
+            // Accepts a link or a full <iframe …> embed code; returns the https link or null.
+            function parseEmbedInput(s) {
+                s = String(s || '').trim();
+                if (!s) return null;
+                const m = s.match(/<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']/i);
+                const c = m ? m[1].replace(/&amp;/g, '&') : s;
+                const u = parseUrl(c.startsWith('//') ? 'https:' + c : c);
+                return u && u.protocol === 'https:' ? u.href : null;
             }
-            if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-                const m = u.pathname.match(/^\/(?:video\/)?(\d+)/);
-                if (m) return { platform: 'Vimeo', embed: `https://player.vimeo.com/video/${m[1]}` };
-            }
-            return null;
-        }
-
-        // Accepts either a link or a full <iframe ...> embed code; returns the https link or null.
-        function parseEmbedInput(s) {
-            s = String(s || '').trim();
-            if (!s) return null;
-            const m = s.match(/<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']/i);
-            const candidate = m ? m[1].replace(/&amp;/g, '&') : s;
-            const u = parseUrl(candidate.startsWith('//') ? 'https:' + candidate : candidate);
-            return u && u.protocol === 'https:' ? u.href : null;
-        }
-
-        function parseTags(s) {
-            const seen = new Set();
-            return String(s || '').split(',')
-                .map(t => oneLine(t).replace(/^#+/, ''))
-                .filter(t => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()));
-        }
-
-        // Marks the first mention of her name as the author (schema.org), like the existing cards.
-        function wrapAuthor(html) {
-            return html.replace(/Valentina Cort(?:é|e)s[- ]Urra/, name =>
+            // Marks the first mention of her name as the author (schema.org), like the existing cards.
+            const wrapAuthor = html => html.replace(/Valentina Cort(?:é|e)s[- ]Urra/, name =>
                 `<span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${name}</span></span>`);
-        }
-
-        // Plain text → HTML. Empty line = new paragraph (rendered as <br><br>, as on the site).
-        function textToHtml(text, indent) {
-            const paras = String(text || '').replace(/\r\n?/g, '\n')
-                .split(/\n\s*\n/).map(oneLine).filter(Boolean).map(escapeHtml);
-            return wrapAuthor(paras.join(`<br><br>\n${indent}`));
-        }
-
-        function imageFileName(d) {
-            const prefix = d.type === 'linkedin' ? 'linkedin' : 'news';
-            return `${prefix}-${d.date || 'undated'}-${slugify(d.title) || 'image'}.jpg`;
-        }
-
-        function linkText(d) {
-            const src = oneLine(d.source);
-            if (d.type === 'linkedin') return 'View post on LinkedIn';
-            if (d.type === 'video') return `Watch on ${src}`;
-            return d.newsKind === 'event' ? `View event on ${src}` : `Read on ${src}`;
-        }
-
-        // Builds the <article> exactly in the structure of the existing News & Media cards.
-        // d: { type, title, date, newsKind, hasImage, alt, text, url, source, embed, tags }
-        // imgSrc: optional override for the image src (used by the preview).
-        function buildCardHtml(d, imgSrc) {
-            const I1 = ' '.repeat(10), I2 = ' '.repeat(12), I3 = ' '.repeat(14);
-            const isLinkedIn = d.type === 'linkedin';
-            const isVideo = d.type === 'video';
-            const embed = isVideo ? d.embed : null;
-            const tags = parseTags(d.tags);
-            const L = [];
-
-            L.push(`${I1}<article class="card media-card" itemscope itemtype="https://schema.org/${isLinkedIn ? 'SocialMediaPosting' : 'NewsArticle'}">`);
-            L.push(`${I2}<meta itemprop="headline" content="${escapeHtml(oneLine(d.title))}" />`);
-            if (isLinkedIn) L.push(`${I2}<meta itemprop="author" content="Valentina Cortés Urra" />`);
-            L.push(`${I2}<div class="card-year" itemprop="datePublished" content="${d.date}">${formatDate(d.date)}${isLinkedIn ? ' &middot; LinkedIn' : ''}</div>`);
-
-            if (!isVideo && d.hasImage) {
-                const src = imgSrc || IMAGE_DIR + imageFileName(d);
-                L.push(`${I2}<figure class="media-card-figure">`);
-                L.push(`${I3}<img src="${escapeHtml(src)}" alt="${escapeHtml(oneLine(d.alt))}" loading="lazy" itemprop="image" class="media-card-image" />`);
-                L.push(`${I2}</figure>`);
+            // Plain text → HTML. Empty line = new paragraph (<br><br>, as on the site).
+            function textToHtml(text, indent) {
+                const paras = String(text || '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).map(oneLine).filter(Boolean).map(escapeHtml);
+                return wrapAuthor(paras.join(`<br><br>\n${indent}`));
+            }
+            const slug = s => Admin.slugify(s);
+            const imageFileName = d => `${d.type === 'linkedin' ? 'linkedin' : 'news'}-${d.date || 'undated'}-${slug(d.title) || 'image'}.jpg`;
+            function linkText(d) {
+                const src = oneLine(d.source);
+                if (d.type === 'linkedin') return 'View post on LinkedIn';
+                if (d.type === 'video') return `Watch on ${src}`;
+                return d.newsKind === 'event' ? `View event on ${src}` : `Read on ${src}`;
             }
 
-            L.push(`${I2}<p class="intro-text" itemprop="${isLinkedIn ? 'text' : 'description'}" style="margin-bottom: ${embed ? '16px' : '0'};">`);
-            L.push(`${I3}${textToHtml(d.text, I3)}`);
-            L.push(`${I2}</p>`);
-
-            if (embed) {
-                L.push(`${I2}<div class="video-embed">`);
-                L.push(`${I3}<iframe src="${escapeHtml(embed)}" title="${escapeHtml(oneLine(d.title))}" loading="lazy" allowfullscreen></iframe>`);
-                L.push(`${I2}</div>`);
+            function buildCardHtml(d, imgSrc) {
+                const I1 = ' '.repeat(10), I2 = ' '.repeat(12), I3 = ' '.repeat(14);
+                const isLinkedIn = d.type === 'linkedin', isVideo = d.type === 'video';
+                const embed = isVideo ? d.embed : null;
+                const tags = parseTags(d.tags);
+                const L = [];
+                L.push(`${I1}<article class="card media-card" itemscope itemtype="https://schema.org/${isLinkedIn ? 'SocialMediaPosting' : 'NewsArticle'}">`);
+                L.push(`${I2}<meta itemprop="headline" content="${escapeHtml(oneLine(d.title))}" />`);
+                if (isLinkedIn) L.push(`${I2}<meta itemprop="author" content="Valentina Cortés Urra" />`);
+                L.push(`${I2}<div class="card-year" itemprop="datePublished" content="${d.date}">${formatDateEn(d.date)}${isLinkedIn ? ' &middot; LinkedIn' : ''}</div>`);
+                if (!isVideo && d.hasImage) {
+                    L.push(`${I2}<figure class="media-card-figure">`);
+                    L.push(`${I3}<img src="${escapeHtml(imgSrc || IMAGE_DIR + imageFileName(d))}" alt="${escapeHtml(oneLine(d.alt))}" loading="lazy" itemprop="image" class="media-card-image" />`);
+                    L.push(`${I2}</figure>`);
+                }
+                L.push(`${I2}<p class="intro-text" itemprop="${isLinkedIn ? 'text' : 'description'}" style="margin-bottom: ${embed ? '16px' : '0'};">`);
+                L.push(`${I3}${textToHtml(d.text, I3)}`);
+                L.push(`${I2}</p>`);
+                if (embed) {
+                    L.push(`${I2}<div class="video-embed">`);
+                    L.push(`${I3}<iframe src="${escapeHtml(embed)}" title="${escapeHtml(oneLine(d.title))}" loading="lazy" allowfullscreen></iframe>`);
+                    L.push(`${I2}</div>`);
+                }
+                if (tags.length) {
+                    L.push(`${I2}<div class="card-tags">`);
+                    tags.forEach(x => L.push(`${I3}<span class="tag">${escapeHtml(x)}</span>`));
+                    L.push(`${I2}</div>`);
+                }
+                L.push(`${I2}<p class="intro-text" style="margin-top: 14px; margin-bottom: 0;">`);
+                L.push(`${I3}<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener" itemprop="url" style="${LINK_STYLE}">${escapeHtml(linkText(d))}</a>`);
+                L.push(`${I2}</p>`);
+                L.push(`${I1}</article>`);
+                return L.join('\n');
             }
 
-            if (tags.length) {
-                L.push(`${I2}<div class="card-tags">`);
-                tags.forEach(tag => L.push(`${I3}<span class="tag">${escapeHtml(tag)}</span>`));
-                L.push(`${I2}</div>`);
+            // Existing card HTML → form data.
+            function parseCard(html) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const isLinkedIn = /SocialMediaPosting/.test(a.getAttribute('itemtype') || '');
+                const embedEl = a.querySelector('.video-embed iframe');
+                const links = a.querySelectorAll('p.intro-text a');
+                const link = links[links.length - 1];
+                const linkLabel = link ? oneLine(link.textContent) : '';
+                const type = isLinkedIn ? 'linkedin' : (embedEl || /^Watch on /.test(linkLabel) ? 'video' : 'news');
+                const textEl = a.querySelector('p.intro-text[itemprop="text"], p.intro-text[itemprop="description"]');
+                let text = '';
+                if (textEl) {
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = textEl.innerHTML.replace(/(\s*<br\s*\/?>\s*){2,}/gi, ' ').replace(/<br\s*\/?>/gi, ' ');
+                    text = tmp.textContent.split(' ').map(oneLine).filter(Boolean).join('\n\n');
+                }
+                const img = a.querySelector('figure img');
+                const url = link ? link.getAttribute('href') || '' : '';
+                const video = type === 'video' ? parseVideoUrl(url) : null;
+                return {
+                    type, newsKind: /^View event on /.test(linkLabel) ? 'event' : 'article',
+                    title: (a.querySelector('meta[itemprop="headline"]') || {}).content || '',
+                    date: (a.querySelector('.card-year') || { getAttribute: () => '' }).getAttribute('content') || '',
+                    imagePath: img ? img.getAttribute('src') : null,
+                    alt: img ? img.getAttribute('alt') || '' : '',
+                    text, url,
+                    source: type === 'linkedin' ? '' : linkLabel.replace(/^(Read on|View event on|Watch on|View post on)\s+/, ''),
+                    tags: [...a.querySelectorAll('.card-tags .tag')].map(x => oneLine(x.textContent)).join(', '),
+                    embed: type === 'video' && !video && embedEl ? embedEl.getAttribute('src') || '' : '',
+                };
             }
 
-            L.push(`${I2}<p class="intro-text" style="margin-top: 14px; margin-bottom: 0;">`);
-            L.push(`${I3}<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener" itemprop="url" style="${LINK_STYLE}">${escapeHtml(linkText(d))}</a>`);
-            L.push(`${I2}</p>`);
-            L.push(`${I1}</article>`);
-            return L.join('\n');
-        }
-
-        // Returns { missing: [...], warnings: [...] } as translation keys.
-        function validateItem(d) {
-            const missing = [], warnings = [];
-            if (!d.type) { missing.push('miss.type'); return { missing, warnings }; }
-            if (!oneLine(d.title)) missing.push('miss.title');
-            if (!d.date) missing.push('miss.date');
-            else if (!isValidIsoDate(d.date)) missing.push('miss.dateInvalid');
-            if (d.type === 'linkedin' && !d.hasImage) missing.push('miss.image');
-            if (d.type !== 'video' && d.hasImage && !oneLine(d.alt)) missing.push('miss.alt');
-            if (!oneLine(d.text)) missing.push(d.type === 'linkedin' ? 'miss.text.linkedin' : 'miss.text.other');
-            const u = parseUrl(d.url);
-            if (!String(d.url || '').trim()) missing.push('miss.url');
-            else if (!u) missing.push('miss.urlInvalid');
-            else if (d.type === 'linkedin' && !/(^|\.)linkedin\.com$/.test(u.hostname)) warnings.push('warn.notLinkedIn');
-            if (d.type !== 'linkedin' && !oneLine(d.source)) missing.push('miss.source');
-            if (d.type === 'video' && u && !d.embed) warnings.push(d.embedInput ? 'warn.embedInvalid' : 'warn.noPlayer');
-            if (u && u.protocol === 'http:') warnings.push('warn.http');
-            return { missing, warnings };
-        }
-
-        // ════════════════════════════════════════════════════════════════
-        //  IMAGE PROCESSING (resize + re-encode, which also strips metadata)
-        // ════════════════════════════════════════════════════════════════
-
-        class UserError extends Error { }   // message is a translation key
-
-        async function processImage(file) {
-            if (file.size > 40 * 1024 * 1024) throw new UserError('image.tooLarge');
-            const srcUrl = URL.createObjectURL(file);
-            try {
-                const img = new Image();
-                img.src = srcUrl;
-                try { await img.decode(); } catch { throw new UserError('image.cantOpen'); }
-                const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-                const w = Math.max(1, Math.round(img.naturalWidth * scale));
-                const h = Math.max(1, Math.round(img.naturalHeight * scale));
-                const canvas = document.createElement('canvas');
-                canvas.width = w; canvas.height = h;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';            // transparent PNGs get a white background
-                ctx.fillRect(0, 0, w, h);
-                ctx.drawImage(img, 0, 0, w, h);
-                const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', IMAGE_QUALITY));
-                if (!blob) throw new UserError('image.failed');
-                return { blob, width: w, height: h, previewUrl: URL.createObjectURL(blob) };
-            } finally {
-                URL.revokeObjectURL(srcUrl);
+            // ══════════════════ IMAGE (resize + re-encode, which also strips metadata) ══════════════════
+            async function processImage(file) {
+                const fail = key => Object.assign(new Error(key), { userKey: key });
+                if (file.size > 40 * 1024 * 1024) throw fail('image.tooLarge');
+                const srcUrl = URL.createObjectURL(file);
+                try {
+                    const img = new Image(); img.src = srcUrl;
+                    try { await img.decode(); } catch { throw fail('image.cantOpen'); }
+                    const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+                    const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    const c = canvas.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.drawImage(img, 0, 0, w, h);
+                    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', IMAGE_QUALITY));
+                    if (!blob) throw fail('image.failed');
+                    return { blob, width: w, height: h, previewUrl: URL.createObjectURL(blob) };
+                } finally { URL.revokeObjectURL(srcUrl); }
             }
-        }
 
-        // ════════════════════════════════════════════════════════════════
-        //  PLACING THE CARD IN index.html (pure functions)
-        //  Cards live between the MEDIA-CARDS:START and MEDIA-CARDS:END markers,
-        //  newest first. A new card goes above the first card with the same or an
-        //  older date. Nothing outside the markers is ever touched.
-        // ════════════════════════════════════════════════════════════════
+            // ══════════════════ SECTION ══════════════════
+            const local = { image: null, imageErrorKey: null, sourceEdited: false };   // image: new {blob,…} or existing {existing, path, previewUrl}
 
-        const MARK_START = '<!-- MEDIA-CARDS:START';
-        const MARK_END = '<!-- MEDIA-CARDS:END -->';
-
-        class MarkerError extends Error { }
-
-        function locateCards(html) {
-            const s = html.indexOf(MARK_START), e = html.indexOf(MARK_END);
-            if (s < 0 || e < 0 || e < s || html.indexOf(MARK_START, s + 1) >= 0 || html.indexOf(MARK_END, e + 1) >= 0) {
-                throw new MarkerError('markers');
+            function setImage(img) {
+                if (local.image && !local.image.existing && local.image !== img) URL.revokeObjectURL(local.image.previewUrl);
+                local.image = img;
+                $('thumb').hidden = !img;
+                if (img) $('thumbImg').src = img.previewUrl;
             }
-            const regionStart = html.indexOf('-->', s) + 3;
-            if (regionStart < 3 || regionStart > e) throw new MarkerError('markers');
-            const region = html.slice(regionStart, e);
-            const cards = [];
-            const re = /<article\b[\s\S]*?<\/article>/g;
-            let m;
-            while ((m = re.exec(region))) {
-                const dm = m[0].match(/itemprop="datePublished"\s+content="(\d{4}-\d{2}-\d{2})"/);
-                cards.push({ start: regionStart + m.index, date: dm ? dm[1] : null, html: m[0] });
-            }
-            return { cards, endMarker: e };
-        }
+            const isMediaImagePath = p => typeof p === 'string' && /^assets\/media\/[^/]+$/.test(p);
+            const imagePathOf = d => (d.type === 'video' || !local.image ? null : (local.image.existing ? local.image.path : null));
 
-        function findInsertion(html, date) {
-            const { cards, endMarker } = locateCards(html);
-            let index = cards.findIndex(c => c.date && c.date <= date);
-            if (index < 0) index = cards.length;
-            const lineStart = pos => html.lastIndexOf('\n', pos - 1) + 1;
-            const at = index < cards.length ? lineStart(cards[index].start) : lineStart(endMarker);
-            return {
-                at, index, total: cards.length + 1,
-                prevDate: index > 0 ? cards[index - 1].date : null,
-                nextDate: index < cards.length ? cards[index].date : null,
-            };
-        }
+            function setStatus(el, kind, text) { el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text || ''; el.hidden = !text; }
 
-        function insertCard(html, cardHtml, date) {
-            const pos = findInsertion(html, date);
-            const nl = html.includes('\r\n') ? '\r\n' : '\n';
-            const block = (cardHtml + '\n\n').replace(/\r?\n/g, nl);
-            return { ...pos, html: html.slice(0, pos.at) + block + html.slice(pos.at) };
-        }
-
-        // Is a card with this link already on the page? (protects against publishing twice)
-        function hasCardWithLink(html, url) {
-            const needle = `href="${escapeHtml(url)}"`;
-            return locateCards(html).cards.some(c => c.html.includes(needle));
-        }
-
-        function positionText(pos) {
-            const prev = pos.prevDate ? formatDateUi(pos.prevDate) : '';
-            const next = pos.nextDate ? formatDateUi(pos.nextDate) : '';
-            if (pos.total === 1) return t('pos.first');
-            if (pos.index === 0) return t('pos.top', { next });
-            if (pos.index === pos.total - 1) return t('pos.bottom', { prev });
-            return t('pos.middle', { n: pos.index + 1, total: pos.total, prev, next });
-        }
-
-        // ════════════════════════════════════════════════════════════════
-        //  GITHUB
-        //  One publish = one commit containing both the image and index.html.
-        //  The branch is only moved at the very last step, so if anything fails
-        //  before that, the website is not changed at all.
-        // ════════════════════════════════════════════════════════════════
-
-        const REPO = { owner: 'ValentinaACortesUrra', name: 'website_vale', branch: 'main', file: 'index.html' };
-        const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
-        const RAW = 'application/vnd.github.raw+json';
-        const TOKEN_KEY = 'vale-admin-token';
-
-        class GitHubError extends Error {
-            constructor(status, message) { super(message); this.status = status; }
-        }
-
-        async function gh(token, method, path, body, accept) {
-            let res;
-            try {
-                res = await fetch(API + path, {
-                    method,
-                    cache: 'no-store',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': accept || 'application/vnd.github+json',
-                        ...(body ? { 'Content-Type': 'application/json' } : {}),
+            const section = {
+                id: 'news',
+                draftKey: 'vale-admin-media-draft-v1',
+                commitNoun: 'News & Media item',
+                thumbnails: true,
+                lists: {
+                    media: {
+                        marker: 'MEDIA-CARDS', label: 'list.media',
+                        sortKey: h => (/itemprop="datePublished"\s+content="(\d{4}-\d{2}-\d{2})"/.exec(h) || [])[1]
+                    }
+                },
+                fields: ['type', 'title', 'date', 'newsKind', 'alt', 'text', 'url', 'source', 'tags', 'embed'],
+                i18n: {
+                    en: {
+                        'list.media': 'News & Media',
+                        docTitle: 'News & Media · Website admin',
+                        'h1': 'News & Media',
+                        intro: 'Add new items to the News & Media page, or edit and delete existing ones. The preview shows exactly how a card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page (the image you\'ll need to choose again).',
+                        'manage.intro': 'All items on the News & Media page, newest first. Changes are published straight away, and you can undo your last change.',
+                        'manage.empty': 'There are no items yet.',
+                        'del.note': 'Its image is removed too (unless another item uses it). You can undo this right afterwards.',
+                        'image.current': 'Current image',
+                        'warn.lossy': 'This item contains formatting or parts that this form can\'t edit (for example italics or extra links). If you save, the item will look exactly like the preview, so those parts will be gone.',
+                        'type.linkedin': 'LinkedIn post',
+                        'type.linkedin.desc': 'A post from LinkedIn, with one image.',
+                        'type.news': 'News or event',
+                        'type.news.desc': 'An article, press coverage or event page on another website, with one image.',
+                        'type.video': 'Video',
+                        'type.video.desc': 'A video (YouTube, Vimeo or another site), shown as a player on the card.',
+                        'title.label': 'Title',
+                        'title.hint': 'Not shown on the card itself: it\'s used by search engines (and as the video\'s title). Describe the item in a few words.',
+                        'date.label': 'Date',
+                        'date.hint.linkedin': 'The date the post was published on LinkedIn.',
+                        'date.hint.news': 'The date of the article, or the date of the event.',
+                        'date.hint.video': 'The date the video was published or recorded.',
+                        'date.future': '<strong>Future dates:</strong> if the date is in the future, the website automatically shows “Upcoming ·” in front of it, and removes that by itself once the date has passed. You don\'t need to type “Upcoming” anywhere.',
+                        'kind.label': 'This is',
+                        'kind.article': 'An article or news item',
+                        'kind.event': 'An event',
+                        'kind.hint': 'This sets the link text on the card: “Read on …” for an article, “View event on …” for an event.',
+                        'image.label': 'Image',
+                        'image.optional': '(optional, but recommended)',
+                        'image.hint': 'One image (JPG, PNG or WebP). It\'s resized for the website automatically, and hidden information from your phone or camera (such as location) is removed.',
+                        'image.remove': 'Remove image',
+                        'image.preparing': 'Preparing image…',
+                        'image.ready': '✓ Ready: {w} × {h} px, {kb} KB',
+                        'image.tooLarge': 'This image is larger than 40 MB. Please choose a smaller one.',
+                        'image.cantOpen': 'This image can\'t be opened. Please save it as JPG or PNG and try again (iPhone “HEIC” photos are not supported by most browsers).',
+                        'image.failed': 'Something went wrong while preparing the image. Please try another one.',
+                        'alt.label': 'Image description',
+                        'alt.hint': 'One sentence describing what\'s in the image, for people who can\'t see it. For example: “Valentina presenting at the ENHR conference in Oslo”.',
+                        'text.label.linkedin': 'Post text',
+                        'text.label.other': 'Description',
+                        'text.hint.linkedin': 'Paste or write the text of the post. Leave an empty line to start a new paragraph.',
+                        'text.hint.other': 'A short description of what it is about. Leave an empty line to start a new paragraph.',
+                        'url.label.linkedin': 'Link to the LinkedIn post',
+                        'url.label.news': 'Link to the article or event page',
+                        'url.label.video': 'Link to the video',
+                        'url.hint.linkedin': 'Open the post on LinkedIn, click “…” → “Copy link to post”, and paste it here.',
+                        'url.hint.news': 'Copy the address from your browser\'s address bar on that page.',
+                        'url.hint.video': 'Copy the address from your browser\'s address bar while watching the video. For YouTube and Vimeo, that\'s all you need.',
+                        'url.invalid': 'This doesn\'t look like a web link yet. It should start with https://',
+                        'url.videoOk': '✓ {platform} video recognised. It will be shown as a player on the card.',
+                        'url.videoUnknown': 'This video site isn\'t recognised automatically. See “Embed code or link” below.',
+                        'embed.label': 'Embed code or link',
+                        'embed.placeholder': 'Paste the embed code or link here',
+                        'embed.hint': 'This video site isn\'t recognised automatically. On the video page, look for <strong>Share → Embed</strong> and paste the code (or the link inside it) here. If there isn\'t one, leave this empty: the card will show the description and a link to the video, without a player.',
+                        'embed.ok': '✓ Embed link recognised. Check the preview to see if the player works.',
+                        'embed.invalid': 'This isn\'t recognised as an embed code or https:// link.',
+                        'source.label': 'Website name',
+                        'source.hint': 'Shown in the link at the bottom of the card. It\'s filled in from the link automatically; change it if you want a nicer name, e.g. “FAUG UdeC” instead of “faug.udec.cl”.',
+                        'tags.label': 'Tags',
+                        'tags.placeholder': 'e.g. Housing First, Homelessness, Eindhoven',
+                        'tags.hint': 'Short keywords shown as small labels on the card. Separate them with commas.',
+                        'preview.text.linkedin': 'Post text…',
+                        'preview.text.other': 'Description…',
+                        'miss.title': 'Title',
+                        'miss.date': 'Date',
+                        'miss.dateInvalid': 'A valid date',
+                        'miss.image': 'Image',
+                        'miss.alt': 'Image description',
+                        'miss.text.linkedin': 'Post text',
+                        'miss.text.other': 'Description',
+                        'miss.url': 'Link',
+                        'miss.urlInvalid': 'A valid link (it should start with https://)',
+                        'miss.source': 'Website name',
+                        'warn.notLinkedIn': 'The link doesn\'t look like a LinkedIn link. Please check it.',
+                        'warn.embedInvalid': 'The embed code isn\'t recognised, so the card will be shown without a video player.',
+                        'warn.noPlayer': 'The video can\'t be shown as a player, so the card will show the description and a link to the video.',
+                        'warn.http': 'The link starts with http:// instead of https://. That usually works, but check if an https:// version exists.',
+                        'step.image': 'Uploading the image…',
+                        'dup.confirm': 'A card with this link is already on the website. Do you want to publish it again anyway?',
+                        'done.viewSite': 'View News & Media',
+                        'err.422': 'The website was being changed by someone else at the same moment, and trying again didn\'t help. Please wait a minute and publish again.',
                     },
-                    body: body ? JSON.stringify(body) : undefined,
-                });
-            } catch {
-                throw new GitHubError(0, 'network');
-            }
-            if (!res.ok) {
-                let msg = '';
-                try { msg = (await res.json()).message || ''; } catch { }
-                throw new GitHubError(res.status, msg);
-            }
-            if (accept === RAW) return res.text();
-            return res.status === 204 ? null : res.json();
-        }
+                    es: {
+                        'list.media': 'News & Media',
+                        docTitle: 'News & Media · Administración del sitio',
+                        'h1': 'News & Media',
+                        intro: 'Agrega ítems nuevos a la página News & Media, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá una tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página (solo tendrás que volver a elegir la imagen).',
+                        'manage.intro': 'Todos los ítems de la página News & Media, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        'del.note': 'Su imagen también se elimina (a menos que otro ítem la use). Puedes deshacerlo justo después.',
+                        'image.current': 'Imagen actual',
+                        'warn.lossy': 'Este ítem tiene formato o partes que este formulario no puede editar (por ejemplo cursivas o enlaces adicionales). Si guardas, el ítem quedará exactamente como en la vista previa, así que esas partes desaparecerán.',
+                        'type.linkedin': 'Publicación de LinkedIn',
+                        'type.linkedin.desc': 'Una publicación de LinkedIn, con una imagen.',
+                        'type.news': 'Noticia o evento',
+                        'type.news.desc': 'Un artículo, una nota de prensa o la página de un evento en otro sitio web, con una imagen.',
+                        'type.video': 'Video',
+                        'type.video.desc': 'Un video (YouTube, Vimeo u otro sitio), que se muestra como reproductor en la tarjeta.',
+                        englishNote: 'Importante: el sitio web está en inglés, así que escribe los textos de la tarjeta (título, descripción, descripción de la imagen, etiquetas) en inglés.',
+                        'title.label': 'Título',
+                        'title.hint': 'No se muestra en la tarjeta: lo usan los buscadores (y como título del video). Describe el ítem en pocas palabras.',
+                        'date.label': 'Fecha',
+                        'date.hint.linkedin': 'La fecha en que se publicó el post en LinkedIn.',
+                        'date.hint.news': 'La fecha del artículo, o la fecha del evento.',
+                        'date.hint.video': 'La fecha en que se publicó o grabó el video.',
+                        'date.future': '<strong>Fechas futuras:</strong> si la fecha es futura, el sitio muestra automáticamente “Upcoming ·” delante de ella, y lo quita solo cuando la fecha ya pasó. No necesitas escribir “Upcoming” en ninguna parte.',
+                        'kind.label': 'Esto es',
+                        'kind.article': 'Un artículo o noticia',
+                        'kind.event': 'Un evento',
+                        'kind.hint': 'Esto define el texto del enlace en la tarjeta: “Read on …” para un artículo, “View event on …” para un evento.',
+                        'image.label': 'Imagen',
+                        'image.optional': '(opcional, pero recomendada)',
+                        'image.hint': 'Una imagen (JPG, PNG o WebP). Se ajusta automáticamente para el sitio web, y se elimina la información oculta de tu teléfono o cámara (como la ubicación).',
+                        'image.remove': 'Quitar imagen',
+                        'image.preparing': 'Preparando la imagen…',
+                        'image.ready': '✓ Lista: {w} × {h} px, {kb} KB',
+                        'image.tooLarge': 'Esta imagen pesa más de 40 MB. Por favor elige una más pequeña.',
+                        'image.cantOpen': 'No se puede abrir esta imagen. Guárdala como JPG o PNG e inténtalo de nuevo (la mayoría de los navegadores no admite fotos “HEIC” de iPhone).',
+                        'image.failed': 'Algo salió mal al preparar la imagen. Por favor prueba con otra.',
+                        'alt.label': 'Descripción de la imagen',
+                        'alt.hint': 'Una frase que describa lo que se ve en la imagen, para personas que no pueden verla. Por ejemplo: “Valentina presenting at the ENHR conference in Oslo”.',
+                        'text.label.linkedin': 'Texto de la publicación',
+                        'text.label.other': 'Descripción',
+                        'text.hint.linkedin': 'Pega o escribe el texto de la publicación. Deja una línea en blanco para empezar un nuevo párrafo.',
+                        'text.hint.other': 'Una descripción breve de qué se trata. Deja una línea en blanco para empezar un nuevo párrafo.',
+                        'url.label.linkedin': 'Enlace a la publicación de LinkedIn',
+                        'url.label.news': 'Enlace al artículo o a la página del evento',
+                        'url.label.video': 'Enlace al video',
+                        'url.hint.linkedin': 'Abre la publicación en LinkedIn, haz clic en “…” → “Copiar enlace de la publicación” y pégalo aquí.',
+                        'url.hint.news': 'Copia la dirección desde la barra de direcciones del navegador en esa página.',
+                        'url.hint.video': 'Copia la dirección desde la barra de direcciones del navegador mientras ves el video. Para YouTube y Vimeo, no necesitas nada más.',
+                        'url.invalid': 'Esto todavía no parece un enlace web. Debe empezar con https://',
+                        'url.videoOk': '✓ Video de {platform} reconocido. Se mostrará como reproductor en la tarjeta.',
+                        'url.videoUnknown': 'Este sitio de video no se reconoce automáticamente. Ve “Código o enlace para insertar” más abajo.',
+                        'embed.label': 'Código o enlace para insertar',
+                        'embed.placeholder': 'Pega aquí el código o el enlace para insertar',
+                        'embed.hint': 'Este sitio de video no se reconoce automáticamente. En la página del video, busca <strong>Compartir → Insertar</strong> y pega aquí el código (o el enlace que contiene). Si no existe, déjalo vacío: la tarjeta mostrará la descripción y un enlace al video, sin reproductor.',
+                        'embed.ok': '✓ Enlace para insertar reconocido. Revisa la vista previa para ver si el reproductor funciona.',
+                        'embed.invalid': 'Esto no se reconoce como código para insertar ni como enlace https://.',
+                        'source.label': 'Nombre del sitio web',
+                        'source.hint': 'Se muestra en el enlace al final de la tarjeta. Se completa automáticamente a partir del enlace; cámbialo si quieres un nombre más claro, p. ej. “FAUG UdeC” en vez de “faug.udec.cl”.',
+                        'tags.label': 'Etiquetas',
+                        'tags.placeholder': 'p. ej. Housing First, Homelessness, Eindhoven',
+                        'tags.hint': 'Palabras clave cortas que se muestran como pequeñas etiquetas en la tarjeta. Sepáralas con comas.',
+                        'preview.text.linkedin': 'Texto de la publicación…',
+                        'preview.text.other': 'Descripción…',
+                        'miss.title': 'Título',
+                        'miss.date': 'Fecha',
+                        'miss.dateInvalid': 'Una fecha válida',
+                        'miss.image': 'Imagen',
+                        'miss.alt': 'Descripción de la imagen',
+                        'miss.text.linkedin': 'Texto de la publicación',
+                        'miss.text.other': 'Descripción',
+                        'miss.url': 'Enlace',
+                        'miss.urlInvalid': 'Un enlace válido (debe empezar con https://)',
+                        'miss.source': 'Nombre del sitio web',
+                        'warn.notLinkedIn': 'El enlace no parece ser de LinkedIn. Por favor revísalo.',
+                        'warn.embedInvalid': 'El código para insertar no se reconoce, así que la tarjeta se mostrará sin reproductor de video.',
+                        'warn.noPlayer': 'El video no se puede mostrar como reproductor, así que la tarjeta mostrará la descripción y un enlace al video.',
+                        'warn.http': 'El enlace empieza con http:// en vez de https://. Normalmente funciona, pero revisa si existe una versión https://.',
+                        'step.image': 'Subiendo la imagen…',
+                        'dup.confirm': 'Ya hay una tarjeta con este enlace en el sitio web. ¿Quieres publicarla de nuevo de todos modos?',
+                        'done.viewSite': 'Ver News & Media',
+                        'err.422': 'Otra persona estaba cambiando el sitio web en ese mismo momento, y volver a intentarlo no funcionó. Espera un minuto y publica de nuevo.',
+                    },
+                },
+                listClass: () => 'media-card-list',
+                describeKey: key => Admin.formatDateUi(key),
+                titleOf: d => oneLine(d.title),
+                anchor: () => '../#media',
+                canPreview: d => isValidIsoDate(d.date),
 
-        // Turns any error into a sentence a non-technical person can act on.
-        function friendlyError(err, withSuffix = true) {
-            const suffix = withSuffix ? t('err.nothingChanged') : '';
-            if (err instanceof MarkerError) return t('err.markers') + suffix;
-            if (!(err instanceof GitHubError)) return t('err.unexpected', { detail: err && err.message ? err.message : String(err) }) + suffix;
-            const m = (err.message || '').toLowerCase();
-            if (err.status === 0) return t('err.network') + suffix;
-            if (err.status === 401) return t('err.401') + suffix;
-            if (err.status === 403 && (m.includes('rate limit') || m.includes('secondary'))) return t('err.rate') + suffix;
-            if (err.status === 403) return t('err.403') + suffix;
-            if (err.status === 404) return t('err.404', { repo: `${REPO.owner}/${REPO.name}` }) + suffix;
-            if (err.status === 422) return t('err.422') + suffix;
-            if (err.status >= 500) return t('err.5xx') + suffix;
-            return t('err.other', { detail: err.status + (err.message ? ': ' + err.message : '') }) + suffix;
-        }
+                readExtra(d) {
+                    d.hasImage = !!local.image;
+                    d.imageKey = local.image ? (local.image.existing ? local.image.path : local.image.previewUrl) : null;
+                    d.sourceEdited = local.sourceEdited;
+                    d.video = d.type === 'video' ? parseVideoUrl(d.url) : null;
+                    d.embedInput = String(d.embed || '').trim();
+                    d.embed = d.type === 'video' ? (d.video ? d.video.embed : parseEmbedInput(d.embedInput)) : null;
+                },
+                fillExtra(d) { $('f-embed').value = d.embedInput || (typeof d.embed === 'string' ? d.embed : '') || ''; },
+                afterDraftLoad(d) { local.sourceEdited = !!d.sourceEdited; },
+                onReset() { setImage(null); local.imageErrorKey = null; local.sourceEdited = false; },
+                onInput(e) { if (e.target.name === 'source') local.sourceEdited = e.target.value.trim() !== ''; },
 
-        function blobToBase64(blob) {
-            return new Promise((resolve, reject) => {
-                const r = new FileReader();
-                r.onload = () => resolve(String(r.result).split(',')[1]);
-                r.onerror = () => reject(new Error('could not read the image'));
-                r.readAsDataURL(blob);
-            });
-        }
+                beforeRender(d) {
+                    // Website name follows the link, unless typed by hand.
+                    if (d.type !== 'linkedin' && !local.sourceEdited) {
+                        const u = parseUrl(d.url);
+                        $('f-source').value = d.video ? d.video.platform : (u ? hostName(u) : '');
+                        d.source = $('f-source').value;
+                    }
+                },
+                afterVisibility(d) {
+                    $('altGroup').hidden = !(d.type !== 'video' && local.image);
+                    const us = $('urlStatus');
+                    if (!d.url) setStatus(us, '', '');
+                    else if (!parseUrl(d.url)) setStatus(us, 'err', t('url.invalid'));
+                    else if (d.type === 'video') d.video ? setStatus(us, 'ok', t('url.videoOk', { platform: d.video.platform })) : setStatus(us, 'warn', t('url.videoUnknown'));
+                    else setStatus(us, '', '');
+                    const showEmbed = d.type === 'video' && !!parseUrl(d.url) && !d.video;
+                    $('embedGroup').hidden = !showEmbed;
+                    if (showEmbed && d.embedInput) setStatus($('embedStatus'), d.embed ? 'ok' : 'err', t(d.embed ? 'embed.ok' : 'embed.invalid'));
+                    else setStatus($('embedStatus'), '', '');
+                    if (local.image) $('imageInfo').textContent = local.image.existing ? t('image.current')
+                        : t('image.ready', { w: local.image.width, h: local.image.height, kb: Math.round(local.image.blob.size / 1024) });
+                    setStatus($('imageError'), 'err', local.imageErrorKey ? t(local.imageErrorKey) : '');
+                },
 
-        function uniquePath(path, existing) {
-            if (!existing.has(path)) return path;
-            const dot = path.lastIndexOf('.');
-            for (let i = 2; ; i++) {
-                const p = `${path.slice(0, dot)}-${i}${path.slice(dot)}`;
-                if (!existing.has(p)) return p;
-            }
-        }
+                validate(d) {
+                    const missing = [], warnings = [];
+                    if (!oneLine(d.title)) missing.push('miss.title');
+                    if (!d.date) missing.push('miss.date');
+                    else if (!isValidIsoDate(d.date)) missing.push('miss.dateInvalid');
+                    if (d.type === 'linkedin' && !d.hasImage) missing.push('miss.image');
+                    if (d.type !== 'video' && d.hasImage && !oneLine(d.alt)) missing.push('miss.alt');
+                    if (!oneLine(d.text)) missing.push(d.type === 'linkedin' ? 'miss.text.linkedin' : 'miss.text.other');
+                    const u = parseUrl(d.url);
+                    if (!String(d.url || '').trim()) missing.push('miss.url');
+                    else if (!u) missing.push('miss.urlInvalid');
+                    else if (d.type === 'linkedin' && !/(^|\.)linkedin\.com$/.test(u.hostname)) warnings.push('warn.notLinkedIn');
+                    if (d.type !== 'linkedin' && !oneLine(d.source)) missing.push('miss.source');
+                    if (d.type === 'video' && u && !d.embed) warnings.push(d.embedInput ? 'warn.embedInvalid' : 'warn.noPlayer');
+                    if (u && u.protocol === 'http:') warnings.push('warn.http');
+                    return { missing, warnings };
+                },
 
-        // ════════════════════════════════════════════════════════════════
-        //  READING AN EXISTING CARD BACK INTO THE FORM (pure functions)
-        // ════════════════════════════════════════════════════════════════
+                previewData(d) {
+                    return {
+                        ...d, title: d.title || t('preview.title'),
+                        text: d.text || t(d.type === 'linkedin' ? 'preview.text.linkedin' : 'preview.text.other'),
+                        url: d.url || '#', source: d.source || '…'
+                    };
+                },
+                buildItems(d, opts = {}) {
+                    let src = opts.imagePath || imagePathOf(d);
+                    if (opts.preview && local.image) src = local.image.previewUrl;
+                    return [{ list: 'media', html: buildCardHtml(d, src), key: d.date }];
+                },
+                isDuplicate(ins, html) {
+                    const href = (/href="([^"]+)"[^>]*>(?:Read on|View event on|Watch on|View post on)/.exec(ins.html) || [])[1];
+                    return !!href && locateItems(html, 'media').items.some(i => i.html.includes(`href="${href}"`));
+                },
 
-        function parseArticle(articleHtml) {
-            const doc = new DOMParser().parseFromString(`<body>${articleHtml}</body>`, 'text/html');
-            return doc.querySelector('article');
-        }
+                async makeAddOp(d, html, treeMap, ctx) {
+                    const files = [];
+                    let path = null;
+                    if (d.type !== 'video' && local.image && !local.image.existing) {
+                        local.image.upload = local.image.upload || ctx.uploader(local.image.blob, IMAGE_DIR + imageFileName(d), ctx.onStep);
+                        const up = await local.image.upload(treeMap);
+                        path = up.path; files.push({ path: up.path, sha: up.sha });
+                    }
+                    return {
+                        remove: [], insert: this.buildItems(d, { imagePath: path }), files,
+                        message: `Add News & Media item: ${oneLine(d.title)}\n\nAdded via the website admin page.`
+                    };
+                },
+                async makeEditOp(d, ed, html, treeMap, ctx) {
+                    const files = [];
+                    let path = null;
+                    if (d.type !== 'video' && local.image && !local.image.existing) {
+                        local.image.upload = local.image.upload || ctx.uploader(local.image.blob, IMAGE_DIR + imageFileName(d), ctx.onStep);
+                        const up = await local.image.upload(treeMap);
+                        path = up.path; files.push({ path: up.path, sha: up.sha });
+                    } else if (d.type !== 'video' && local.image) path = local.image.path;
+                    if (ed.imagePath && ed.imagePath !== path && isMediaImagePath(ed.imagePath)) {
+                        files.push({ path: ed.imagePath, sha: null, onlyIfUnused: true });   // old image: remove if no longer used
+                    }
+                    return {
+                        remove: ed.originals, insert: this.buildItems(d, { imagePath: path }), files,
+                        message: `Edit News & Media item: ${oneLine(d.title)}\n\nEdited via the website admin page.`
+                    };
+                },
+                afterSaveEdit(ed, res) {
+                    const saved = parseCard(res.change.inserted[0]);
+                    if (local.image && !local.image.existing && saved.imagePath) {
+                        local.image = { existing: true, path: saved.imagePath, previewUrl: local.image.previewUrl };
+                    }
+                    ed.imagePath = saved.imagePath;
+                },
 
-        // Existing card HTML → form data (the same shape readForm() returns).
-        function parseCard(articleHtml) {
-            const a = parseArticle(articleHtml);
-            if (!a) return null;
-            const isLinkedIn = /SocialMediaPosting/.test(a.getAttribute('itemtype') || '');
-            const embedEl = a.querySelector('.video-embed iframe');
-            const links = a.querySelectorAll('p.intro-text a[itemprop="url"], p.intro-text a');
-            const link = links[links.length - 1];
-            const linkLabel = link ? oneLine(link.textContent) : '';
-            let type = isLinkedIn ? 'linkedin' : (embedEl || /^Watch on /.test(linkLabel) ? 'video' : 'news');
-            let newsKind = /^View event on /.test(linkLabel) ? 'event' : 'article';
-            const source = linkLabel.replace(/^(Read on|View event on|Watch on|View post on)\s+/, '');
+                loadForEdit(list, html) {
+                    const data = parseCard(html);
+                    if (!data) return null;
+                    return { data: { ...data, embedInput: data.embed }, originals: [{ list, html }], title: data.title, imagePath: data.imagePath };
+                },
+                afterLoadForEdit(loaded) {
+                    const d = loaded.data;
+                    setImage(d.imagePath && d.type !== 'video' ? { existing: true, path: d.imagePath, previewUrl: '../' + d.imagePath } : null);
+                    local.sourceEdited = true;
+                },
+                itemInfo(list, html) {
+                    const info = parseCard(html) || {};
+                    return {
+                        title: info.title, thumb: info.imagePath, thumbText: info.type === 'video' ? '▶' : null,
+                        meta: (info.date ? Admin.formatDateUi(info.date) : '?') + ' · ' + t(info.type === 'linkedin' ? 'type.linkedin' : info.type === 'video' ? 'type.video' : 'type.news')
+                    };
+                },
+                filesToDelete(list, html) {
+                    const p = (parseCard(html) || {}).imagePath;
+                    return isMediaImagePath(p) ? [{ path: p, sha: null, onlyIfUnused: true }] : [];
+                },
 
-            // Text: <br><br> = new paragraph; everything else becomes plain text.
-            const textEl = a.querySelector('p.intro-text[itemprop="text"], p.intro-text[itemprop="description"]');
-            let text = '';
-            if (textEl) {
-                const tmp = document.createElement('div');
-                tmp.innerHTML = textEl.innerHTML
-                    .replace(/(\s*<br\s*\/?>\s*){2,}/gi, '\u2029')
-                    .replace(/<br\s*\/?>/gi, ' ');
-                text = tmp.textContent.split('\u2029').map(oneLine).filter(Boolean).join('\n\n');
-            }
-
-            const img = a.querySelector('figure img');
-            const url = link ? link.getAttribute('href') || '' : '';
-            const embedSrc = embedEl ? embedEl.getAttribute('src') || '' : '';
-            const video = type === 'video' ? parseVideoUrl(url) : null;
-            return {
-                type, newsKind,
-                title: (a.querySelector('meta[itemprop="headline"]') || {}).content || '',
-                date: (a.querySelector('.card-year') || { getAttribute: () => '' }).getAttribute('content') || '',
-                imagePath: img ? img.getAttribute('src') : null,
-                alt: img ? img.getAttribute('alt') || '' : '',
-                text, url,
-                source: type === 'linkedin' ? '' : source,
-                tags: [...a.querySelectorAll('.card-tags .tag')].map(x => oneLine(x.textContent)).join(', '),
-                // Only fill the embed field when the link itself isn't a recognised YouTube/Vimeo link.
-                embedInput: type === 'video' && !video ? embedSrc : '',
-            };
-        }
-
-        // A rough "what does it contain" fingerprint, used to warn when re-saving would drop
-        // something the form can't represent (hand-added italics, extra links, …).
-        function cardSignature(articleHtml) {
-            const a = parseArticle(articleHtml);
-            if (!a) return '';
-            a.querySelectorAll('span[itemprop="author"]').forEach(sp => sp.replaceWith(sp.textContent));
-            const tags = [...a.querySelectorAll('*')].map(e => e.tagName + (e.className ? '.' + e.className : '')).join(',');
-            return tags + '|' + oneLine(a.textContent);
-        }
-
-        // ════════════════════════════════════════════════════════════════
-        //  CHANGES: add / edit / delete / undo, all expressed the same way:
-        //  { remove: [exact card html], insert: [{ html, date }],
-        //    files: [{ path, sha | null (= delete), onlyIfUnused }], message }
-        //  Applying a change also produces its exact opposite, which is what "Undo" uses.
-        // ════════════════════════════════════════════════════════════════
-
-        class ConflictError extends Error { }
-        class NothingChangedError extends Error { }
-
-        const normNl = s => String(s).replace(/\r\n/g, '\n');
-
-        function findCard(html, articleHtml) {
-            const want = normNl(articleHtml).trim();
-            return locateCards(html).cards.find(c => normNl(c.html) === want) || null;
-        }
-
-        // Removes a card plus the blank line after it, so the layout of the file stays tidy.
-        function removeCardText(html, card) {
-            const s = html.lastIndexOf('\n', card.start - 1) + 1;
-            let e = card.start + card.html.length;
-            const m = /^[ \t]*\r?\n([ \t]*\r?\n)?/.exec(html.slice(e));
-            if (m) e += m[0].length;
-            return { html: html.slice(0, s) + html.slice(e), indent: html.slice(s, card.start) };
-        }
-
-        function applyChange(html, treeMap, op) {
-            let out = html;
-            const removed = [], inserted = [];
-            for (const r of op.remove) {
-                const c = findCard(out, r);
-                if (!c) throw new ConflictError(op.isUndo ? 'undo' : 'item');
-                const res = removeCardText(out, c);
-                removed.push({ html: res.indent + c.html, date: c.date });
-                out = res.html;
-            }
-            for (const ins of op.insert) {
-                out = insertCard(out, ins.html, ins.date).html;
-                inserted.push(normNl(ins.html).trim());
-            }
-            const files = [], undoFiles = [];
-            for (const f of op.files) {
-                if (f.sha === null && f.onlyIfUnused && out.includes(f.path)) continue;   // still used elsewhere: keep
-                const before = treeMap.has(f.path) ? treeMap.get(f.path) : null;
-                if (before === f.sha) continue;
-                files.push({ path: f.path, sha: f.sha });
-                undoFiles.push({ path: f.path, sha: before });
-            }
-            if (normNl(out) === normNl(html) && !files.length) throw new NothingChangedError();
-            return {
-                html: out, files, inserted, removed: removed.map(r => normNl(r.html).trim()),
-                undo: {
-                    remove: inserted, insert: removed, files: undoFiles, isUndo: true,
-                    message: `Undo: ${op.message.split('\n')[0]}\n\nUndone via the website admin page.`
+                init(ctx) {
+                    $('f-image').addEventListener('change', async e => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        local.imageErrorKey = null;
+                        $('imageInfo').textContent = t('image.preparing');
+                        try { setImage(await processImage(file)); }
+                        catch (ex) { local.imageErrorKey = ex.userKey || 'image.failed'; }
+                        e.target.value = '';
+                        ctx.update();
+                    });
+                    $('removeImage').addEventListener('click', () => { setImage(null); ctx.update(); });
                 },
             };
-        }
 
-        // Runs one change as one commit. makeOp(html, treeMap, attempt) builds the change from the
-        // current state of the repository (and may upload an image). Returns null if cancelled.
-        async function commitChange(token, makeOp, onStep) {
-            for (let attempt = 1; attempt <= 3; attempt++) {
-                onStep('step.reading');
-                const ref = await gh(token, 'GET', `/git/ref/heads/${REPO.branch}`);
-                const headSha = ref.object.sha;
-                const head = await gh(token, 'GET', `/git/commits/${headSha}`);
-                const html = await gh(token, 'GET', `/contents/${REPO.file}?ref=${headSha}`, null, RAW);
-                locateCards(html);   // fails early (and clearly) if the markers are missing
-                const all = await gh(token, 'GET', `/git/trees/${head.tree.sha}?recursive=1`);
-                const treeMap = new Map(all.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha]));
-
-                const op = await makeOp(html, treeMap, attempt);
-                if (!op) return null;
-                let change;
-                try { change = applyChange(html, treeMap, op); }
-                catch (err) { if (err instanceof ConflictError) err.html = html; throw err; }
-
-                onStep(op.isUndo ? 'step.undoing' : 'step.saving');
-                const htmlBlob = await gh(token, 'POST', '/git/blobs', { content: change.html, encoding: 'utf-8' });
-                const tree = [{ path: REPO.file, mode: '100644', type: 'blob', sha: htmlBlob.sha },
-                ...change.files.map(f => ({ path: f.path, mode: '100644', type: 'blob', sha: f.sha }))];
-                const newTree = await gh(token, 'POST', '/git/trees', { base_tree: head.tree.sha, tree });
-                const commit = await gh(token, 'POST', '/git/commits', { message: op.message, tree: newTree.sha, parents: [headSha] });
-
-                try {
-                    // The only step that changes the live branch. Fails if someone else changed it meanwhile.
-                    await gh(token, 'PATCH', `/git/refs/heads/${REPO.branch}`, { sha: commit.sha, force: false });
-                } catch (err) {
-                    if (err instanceof GitHubError && err.status === 422 && attempt < 3) { onStep('step.retry'); continue; }
-                    throw err;
-                }
-                return { commitUrl: commit.html_url, html: change.html, change };
-            }
-        }
-
-        // Uploads the chosen image once (also across retries) and returns its path in the repository.
-        function imageUploader(token, d, image, onStep) {
-            const cache = { path: null, sha: null };
-            return async treeMap => {
-                if (!cache.sha) {
-                    cache.path = uniquePath(IMAGE_DIR + imageFileName(d), new Set(treeMap.keys()));
-                    onStep('step.image');
-                    cache.sha = (await gh(token, 'POST', '/git/blobs', { content: await blobToBase64(image.blob), encoding: 'base64' })).sha;
-                }
-                return cache;
-            };
-        }
-
-        const isMediaImagePath = p => typeof p === 'string' && /^assets\/media\/[^/]+$/.test(p);
-
-        // ════════════════════════════════════════════════════════════════
-        //  PAGE LOGIC
-        // ════════════════════════════════════════════════════════════════
-
-        const form = document.getElementById('itemForm');
-        const $ = id => document.getElementById(id);
-        const DRAFT_KEY = 'vale-admin-media-draft-v1';
-
-        const state = {
-            view: 'add',             // 'add' | 'manage'
-            image: null,             // new: { blob, width, height, previewUrl } · existing: { existing: true, path, previewUrl }
-            imageErrorKey: null,     // translation key of the last image error
-            sourceEdited: false,     // true once the user typed their own website name
-            token: '',               // access key (GitHub fine-grained token)
-            tokenCheck: null,        // null | 'empty' | 'checking' | 'ok' | 'error'
-            tokenError: null,
-            siteHtml: null,          // current index.html (from GitHub)
-            editing: null,           // { cardHtml, title, imagePath, signature } while editing an existing card
-            confirmDelete: null,     // card html whose delete confirmation is open
-            busy: false,             // a change is being saved
-            published: false,        // the current form has been saved
-            logs: { add: null, manage: null },   // what each view's result box shows: { kind, render(el) }
-            lastUndo: null,          // the opposite of the last change (for the Undo button)
-        };
-
-        function readForm() {
-            const fd = new FormData(form);
-            const type = fd.get('type') || '';
-            const url = String(fd.get('url') || '').trim();
-            const video = type === 'video' ? parseVideoUrl(url) : null;
-            const embedInput = String(fd.get('embed') || '').trim();
-            return {
-                type,
-                title: fd.get('title') || '',
-                date: fd.get('date') || '',
-                newsKind: fd.get('newsKind') || 'article',
-                hasImage: !!state.image,
-                alt: fd.get('alt') || '',
-                text: fd.get('text') || '',
-                url,
-                source: fd.get('source') || '',
-                tags: fd.get('tags') || '',
-                video,
-                embedInput,
-                embed: type === 'video' ? (video ? video.embed : parseEmbedInput(embedInput)) : null,
-            };
-        }
-
-        // Everything the user can change, as one string (used to see if an edit changed anything).
-        function formSnapshot() {
-            const d = readForm();
-            return JSON.stringify([d.type, d.title, d.date, d.newsKind, d.alt, d.text, d.url, d.source, d.tags, d.embedInput,
-            d.type === 'video' || !state.image ? null : (state.image.existing ? state.image.path : state.image.previewUrl)]);
-        }
-
-        function fillForm(data) {
-            form.reset();
-            const set = (name, value) => {
-                const el = form.elements[name];
-                if (!el) return;
-                if (el instanceof RadioNodeList) el.forEach(r => { r.checked = r.value === value; });
-                else el.value = value || '';
-            };
-            set('type', data.type); set('newsKind', data.newsKind || 'article');
-            ['title', 'date', 'alt', 'text', 'url', 'source', 'tags'].forEach(k => set(k, data[k]));
-            set('embed', data.embedInput || '');
-        }
-
-        // Show/hide fields, labels and hints for the chosen type.
-        function applyType(type) {
-            $('fields').hidden = !type;
-            document.querySelectorAll('.type-option').forEach(o =>
-                o.classList.toggle('selected', o.querySelector('input').value === type));
-            const match = el => (el.dataset.types || el.dataset.labelType || el.dataset.hintType ||
-                el.dataset.reqType || el.dataset.optType).split(' ').includes(type);
-            document.querySelectorAll('[data-types]').forEach(el => { if (el.id !== 'altGroup' && el.id !== 'embedGroup') el.hidden = !match(el); });
-            document.querySelectorAll('[data-label-type],[data-hint-type],[data-req-type],[data-opt-type]')
-                .forEach(el => { el.hidden = !match(el); });
-        }
-
-        function suggestedSource(d) {
-            if (d.video) return d.video.platform;
-            const u = parseUrl(d.url);
-            return u ? hostName(u) : '';
-        }
-
-        function setStatus(el, kind, text) {
-            el.className = 'status' + (kind ? ' ' + kind : '');
-            el.textContent = text || '';
-            el.hidden = !text;
-        }
-
-        function updateUrlStatus(d) {
-            const el = $('urlStatus');
-            if (!d.url) return setStatus(el, '', '');
-            if (!parseUrl(d.url)) return setStatus(el, 'err', t('url.invalid'));
-            if (d.type === 'video') {
-                return d.video ? setStatus(el, 'ok', t('url.videoOk', { platform: d.video.platform }))
-                    : setStatus(el, 'warn', t('url.videoUnknown'));
-            }
-            setStatus(el, '', '');
-        }
-
-        function updateEmbedField(d) {
-            const show = d.type === 'video' && !!parseUrl(d.url) && !d.video;
-            $('embedGroup').hidden = !show;
-            const st = $('embedStatus');
-            if (show && d.embedInput) setStatus(st, d.embed ? 'ok' : 'err', t(d.embed ? 'embed.ok' : 'embed.invalid'));
-            else setStatus(st, '', '');
-        }
-
-        function applyUpcomingLabel(container) {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            container.querySelectorAll('.card-year[content]').forEach(el => {
-                const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.getAttribute('content') || '');
-                if (m && new Date(+m[1], +m[2] - 1, +m[3]) >= today) el.textContent = 'Upcoming · ' + el.textContent;
-            });
-        }
-
-        // Site-relative paths (assets/…) must be loaded from one folder up, since this page lives in /admin/.
-        const siteUrl = path => (/^(https?:|data:|blob:|\/)/.test(path) ? path : '../' + path);
-
-        // The image path to use for a card being saved/previewed.
-        function currentImagePath(d) {
-            if (d.type === 'video' || !state.image) return null;
-            return state.image.existing ? state.image.path : null;   // a new image gets its path when saving
-        }
-
-        // ── Main render ──
-        function update() {
-            const d = readForm();
-            applyType(d.type);
-
-            if (d.type !== 'linkedin' && !state.sourceEdited) {
-                $('f-source').value = suggestedSource(d);
-                d.source = $('f-source').value;
-            }
-            $('altGroup').hidden = !(d.type !== 'video' && state.image);
-            updateUrlStatus(d);
-            updateEmbedField(d);
-
-            // Image status texts (re-rendered so they follow the language)
-            if (state.image) {
-                $('imageInfo').textContent = state.image.existing ? t('image.current')
-                    : t('image.ready', { w: state.image.width, h: state.image.height, kb: Math.round(state.image.blob.size / 1024) });
-            }
-            setStatus($('imageError'), 'err', state.imageErrorKey ? t(state.imageErrorKey) : '');
-
-            // Edit mode
-            $('editBanner').hidden = !state.editing;
-            if (state.editing) $('editTitle').textContent = state.editing.title || t('manage.untitled');
-            $('formActions').hidden = !!state.editing;
-
-            // Checklist
-            const { missing, warnings } = validateItem(d);
-            if (state.editing && state.editing.lossy) warnings.push('warn.lossy');
-            const cl = $('checklist');
-            cl.className = 'checklist' + (d.type && !missing.length ? ' done' : '');
-            cl.innerHTML = '';
-            if (!d.type) {
-                cl.textContent = t('check.start');
-            } else if (missing.length) {
-                cl.append(t('check.missing'));
-                const ul = document.createElement('ul');
-                missing.forEach(k => { const li = document.createElement('li'); li.textContent = t(k); ul.append(li); });
-                cl.append(ul);
-            } else {
-                cl.textContent = t('check.done');
-            }
-            if (d.type && warnings.length) {
-                const ul = document.createElement('ul');
-                ul.className = 'warn-list';
-                warnings.forEach(k => { const li = document.createElement('li'); li.textContent = t(k); ul.append(li); });
-                cl.append(ul);
-            }
-
-            // Preview
-            const canPreview = d.type && isValidIsoDate(d.date);
-            const preview = $('preview');
-            if (!canPreview) {
-                preview.innerHTML = '';
-                const p = document.createElement('p');
-                p.className = 'preview-empty'; p.textContent = t('preview.emptyType');
-                preview.append(p);
-                $('codeDetails').hidden = true;
-            } else {
-                const shown = {
-                    ...d,
-                    title: d.title || t('preview.title'),
-                    text: d.text || t(d.type === 'linkedin' ? 'preview.text.linkedin' : 'preview.text.other'),
-                    url: d.url || '#',
-                    source: d.source || '…'
-                };
-                preview.innerHTML = buildCardHtml(shown, state.image ? state.image.previewUrl : null);
-                preview.querySelectorAll('a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === '#') e.preventDefault(); }));
-                applyUpcomingLabel(preview);
-                $('codeDetails').hidden = !!missing.length;
-                $('codeOut').textContent = missing.length ? '' : buildCardHtml(d, currentImagePath(d));
-            }
-
-            updatePublishUI(d, missing);
-            saveDraft();
-        }
-
-        function updatePublishUI(d, missing) {
-            const pi = $('posInfo');
-            pi.hidden = true;
-            if (state.siteHtml && d.type && isValidIsoDate(d.date) && !state.published) {
-                try {
-                    let html = state.siteHtml;
-                    if (state.editing) { const c = findCard(html, state.editing.cardHtml); if (c) html = removeCardText(html, c).html; }
-                    pi.textContent = t('pos.prefix') + positionText(findInsertion(html, d.date));
-                    pi.hidden = false;
-                } catch { /* markers missing: reported when saving */ }
-            }
-
-            $('publishBtn').textContent = t(state.editing ? 'save' : 'publish');
-            let reason = '';
-            if (!state.editing && state.published) reason = 'reason.published';
-            else if (!d.type || missing.length) reason = 'reason.incomplete';
-            else if (state.editing && formSnapshot() === state.editing.initial) reason = 'reason.unchanged';
-            $('publishBtn').disabled = !!reason || state.busy;
-            $('publishHint').textContent = state.busy ? '' : t(reason || 'reason.ready');
-
-            $('afterBtn').textContent = t(state.editing ? 'backToList' : 'addAnother');
-            $('afterBtn').hidden = state.editing ? !state.editing.saved : !state.published;
-
-            renderLogs();
-        }
-
-        // ── Result boxes (one per view), re-rendered so they follow the language ──
-        function renderLogs() {
-            for (const view of ['add', 'manage']) {
-                const el = $(view === 'add' ? 'publishLog' : 'manageLog');
-                const log = state.logs[view];
-                el.hidden = !log;
-                if (log) { el.className = 'publish-log' + (log.kind ? ' ' + log.kind : ''); log.render(el); }
-            }
-        }
-        function setLog(view, kind, render) { state.logs[view] = render ? { kind, render } : null; renderLogs(); }
-        function textLog(view, kind, textFn) { setLog(view, kind, el => { el.textContent = textFn(); }); }
-
-        function renderResult(el, res) {
-            el.innerHTML = '';
-            const strong = document.createElement('strong');
-            strong.textContent = t(res.titleKey);
-            el.append(strong, ' ' + t('done.text') + ' ');
-            const status = document.createElement('span');
-            if (res.live.status === 'waiting') status.textContent = t('done.waiting');
-            else if (res.live.status === 'slow') status.textContent = t('done.slow');
-            else if (res.live.status === 'live') {
-                status.textContent = t('done.updated');
-                const a = document.createElement('a');
-                a.href = '../#media'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('done.viewSite');
-                status.append(a);
-            }
-            el.append(status);
-            if (res.undo && state.lastUndo === res.undo) {
-                const u = document.createElement('button');
-                u.type = 'button'; u.className = 'link-btn'; u.textContent = t('undo');
-                u.disabled = state.busy;
-                u.addEventListener('click', () => runUndo(res.view));
-                el.append(' ', u);
-            }
-            el.append(document.createElement('br'));
-            const small = document.createElement('span');
-            small.className = 'small';
-            const gl = document.createElement('a');
-            gl.href = res.commitUrl; gl.target = '_blank'; gl.rel = 'noopener'; gl.textContent = t('done.github');
-            small.append(gl, ' ' + t('done.githubNote'));
-            el.append(small);
-        }
-
-        // After saving: wait until the live website shows (or no longer shows) the changed cards.
-        async function watchLive(change, live) {
-            if (!/^https?:$/.test(location.protocol)) { live.status = 'unknown'; renderLogs(); return; }
-            const page = new URL('../index.html', location.href).href;
-            const deadline = Date.now() + 6 * 60 * 1000;
-            while (Date.now() < deadline) {
-                await new Promise(r => setTimeout(r, 10000));
-                try {
-                    const res = await fetch(`${page}?check=${Date.now()}`, { cache: 'no-store' });
-                    const text = res.ok ? normNl(await res.text()) : '';
-                    if (text && change.inserted.every(h => text.includes(h)) && change.removed.every(h => !text.includes(h))) {
-                        live.status = 'live'; renderLogs(); return;
-                    }
-                } catch { /* keep trying */ }
-            }
-            live.status = 'slow'; renderLogs();
-        }
-
-        // Shared runner for every kind of change.
-        async function runChange(view, makeOp, titleKey) {
-            if (state.busy) return null;
-            state.busy = true; update(); renderManage();
-            textLog(view, '', () => t('step.reading'));
-            try {
-                const res = await commitChange(state.token, makeOp, key => textLog(view, '', () => t(key)));
-                if (!res) { textLog(view, '', () => t('cancelled')); return null; }
-                state.siteHtml = res.html;
-                state.lastUndo = res.change.undo;
-                const result = { view, titleKey, commitUrl: res.commitUrl, live: { status: 'waiting' }, undo: res.change.undo };
-                setLog(view, 'ok', el => renderResult(el, result));
-                watchLive(res.change, result.live);
-                return res;
-            } catch (err) {
-                console.error(err);
-                if (err instanceof ConflictError && err.html) state.siteHtml = err.html;   // show the current list
-                const msg = () => err instanceof ConflictError ? t(err.message === 'undo' ? 'err.undoConflict' : 'err.conflict') + t('err.nothingChanged')
-                    : err instanceof NothingChangedError ? t('err.nothing')
-                        : friendlyError(err);
-                textLog(view, 'err', msg);
-                return null;
-            } finally {
-                state.busy = false; update(); renderManage();
-            }
-        }
-
-        async function runUndo(view) {
-            const undo = state.lastUndo;
-            if (!undo) return;
-            if (state.editing) {
-                // Undoing an edit puts the old version back, so the open form no longer matches: go back to the list.
-                stopEdit(false); setView('manage'); view = 'manage';
-            }
-            const res = await runChange(view, async () => undo, 'done.undone');
-            if (res) state.lastUndo = null;   // one level of undo
-            renderLogs();
-        }
-
-        // ── Draft: text fields are kept in this browser while adding a new item ──
-        const DRAFT_FIELDS = ['type', 'title', 'date', 'newsKind', 'alt', 'text', 'url', 'source', 'tags', 'embed'];
-        function saveDraft() {
-            if (state.published || state.editing) return;   // only drafts of new, unpublished items
-            try {
-                const fd = new FormData(form), draft = { sourceEdited: state.sourceEdited };
-                DRAFT_FIELDS.forEach(k => draft[k] = fd.get(k) || '');
-                localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-            } catch { /* storage unavailable: no draft, nothing breaks */ }
-        }
-        function loadDraft() {
-            try {
-                const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-                if (!draft) return;
-                DRAFT_FIELDS.forEach(k => {
-                    const els = form.elements[k];
-                    if (!els || !draft[k]) return;
-                    if (els instanceof RadioNodeList) els.forEach(r => r.checked = r.value === draft[k]);
-                    else els.value = draft[k];
-                });
-                state.sourceEdited = !!draft.sourceEdited;
-            } catch { /* ignore broken draft */ }
-        }
-        function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { } }
-
-        function setImage(img) {
-            if (state.image && !state.image.existing) URL.revokeObjectURL(state.image.previewUrl);
-            state.image = img;
-            $('thumb').hidden = !img;
-            if (img) $('thumbImg').src = img.previewUrl;
-        }
-
-        // ── Views ──
-        function setView(view) {
-            state.view = view;
-            $('addView').hidden = view !== 'add';
-            $('manageView').hidden = view !== 'manage';
-            document.querySelectorAll('.view-tabs button').forEach(b =>
-                b.setAttribute('aria-selected', String(b.dataset.view === (state.editing ? 'manage' : view))));
-            if (view === 'manage') renderManage();
-            window.scrollTo({ top: 0 });
-        }
-
-        // Back to a clean "add" form (restores the draft of a new item, if any).
-        function resetAddForm({ keepDraft }) {
-            form.reset(); setImage(null);
-            state.imageErrorKey = null; state.sourceEdited = false; state.published = false; state.editing = null;
-            state.logs.add = null;
-            if (keepDraft) loadDraft(); else clearDraft();
-            update();
-        }
-
-        function startEdit(cardHtml) {
-            const data = parseCard(cardHtml);
-            if (!data) return;
-            fillForm(data);
-            setImage(data.imagePath && data.type !== 'video'
-                ? { existing: true, path: data.imagePath, previewUrl: siteUrl(data.imagePath) } : null);
-            state.imageErrorKey = null;
-            state.sourceEdited = true;
-            state.published = false;
-            state.logs.add = null;
-            const signature = cardSignature(cardHtml);
-            const rebuilt = cardSignature(buildCardHtml({
-                ...data, hasImage: !!data.imagePath,
-                embed: data.type === 'video' ? (parseVideoUrl(data.url) || {}).embed || parseEmbedInput(data.embedInput) : null
-            }, data.imagePath));
-            state.editing = { cardHtml, title: data.title, imagePath: data.imagePath, signature, lossy: rebuilt !== signature, saved: false };
-            setView('add');
-            update();
-            state.editing.initial = formSnapshot();
-            update();
-        }
-
-        function stopEdit(ask) {
-            if (ask && state.editing && formSnapshot() !== state.editing.initial && !confirm(t('edit.leaveConfirm'))) return false;
-            resetAddForm({ keepDraft: true });
-            return true;
-        }
-
-        // ── List of existing items ──
-        function typeOfCard(info) { return info.type === 'linkedin' ? 'type.linkedin' : info.type === 'video' ? 'type.video' : 'type.news'; }
-
-        function renderManage() {
-            const list = $('manageList');
-            list.innerHTML = '';
-            if (!state.siteHtml) { list.textContent = t('manage.loading'); return; }
-            let cards;
-            try { cards = locateCards(state.siteHtml).cards; }
-            catch (err) { list.textContent = friendlyError(err, false); return; }
-            if (!cards.length) { list.textContent = t('manage.empty'); return; }
-
-            for (const card of cards) {
-                const info = parseCard(card.html) || {};
-                const item = document.createElement('div');
-                item.className = 'manage-item';
-                const row = document.createElement('div');
-                row.className = 'manage-row';
-
-                let thumb;
-                if (info.imagePath) {
-                    thumb = document.createElement('img'); thumb.src = siteUrl(info.imagePath); thumb.alt = ''; thumb.loading = 'lazy';
-                    // A just-uploaded image only exists on the website after it has updated: show a neutral box meanwhile.
-                    thumb.addEventListener('error', () => { const ph = document.createElement('div'); ph.className = 'manage-thumb none'; ph.textContent = '…'; thumb.replaceWith(ph); }, { once: true });
-                }
-                else { thumb = document.createElement('div'); thumb.textContent = info.type === 'video' ? '▶' : t('manage.noImage'); thumb.classList.add('none'); }
-                thumb.classList.add('manage-thumb');
-
-                const text = document.createElement('div');
-                const meta = document.createElement('div');
-                meta.className = 'manage-meta';
-                meta.textContent = (card.date ? formatDateUi(card.date) : '?') + ' · ' + t(typeOfCard(info));
-                const title = document.createElement('div');
-                title.className = 'manage-title';
-                title.textContent = info.title || t('manage.untitled');
-                text.append(meta, title);
-
-                const actions = document.createElement('div');
-                actions.className = 'manage-actions';
-                const edit = document.createElement('button');
-                edit.type = 'button'; edit.className = 'btn-small'; edit.textContent = t('manage.edit'); edit.disabled = state.busy;
-                edit.addEventListener('click', () => { state.confirmDelete = null; state.logs.manage = null; startEdit(card.html); });
-                const del = document.createElement('button');
-                del.type = 'button'; del.className = 'btn-small danger'; del.textContent = t('manage.delete'); del.disabled = state.busy;
-                del.addEventListener('click', () => { state.confirmDelete = card.html; renderManage(); });
-                actions.append(edit, del);
-                row.append(thumb, text, actions);
-                item.append(row);
-
-                if (state.confirmDelete && normNl(state.confirmDelete) === normNl(card.html)) {
-                    const box = document.createElement('div');
-                    box.className = 'delete-confirm';
-                    const q = document.createElement('p');
-                    const qs = document.createElement('strong'); qs.textContent = t('del.question');
-                    q.append(qs, ' ' + t('del.note'));
-                    const prev = document.createElement('div');
-                    prev.className = 'media-card-list';
-                    prev.innerHTML = card.html;
-                    prev.querySelectorAll('img[src]').forEach(im => { im.src = siteUrl(im.getAttribute('src')); });
-                    applyUpcomingLabel(prev);
-                    const yes = document.createElement('button');
-                    yes.type = 'button'; yes.className = 'btn-small danger-solid'; yes.textContent = t('del.yes'); yes.disabled = state.busy;
-                    yes.addEventListener('click', () => deleteCard(card.html, info));
-                    const no = document.createElement('button');
-                    no.type = 'button'; no.className = 'btn-small'; no.textContent = t('del.cancel');
-                    no.addEventListener('click', () => { state.confirmDelete = null; renderManage(); });
-                    const btns = document.createElement('div'); btns.className = 'manage-actions';
-                    btns.append(yes, no);
-                    box.append(q, prev, btns);
-                    item.append(box);
-                }
-                list.append(item);
-            }
-        }
-
-        async function reloadSite() {
-            try {
-                state.siteHtml = await gh(state.token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW);
-            } catch (err) {
-                textLog('manage', 'err', () => friendlyError(err, false));
-            }
-            renderManage(); update();
-        }
-
-        // ── The three kinds of change ──
-        async function publishNew() {
-            const d = readForm();
-            const image = d.type !== 'video' ? state.image : null;
-            const upload = image ? imageUploader(state.token, d, image, key => textLog('add', '', () => t(key))) : null;
-            const res = await runChange('add', async (html, treeMap, attempt) => {
-                if (attempt === 1 && hasCardWithLink(html, d.url) && !confirm(t('dup.confirm'))) return null;
-                const img = upload ? await upload(treeMap) : null;
-                return {
-                    remove: [],
-                    insert: [{ html: buildCardHtml(d, img ? img.path : null), date: d.date }],
-                    files: img ? [{ path: img.path, sha: img.sha }] : [],
-                    message: `Add News & Media item: ${oneLine(d.title)}\n\nAdded via the website admin page.`,
-                };
-            }, 'done.title');
-            if (res) { state.published = true; clearDraft(); update(); }
-        }
-
-        async function saveEdit() {
-            const d = readForm();
-            const orig = state.editing;
-            const newImage = d.type !== 'video' && state.image && !state.image.existing ? state.image : null;
-            const upload = newImage ? imageUploader(state.token, d, newImage, key => textLog('add', '', () => t(key))) : null;
-            const res = await runChange('add', async (html, treeMap) => {
-                let path = null, files = [];
-                if (upload) { const img = await upload(treeMap); path = img.path; files.push({ path: img.path, sha: img.sha }); }
-                else if (d.type !== 'video' && state.image && state.image.existing) path = state.image.path;
-                if (orig.imagePath && orig.imagePath !== path && isMediaImagePath(orig.imagePath)) {
-                    files.push({ path: orig.imagePath, sha: null, onlyIfUnused: true });   // old image: remove if no longer used
-                }
-                return {
-                    remove: [orig.cardHtml],
-                    insert: [{ html: buildCardHtml(d, path), date: d.date }],
-                    files,
-                    message: `Edit News & Media item: ${oneLine(d.title)}\n\nEdited via the website admin page.`,
-                };
-            }, 'done.saved');
-            if (res && state.editing === orig) {
-                // From now on, "the card being edited" is the saved version, so she can keep editing it.
-                const saved = parseCard(res.change.inserted[0]);
-                if (state.image && !state.image.existing && saved.imagePath) {
-                    state.image = { existing: true, path: saved.imagePath, previewUrl: state.image.previewUrl };
-                }
-                Object.assign(orig, { cardHtml: res.change.inserted[0], title: saved.title, imagePath: saved.imagePath, lossy: false, saved: true });
-                orig.initial = formSnapshot();
-                update();
-            }
-        }
-
-        async function deleteCard(cardHtml, info) {
-            await runChange('manage', async () => ({
-                remove: [cardHtml],
-                insert: [],
-                files: isMediaImagePath(info.imagePath) ? [{ path: info.imagePath, sha: null, onlyIfUnused: true }] : [],
-                message: `Delete News & Media item: ${oneLine(info.title)}\n\nDeleted via the website admin page.`,
-            }), 'done.deleted');
-            state.confirmDelete = null;
-            renderManage();
-        }
-
-        // ── Access key / lock screen ──
-        function saveToken() {
-            try {
-                localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY);
-                if (state.token) ($('f-remember').checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, state.token);
-            } catch { }
-        }
-        function loadToken() {
-            try {
-                const remembered = localStorage.getItem(TOKEN_KEY);
-                if (remembered) { $('f-remember').checked = true; return remembered; }
-                return sessionStorage.getItem(TOKEN_KEY) || '';
-            } catch { return ''; }
-        }
-
-        function renderLockStatus() {
-            const el = $('tokenStatus');
-            if (state.tokenCheck === 'checking') setStatus(el, '', t('token.checking'));
-            else if (state.tokenCheck === 'empty') setStatus(el, 'err', t('token.empty'));
-            else if (state.tokenCheck === 'error') setStatus(el, 'err', friendlyError(state.tokenError, false));
-            else setStatus(el, '', '');
-        }
-
-        function showApp(unlocked) {
-            $('lock').hidden = unlocked;
-            $('app').hidden = !unlocked;
-        }
-
-        // Checks the key with GitHub. Only a key that can read the website's repository opens the page.
-        async function unlock(token) {
-            if (!token) { state.tokenCheck = 'empty'; renderLockStatus(); return; }
-            state.tokenCheck = 'checking'; renderLockStatus();
-            $('unlockBtn').disabled = true;
-            try {
-                await gh(token, 'GET', '');
-                state.siteHtml = await gh(token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW);
-                state.token = token;
-                state.tokenCheck = 'ok';
-                saveToken();
-                showApp(true);
-                setView(state.view);
-                update();
-            } catch (err) {
-                state.tokenCheck = 'error'; state.tokenError = err;
-                // A wrong or expired key is not kept; a network problem keeps it so "Continue" can simply be retried.
-                if (err instanceof GitHubError && err.status !== 0) { state.token = ''; saveToken(); }
-                showApp(false);
-            } finally {
-                $('unlockBtn').disabled = false;
-                renderLockStatus();
-            }
-        }
-
-        function signOut() {
-            if (state.editing && !stopEdit(true)) return;
-            state.token = ''; state.tokenCheck = null; state.siteHtml = null; state.lastUndo = null;
-            state.logs = { add: null, manage: null };
-            $('f-token').value = ''; $('f-remember').checked = false;
-            saveToken(); showApp(false); renderLockStatus();
-            $('f-token').focus();
-        }
-
-        function setLang(l) {
-            lang = l;
-            try { localStorage.setItem(LANG_KEY, l); } catch { }
-            applyStaticTexts();
-            renderLockStatus();
-            update();
-            renderManage();
-        }
-
-        // ── Events ──
-        document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-
-        document.querySelectorAll('.view-tabs button').forEach(b => b.addEventListener('click', () => {
-            if (b.dataset.view === 'add' && state.editing) { if (!stopEdit(true)) return; }
-            if (b.dataset.view === 'manage' && state.editing) { if (!stopEdit(true)) return; }
-            setView(b.dataset.view);
-        }));
-
-        form.addEventListener('input', e => {
-            if (e.target.name === 'source') state.sourceEdited = e.target.value.trim() !== '';
-            if (e.target.name !== 'image') update();
-        });
-        form.addEventListener('change', e => { if (e.target.name === 'type' || e.target.name === 'newsKind') update(); });
-
-        $('f-image').addEventListener('change', async e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            state.imageErrorKey = null;
-            $('imageInfo').textContent = t('image.preparing');
-            try {
-                setImage(await processImage(file));
-            } catch (ex) {
-                state.imageErrorKey = ex instanceof UserError ? ex.message : 'image.failed';
-            }
-            e.target.value = '';   // allow choosing the same file again
-            update();
-        });
-
-        $('removeImage').addEventListener('click', () => { setImage(null); update(); });
-
-        $('clearForm').addEventListener('click', () => {
-            if (!confirm(t('clear.confirm'))) return;
-            resetAddForm({ keepDraft: false });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        $('cancelEdit').addEventListener('click', () => { if (stopEdit(true)) setView('manage'); });
-
-        $('afterBtn').addEventListener('click', () => {
-            if (state.editing) { stopEdit(false); setView('manage'); }
-            else { resetAddForm({ keepDraft: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        });
-
-        $('copyCode').addEventListener('click', async () => {
-            try { await navigator.clipboard.writeText($('codeOut').textContent); $('copyStatus').textContent = t('code.copied'); }
-            catch { $('copyStatus').textContent = t('code.copyFailed'); }
-            setTimeout(() => $('copyStatus').textContent = '', 3000);
-        });
-
-        $('publishBtn').addEventListener('click', () => {
-            const d = readForm();
-            if (validateItem(d).missing.length || state.busy || state.published) return;
-            if (state.editing) saveEdit(); else publishNew();
-        });
-
-        $('reloadList').addEventListener('click', () => { state.logs.manage = null; reloadSite(); });
-
-        $('lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('f-token').value.trim()); });
-        $('f-remember').addEventListener('change', () => { if (state.tokenCheck === 'ok') saveToken(); });
-        $('signOut').addEventListener('click', signOut);
-        window.addEventListener('beforeunload', e => {
-            if (state.busy || (state.editing && formSnapshot() !== state.editing.initial)) { e.preventDefault(); e.returnValue = ''; }
-        });
-
-        // ── Start ──
-        // The admin part stays hidden until a working key has been confirmed by GitHub.
-        applyStaticTexts();
-        loadDraft();
-        update();
-        const savedToken = loadToken();
-        if (savedToken) { $('f-token').value = savedToken; unlock(savedToken); }
-        else { showApp(false); $('f-token').focus(); }
+            // for tests
+            window.NewsSection = { buildCardHtml, parseCard, parseVideoUrl, parseEmbedInput, section };
+            Admin.start(section);
+        })();
     </script>
 </body>
 

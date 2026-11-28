@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Teaching · Website admin</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <!-- The site's own stylesheet (so previews look exactly like the website), then the admin styles. -->
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="admin.css" />
+</head>
+
+<body>
+    <!-- The shared core (admin-core.js) adds the lock screen, section switch, preview and publish
+       parts around this form. This page only describes what is specific to Teaching. -->
+    <div class="admin-wrap" id="adminRoot">
+        <form id="itemForm" novalidate autocomplete="off" hidden>
+
+            <h2 class="step-title" data-i18n="step1"></h2>
+            <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
+                <label class="type-option"><input type="radio" name="type" value="course" /><strong
+                        data-i18n="type.course"></strong><span data-i18n="type.course.desc"></span></label>
+                <label class="type-option"><input type="radio" name="type" value="guest" /><strong
+                        data-i18n="type.guest"></strong><span data-i18n="type.guest.desc"></span></label>
+                <label class="type-option"><input type="radio" name="type" value="supervision" /><strong
+                        data-i18n="type.supervision"></strong><span data-i18n="type.supervision.desc"></span></label>
+            </div>
+
+            <div id="fields" hidden>
+                <h2 class="step-title" data-i18n="step2"></h2>
+                <p class="lang-note" data-i18n="englishNote"></p>
+
+                <div class="form-group">
+                    <label for="f-level"><span data-i18n="level.label"></span> <span class="req">*</span></label>
+                    <input id="f-level" name="level" type="text" list="levels" class="short" />
+                    <datalist id="levels">
+                        <option value="Bachelor"></option>
+                        <option value="Master"></option>
+                        <option value="PhD"></option>
+                        <option value="Professional"></option>
+                    </datalist>
+                    <span class="hint" data-i18n="level.hint"></span>
+                </div>
+
+                <!-- Course / guest lecture -->
+                <div class="form-group" data-types="course">
+                    <label for="f-quarter"><span data-i18n="quarter.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <select id="f-quarter"></select>
+                    <span class="hint" data-i18n="quarter.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-startDate"><span data-label-type="course"
+                            data-i18n="startDate.label.course"></span><span data-label-type="guest"
+                            data-i18n="startDate.label.guest"></span> <span class="req">*</span></label>
+                    <input id="f-startDate" name="startDate" type="date" class="short" />
+                    <span class="hint" data-i18n="startDate.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-period"><span data-i18n="period.label"></span> <span class="req">*</span></label>
+                    <input id="f-period" name="period" type="text" class="short" />
+                    <span class="hint" data-hint-type="course" data-i18n="period.hint.course"></span>
+                    <span class="hint" data-hint-type="guest" data-i18n="period.hint.guest"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <div class="choice-row"><label><input type="checkbox" name="upcoming" id="f-upcoming" checked />
+                            <span data-i18n="upcoming.label"></span></label></div>
+                    <span class="hint" data-hint-type="course" data-i18n="upcoming.hint.course"></span>
+                    <span class="hint" data-hint-type="guest" data-i18n="upcoming.hint.guest"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-title"><span data-label-type="course" data-i18n="title.label.course"></span><span
+                            data-label-type="guest" data-i18n="title.label.guest"></span> <span
+                            class="req">*</span></label>
+                    <input id="f-title" name="title" type="text" maxlength="300" />
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-subtitle"><span data-i18n="subtitle.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-subtitle" name="subtitle" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="subtitle.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-url"><span data-i18n="url.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-url" name="url" type="url" placeholder="https://" />
+                    <span class="hint" data-i18n="url.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-institution"><span data-i18n="institution.label"></span> <span
+                            class="req">*</span></label>
+                    <input id="f-institution" name="institution" type="text" list="institutions" />
+                    <datalist id="institutions">
+                        <option value="TU Eindhoven"></option>
+                        <option value="TU Delft"></option>
+                        <option value="University of Concepcion"></option>
+                    </datalist>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-unit"><span data-i18n="unit.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-unit" name="unit" type="text" />
+                    <span class="hint" data-i18n="unit.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-role"><span data-i18n="role.label"></span> <span class="req">*</span></label>
+                    <input id="f-role" name="role" type="text" list="roles" />
+                    <datalist id="roles">
+                        <option value="Lecturer"></option>
+                        <option value="Responsible teacher"></option>
+                        <option value="Guest lecturer"></option>
+                        <option value="Teaching assistant"></option>
+                        <option value="Group supervisor"></option>
+                    </datalist>
+                    <span class="hint" data-i18n="role.hint"></span>
+                </div>
+                <div class="form-group" data-types="course guest">
+                    <label for="f-responsible"><span data-i18n="responsible.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-responsible" name="responsible" type="text" />
+                    <span class="hint" data-i18n="responsible.hint"></span>
+                </div>
+
+                <!-- Supervision -->
+                <div class="form-group" data-types="supervision">
+                    <label for="f-student"><span data-i18n="student.label"></span> <span class="req">*</span></label>
+                    <input id="f-student" name="student" type="text" />
+                </div>
+                <div class="form-group" data-types="supervision">
+                    <span class="field-label" data-i18n="supStatus.label"></span>
+                    <div class="choice-row">
+                        <label><input type="radio" name="supStatus" value="ongoing" checked /> <span
+                                data-i18n="supStatus.ongoing"></span></label>
+                        <label><input type="radio" name="supStatus" value="graduated" /> <span
+                                data-i18n="supStatus.graduated"></span></label>
+                    </div>
+                </div>
+                <div class="form-group" data-types="supervision">
+                    <div class="inline-fields">
+                        <div class="form-group">
+                            <label for="f-supStart"><span data-i18n="supStart.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-supStart" name="supStart" type="text" inputmode="numeric" maxlength="4"
+                                placeholder="2026" />
+                        </div>
+                        <div class="form-group" id="supEndGroup">
+                            <label for="f-supEnd"><span data-i18n="supEnd.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-supEnd" name="supEnd" type="text" inputmode="numeric" maxlength="4"
+                                placeholder="2027" />
+                        </div>
+                    </div>
+                    <span class="hint" data-i18n="supPeriod.hint"></span>
+                </div>
+                <div class="form-group" data-types="supervision">
+                    <span class="field-label"><span data-i18n="theme.label"></span> <span class="optional"
+                            data-i18n="optional"></span></span>
+                    <div class="choice-row">
+                        <label><input type="radio" name="themeLabel" value="Thesis" checked /> <span
+                                data-i18n="themeLabel.thesis"></span></label>
+                        <label><input type="radio" name="themeLabel" value="Theme" /> <span
+                                data-i18n="themeLabel.theme"></span></label>
+                    </div>
+                    <input id="f-theme" name="theme" type="text" maxlength="400" />
+                    <span class="hint" data-i18n="theme.hint"></span>
+                </div>
+                <div class="form-group" data-types="supervision">
+                    <label for="f-supRole"><span data-i18n="supRole.label"></span> <span class="req">*</span></label>
+                    <input id="f-supRole" name="supRole" type="text" list="supRoles" />
+                    <datalist id="supRoles">
+                        <option value="First supervisor"></option>
+                        <option value="Second supervisor"></option>
+                        <option value="Third supervisor"></option>
+                        <option value="Daily supervisor"></option>
+                    </datalist>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="admin-core.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const { escapeHtml, oneLine, parseUrl, isValidIsoDate, addDays, parseHtmlElement, locateItems } = Admin;
+            const t = (...a) => Admin.t(...a);
+            const $ = id => document.getElementById(id);
+            const isYear = y => /^\d{4}$/.test(String(y || '').trim());
+
+            // TU/e quarters: the first day of lectures. Add the next academic year when its calendar is published
+            // (TU/e Education Guide → academic year calendar).
+            const TUE_QUARTERS = [
+                { label: '2026-2027 Q1', start: '2026-08-31' },
+                { label: '2026-2027 Q2', start: '2026-11-09' },
+                { label: '2026-2027 Q3', start: '2027-02-01' },
+                { label: '2026-2027 Q4', start: '2027-04-19' },
+            ];
+
+            // ══════════════════ CARD TEMPLATES (same structure as the existing cards) ══════════════════
+            const I1 = ' '.repeat(10), I2 = ' '.repeat(12), I3 = ' '.repeat(14), I4 = ' '.repeat(16);
+            const LINK_ICON = '<svg class="course-link-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+            const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const shortMonth = iso => `${MONTHS_SHORT[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
+
+            // The date until which an item counts as "upcoming" (a guest lecture is still upcoming on its own day).
+            const upcomingUntil = d => (d.type === 'guest' ? addDays(d.startDate, 1) : d.startDate);
+            const showUpcoming = d => d.upcoming && isValidIsoDate(d.startDate) && Admin.isFutureDate(upcomingUntil(d));
+
+            function buildCourse(d) {
+                const period = escapeHtml(oneLine(d.period));
+                let yearHtml;
+                if (showUpcoming(d) && d.type === 'guest') yearHtml = `<span class="upcoming-label" data-upcoming-until="${upcomingUntil(d)}">Upcoming &middot; </span>${period}`;
+                else if (showUpcoming(d)) yearHtml = `${period}<span class="upcoming-label" data-upcoming-until="${upcomingUntil(d)}"> (upcoming)</span>`;
+                else yearHtml = period;
+                const titleText = escapeHtml(oneLine(d.title)) + (oneLine(d.subtitle) ? ` - <em>${escapeHtml(oneLine(d.subtitle))}</em>` : '');
+                const url = oneLine(d.url);
+                const titleBlock = url
+                    ? [`${I3}<a href="${escapeHtml(url)}" target="_blank" rel="noopener" itemprop="url">`, `${I4}${titleText}`, `${I4}${LINK_ICON}`, `${I3}</a>`]
+                    : [`${I3}${titleText}`];
+                const responsible = oneLine(d.responsible);
+                const plural = /\band\b|,|&/.test(responsible);
+                return [
+                    `${I1}<article class="course-card" data-start="${d.startDate}" itemscope itemtype="https://schema.org/Course">`,
+                    `${I2}<div class="course-meta">`,
+                    `${I3}<span class="course-level">${escapeHtml(oneLine(d.level))}</span>`,
+                    `${I3}<span class="course-year">${yearHtml}</span>`,
+                    `${I2}</div>`,
+                    `${I2}<h3 class="course-title" itemprop="name">`, ...titleBlock, `${I2}</h3>`,
+                    `${I2}<p class="course-institution" itemprop="provider" itemscope itemtype="https://schema.org/CollegeOrUniversity">`,
+                    oneLine(d.unit) ? `${I3}<span itemprop="name">${escapeHtml(oneLine(d.institution))}</span>,\n${I3}<span class="course-unit">${escapeHtml(oneLine(d.unit))}</span>`
+                        : `${I3}<span itemprop="name">${escapeHtml(oneLine(d.institution))}</span>`,
+                    `${I2}</p>`,
+                    `${I2}<p class="course-role">${escapeHtml(oneLine(d.role))}${responsible ? ` <span class="course-responsible">- Responsible teacher${plural ? 's' : ''}: ${escapeHtml(responsible)}</span>` : ''}</p>`,
+                    `${I1}</article>`,
+                ].join('\n');
+            }
+
+            const supPeriod = d => (d.supStatus === 'graduated' ? `${d.supStart} - ${d.supEnd} (Graduated)` : `${d.supStart} - present`);
+            const supKey = d => `${d.supStart}-01-01`;
+
+            function buildSupervision(d) {
+                const theme = oneLine(d.theme);
+                return [
+                    `${I1}<article class="course-card" data-start="${d.startDate || supKey(d)}">`,
+                    `${I2}<div class="course-meta">`,
+                    `${I3}<span class="course-level">${escapeHtml(oneLine(d.level))}</span>`,
+                    `${I3}<span class="course-year">${escapeHtml(supPeriod(d))}</span>`,
+                    `${I2}</div>`, '',
+                    `${I2}<h3 class="course-title">`, `${I3}${escapeHtml(oneLine(d.student))}`, `${I2}</h3>`, '',
+                    ...(theme ? [`${I2}<p class="course-theme">`, `${I3}${escapeHtml(d.themeLabel || 'Thesis')}: ${escapeHtml(theme)}`, `${I2}</p>`, ''] : []),
+                    `${I2}<p class="course-role">`, `${I3}${escapeHtml(oneLine(d.supRole))}`, `${I2}</p>`,
+                    `${I1}</article>`,
+                ].join('\n');
+            }
+
+            // ══════════════════ READING EXISTING CARDS ══════════════════
+            const textOf = (root, sel) => { const e = root.querySelector(sel); return e ? oneLine(e.textContent) : ''; };
+
+            function parseCourse(html, type) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const yearEl = a.querySelector('.course-year');
+                const yc = yearEl ? yearEl.cloneNode(true) : document.createElement('span');
+                const hadLabel = !!yc.querySelector('.upcoming-label');
+                yc.querySelectorAll('.upcoming-label').forEach(e => e.remove());
+                const h3 = a.querySelector('.course-title');
+                const link = h3 ? h3.querySelector('a') : null;
+                const th = (link || h3 || document.createElement('span')).cloneNode(true);
+                th.querySelectorAll('svg').forEach(e => e.remove());
+                const em = th.querySelector('em');
+                const subtitle = em ? oneLine(em.textContent) : '';
+                if (em) em.remove();
+                const roleEl = a.querySelector('.course-role');
+                const rc = roleEl ? roleEl.cloneNode(true) : document.createElement('p');
+                const resp = rc.querySelector('.course-responsible');
+                const responsible = resp ? oneLine(resp.textContent).replace(/^-\s*Responsible teachers?:\s*/i, '') : '';
+                if (resp) resp.remove();
+                return {
+                    type, level: textOf(a, '.course-level'), period: oneLine(yc.textContent), startDate: a.getAttribute('data-start') || '',
+                    upcoming: hadLabel, title: oneLine(th.textContent).replace(/\s*-\s*$/, ''), subtitle,
+                    url: link ? link.getAttribute('href') || '' : '',
+                    institution: textOf(a, '.course-institution [itemprop="name"]'), unit: textOf(a, '.course-unit'),
+                    role: oneLine(rc.textContent), responsible,
+                };
+            }
+
+            function parseSupervision(html) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const period = textOf(a, '.course-year');
+                const m = /^(\d{4})\s*-\s*(?:present|(\d{4})\s*(\(Graduated\))?)/i.exec(period) || [];
+                const themeText = textOf(a, '.course-theme');
+                const tm = /^(Thesis|Theme)\s*:\s*(.*)$/i.exec(themeText);
+                return {
+                    type: 'supervision', level: textOf(a, '.course-level'), student: textOf(a, '.course-title'),
+                    supStart: m[1] || (a.getAttribute('data-start') || '').slice(0, 4), supStatus: m[2] ? 'graduated' : 'ongoing', supEnd: m[2] || '',
+                    themeLabel: tm ? tm[1][0].toUpperCase() + tm[1].slice(1).toLowerCase() : 'Thesis', theme: tm ? tm[2] : themeText,
+                    supRole: textOf(a, '.course-role'), startDate: a.getAttribute('data-start') || '',
+                };
+            }
+
+            const parseItem = (list, html) => (list === 'supervision' ? parseSupervision(html) : parseCourse(html, list === 'guest' ? 'guest' : 'course'));
+            const LIST_OF = { course: 'courses', guest: 'guest', supervision: 'supervision' };
+
+            // ══════════════════ SECTION ══════════════════
+            const local = { periodEdited: false };
+            const startKey = h => (/data-start="(\d{4}-\d{2}-\d{2})"/.exec(h.slice(0, h.indexOf('>'))) || [])[1] || null;
+
+            function itemFor(d) {
+                if (d.type === 'supervision') {
+                    // Keep an existing item's own start date while the start year stays the same (so it keeps its place).
+                    const keep = d.startDate && d.startDate.slice(0, 4) === String(d.supStart) ? d.startDate : supKey(d);
+                    const dd = { ...d, startDate: keep };
+                    return { list: 'supervision', html: buildSupervision(dd), key: keep };
+                }
+                return { list: LIST_OF[d.type], html: buildCourse(d), key: d.startDate };
+            }
+
+            const section = {
+                id: 'teaching',
+                draftKey: 'vale-admin-teaching-draft-v1',
+                commitNoun: 'teaching item',
+                lists: {
+                    courses: { marker: 'TEACH-COURSES', label: 'list.courses', sortKey: startKey },
+                    guest: { marker: 'TEACH-GUEST', label: 'list.guest', sortKey: startKey },
+                    supervision: { marker: 'TEACH-SUPERVISION', label: 'list.supervision', sortKey: startKey },
+                },
+                fields: ['type', 'level', 'period', 'startDate', 'title', 'subtitle', 'url', 'institution', 'unit', 'role', 'responsible',
+                    'student', 'supStatus', 'supStart', 'supEnd', 'themeLabel', 'theme', 'supRole'],
+                i18n: {
+                    en: {
+                        docTitle: 'Teaching · Website admin',
+                        h1: 'Teaching',
+                        intro: 'Add courses, guest lectures and supervised students, or edit and delete existing ones. The preview shows exactly how each card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page.',
+                        'manage.intro': 'Everything on the Teaching page, newest first. Changes are published straight away, and you can undo your last change.',
+                        'list.courses': 'Courses',
+                        'list.guest': 'Guest lectures',
+                        'list.supervision': 'Master and PhD supervision',
+                        'preview.on.courses': 'Under Teaching → Courses',
+                        'preview.on.guest': 'Under Teaching → Guest lectures',
+                        'preview.on.supervision': 'Under Teaching → Master and PhD supervision',
+                        'type.course': 'Course',
+                        'type.course.desc': 'A course Valentina teaches or taught.',
+                        'type.guest': 'Guest lecture',
+                        'type.guest.desc': 'A guest lecture or talk in someone else\'s course or programme.',
+                        'type.supervision': 'Student supervision',
+                        'type.supervision.desc': 'A Master or PhD student she supervises or supervised.',
+                        'level.label': 'Level',
+                        'level.hint': 'For example Bachelor, Master, PhD or Professional.',
+                        'quarter.label': 'TU/e quarter',
+                        'quarter.choose': '— choose a quarter —',
+                        'quarter.hint': 'Choosing a quarter fills in the start date and the period below. For other universities, fill them in yourself.',
+                        'startDate.label.course': 'Start date',
+                        'startDate.label.guest': 'Date of the lecture',
+                        'startDate.hint': 'Not shown on the card: it puts the item in the right place, and is used for the “upcoming” label.',
+                        'period.label': 'Period, as shown on the card',
+                        'period.hint.course': 'For example: 2026-2027 Q4, or 2025 - present',
+                        'period.hint.guest': 'Filled in from the date (for example Nov 2026); change it if you like.',
+                        'upcoming.label': 'Show as upcoming until it starts',
+                        'upcoming.hint.course': 'Shows “(upcoming)” after the period until the start date. It disappears by itself.',
+                        'upcoming.hint.guest': 'Shows “Upcoming ·” before the period until the day of the lecture has passed. It disappears by itself.',
+                        'title.label.course': 'Course title',
+                        'title.label.guest': 'Course, programme or event',
+                        'subtitle.label': 'Title of the lecture',
+                        'subtitle.hint': 'Shown in italics after the title, for example the title of the lecture.',
+                        'url.label': 'Link',
+                        'url.hint': 'For example the course page in the study guide, or a recording. The title becomes a link.',
+                        'institution.label': 'University or institution',
+                        'unit.label': 'Faculty, department or unit',
+                        'unit.hint': 'For example: The Built Environment - Unit Urban Systems and Real Estate',
+                        'role.label': 'Role',
+                        'role.hint': 'For example: Lecturer, Responsible teacher, Guest lecturer, Teaching assistant.',
+                        'responsible.label': 'Responsible teacher(s)',
+                        'responsible.hint': 'Shown in grey after the role. Use “and” between two names, for example: G. Cifuentes and P. Quintana',
+                        'student.label': 'Student',
+                        'supStatus.label': 'Status',
+                        'supStatus.ongoing': 'In progress',
+                        'supStatus.graduated': 'Graduated',
+                        'supStart.label': 'Started in (year)',
+                        'supEnd.label': 'Graduated in (year)',
+                        'supPeriod.hint': 'Shown as “2025 - present”, or “2025 - 2026 (Graduated)”.',
+                        'theme.label': 'Thesis or theme',
+                        'themeLabel.thesis': 'Thesis title',
+                        'themeLabel.theme': 'Theme',
+                        'theme.hint': 'Shown after “Thesis:” or “Theme:”. Add “(provisional)” if the title isn\'t final yet.',
+                        'supRole.label': 'Supervisor role',
+                        'miss.level': 'Level',
+                        'miss.startDate': 'Start date (a valid date)',
+                        'miss.period': 'Period',
+                        'miss.title': 'Title',
+                        'miss.institution': 'University or institution',
+                        'miss.role': 'Role',
+                        'miss.url': 'A valid link (it should start with https://), or leave it empty',
+                        'miss.student': 'Student',
+                        'miss.supStart': 'Year it started (4 digits)',
+                        'miss.supEnd': 'Year of graduation (4 digits, not before the start)',
+                        'miss.supRole': 'Supervisor role',
+                        'dup.confirm': 'An item with this title and period is already listed under {list}. Do you want to add it anyway?',
+                    },
+                    es: {
+                        docTitle: 'Docencia · Administración del sitio',
+                        h1: 'Docencia',
+                        intro: 'Agrega cursos, clases invitadas y estudiantes supervisados, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá cada tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página.',
+                        'manage.intro': 'Todo lo que aparece en la página Teaching, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        'list.courses': 'Cursos',
+                        'list.guest': 'Clases invitadas',
+                        'list.supervision': 'Supervisión de magíster y doctorado',
+                        'preview.on.courses': 'En Teaching → Courses',
+                        'preview.on.guest': 'En Teaching → Guest lectures',
+                        'preview.on.supervision': 'En Teaching → Master and PhD supervision',
+                        'type.course': 'Curso',
+                        'type.course.desc': 'Un curso que Valentina dicta o dictó.',
+                        'type.guest': 'Clase invitada',
+                        'type.guest.desc': 'Una clase o charla invitada en el curso o programa de otra persona.',
+                        'type.supervision': 'Supervisión de estudiante',
+                        'type.supervision.desc': 'Un estudiante de magíster o doctorado que supervisa o supervisó.',
+                        'level.label': 'Nivel',
+                        'level.hint': 'Por ejemplo Bachelor, Master, PhD o Professional.',
+                        'quarter.label': 'Cuatrimestre TU/e',
+                        'quarter.choose': '— elige un cuatrimestre —',
+                        'quarter.hint': 'Al elegir un cuatrimestre se completan la fecha de inicio y el periodo. Para otras universidades, complétalos tú.',
+                        'startDate.label.course': 'Fecha de inicio',
+                        'startDate.label.guest': 'Fecha de la clase',
+                        'startDate.hint': 'No se muestra en la tarjeta: sirve para ubicar el ítem en el lugar correcto y para la etiqueta “upcoming”.',
+                        'period.label': 'Periodo, como aparece en la tarjeta',
+                        'period.hint.course': 'Por ejemplo: 2026-2027 Q4, o 2025 - present',
+                        'period.hint.guest': 'Se completa desde la fecha (por ejemplo Nov 2026); cámbialo si quieres.',
+                        'upcoming.label': 'Mostrar como próximo hasta que empiece',
+                        'upcoming.hint.course': 'Muestra “(upcoming)” después del periodo hasta la fecha de inicio. Desaparece sola.',
+                        'upcoming.hint.guest': 'Muestra “Upcoming ·” antes del periodo hasta que pase el día de la clase. Desaparece sola.',
+                        'title.label.course': 'Nombre del curso',
+                        'title.label.guest': 'Curso, programa o evento',
+                        'subtitle.label': 'Título de la clase',
+                        'subtitle.hint': 'Se muestra en cursiva después del título, por ejemplo el título de la clase.',
+                        'url.label': 'Enlace',
+                        'url.hint': 'Por ejemplo la página del curso en la guía de estudios, o una grabación. El título se convierte en enlace.',
+                        'institution.label': 'Universidad o institución',
+                        'unit.label': 'Facultad, departamento o unidad',
+                        'unit.hint': 'Por ejemplo: The Built Environment - Unit Urban Systems and Real Estate',
+                        'role.label': 'Rol',
+                        'role.hint': 'Por ejemplo: Lecturer, Responsible teacher, Guest lecturer, Teaching assistant.',
+                        'responsible.label': 'Profesor(es) responsable(s)',
+                        'responsible.hint': 'Se muestra en gris después del rol. Usa “and” entre dos nombres, por ejemplo: G. Cifuentes and P. Quintana',
+                        'student.label': 'Estudiante',
+                        'supStatus.label': 'Estado',
+                        'supStatus.ongoing': 'En curso',
+                        'supStatus.graduated': 'Graduado/a',
+                        'supStart.label': 'Empezó en (año)',
+                        'supEnd.label': 'Se graduó en (año)',
+                        'supPeriod.hint': 'Se muestra como “2025 - present”, o “2025 - 2026 (Graduated)”.',
+                        'theme.label': 'Tesis o tema',
+                        'themeLabel.thesis': 'Título de la tesis',
+                        'themeLabel.theme': 'Tema',
+                        'theme.hint': 'Se muestra después de “Thesis:” o “Theme:”. Agrega “(provisional)” si el título todavía no es definitivo.',
+                        'supRole.label': 'Rol de supervisión',
+                        'miss.level': 'Nivel',
+                        'miss.startDate': 'Fecha de inicio (una fecha válida)',
+                        'miss.period': 'Periodo',
+                        'miss.title': 'Título',
+                        'miss.institution': 'Universidad o institución',
+                        'miss.role': 'Rol',
+                        'miss.url': 'Un enlace válido (debe empezar con https://), o déjalo vacío',
+                        'miss.student': 'Estudiante',
+                        'miss.supStart': 'Año de inicio (4 dígitos)',
+                        'miss.supEnd': 'Año de graduación (4 dígitos, no antes del inicio)',
+                        'miss.supRole': 'Rol de supervisión',
+                        'dup.confirm': 'Ya hay un ítem con este título y periodo en {list}. ¿Quieres agregarlo de todos modos?',
+                    },
+                },
+                listClass: list => (list === 'supervision' ? 'supervision-courses' : 'teaching-courses'),
+                describeKey(key, list, html) {   // "the item from 2026-2027 Q2" (the period as shown, without the upcoming label)
+                    const y = parseHtmlElement(html).querySelector('.course-year');
+                    if (!y) return key;
+                    y.querySelectorAll('.upcoming-label').forEach(e => e.remove());
+                    return oneLine(y.textContent) || key;
+                },
+                titleOf: d => oneLine(d.type === 'supervision' ? d.student : d.title),
+                anchor: () => '../#teaching',
+                canPreview: d => (d.type === 'supervision' ? isYear(d.supStart) : isValidIsoDate(d.startDate)),
+
+                afterDraftLoad(d) { local.periodEdited = !!d.periodEdited; },
+                readExtra(d) { d.periodEdited = local.periodEdited; },
+                onReset() { local.periodEdited = false; $('f-quarter').value = ''; },
+                onInput(e) { if (e.target.name === 'period') local.periodEdited = e.target.value.trim() !== ''; },
+
+                beforeRender(d) {
+                    // A guest lecture's period follows its date ("Nov 2026") until typed by hand.
+                    if (d.type === 'guest' && !local.periodEdited && isValidIsoDate(d.startDate)) { d.period = shortMonth(d.startDate); $('f-period').value = d.period; }
+                },
+                afterVisibility(d) {
+                    $('supEndGroup').hidden = d.supStatus !== 'graduated';
+                    $('f-quarter').options[0].textContent = t('quarter.choose');
+                },
+
+                validate(d) {
+                    const missing = [];
+                    if (!oneLine(d.level)) missing.push('miss.level');
+                    if (d.type === 'supervision') {
+                        if (!oneLine(d.student)) missing.push('miss.student');
+                        if (!isYear(d.supStart)) missing.push('miss.supStart');
+                        if (d.supStatus === 'graduated' && (!isYear(d.supEnd) || +d.supEnd < +d.supStart)) missing.push('miss.supEnd');
+                        if (!oneLine(d.supRole)) missing.push('miss.supRole');
+                    } else {
+                        if (!isValidIsoDate(d.startDate)) missing.push('miss.startDate');
+                        if (!oneLine(d.period)) missing.push('miss.period');
+                        if (!oneLine(d.title)) missing.push('miss.title');
+                        if (!oneLine(d.institution)) missing.push('miss.institution');
+                        if (!oneLine(d.role)) missing.push('miss.role');
+                        if (oneLine(d.url) && !parseUrl(d.url)) missing.push('miss.url');
+                    }
+                    return { missing, warnings: [] };
+                },
+
+                previewData: d => ({
+                    ...d, title: d.title || t('preview.title'), student: d.student || t('student.label'),
+                    period: d.period || '…', level: d.level || '…'
+                }),
+                buildItems: d => [itemFor(d)],
+                isDuplicate(ins, html) {
+                    const me = parseItem(ins.list, ins.html);
+                    const sig = x => `${oneLine(x.title || x.student).toLowerCase()}|${oneLine(x.period || x.supStart)}`;
+                    return locateItems(html, ins.list).items.some(i => sig(parseItem(ins.list, i.html)) === sig(me));
+                },
+                async makeAddOp(d) {
+                    return { remove: [], insert: [itemFor(d)], message: `Add teaching item: ${this.titleOf(d)}\n\nAdded via the website admin page.` };
+                },
+                async makeEditOp(d, ed) {
+                    return { remove: ed.originals, insert: [itemFor(d)], message: `Edit teaching item: ${this.titleOf(d)}\n\nEdited via the website admin page.` };
+                },
+                afterSaveEdit(ed, res) { /* the saved card keeps its start date, so nothing else to track */ },
+
+                loadForEdit(list, html) {
+                    const data = parseItem(list, html);
+                    if (!data) return null;
+                    return { data, originals: [{ list, html }], title: this.titleOf(data) };
+                },
+                afterLoadForEdit() { local.periodEdited = true; },
+                itemInfo(list, html) {
+                    const d = parseItem(list, html) || {};
+                    const period = d.type === 'supervision' ? supPeriod(d) : d.period;
+                    return { title: this.titleOf(d), meta: `${period || '?'} · ${t('type.' + d.type)}${d.level ? ' · ' + d.level : ''}` };
+                },
+
+                init(ctx) {
+                    const q = $('f-quarter');
+                    q.append(new Option('', ''));
+                    TUE_QUARTERS.forEach(x => q.append(new Option(x.label, x.start)));
+                    q.addEventListener('change', () => {
+                        const pick = TUE_QUARTERS.find(x => x.start === q.value);
+                        if (!pick) return;
+                        $('f-startDate').value = pick.start;
+                        $('f-period').value = pick.label;
+                        $('f-upcoming').checked = true;
+                        ctx.update();
+                    });
+                },
+            };
+
+            // for tests
+            window.TeachingSection = { buildCourse, buildSupervision, parseItem, itemFor, section };
+            Admin.start(section);
+        })();
+    </script>
+</body>
+
+</html>
