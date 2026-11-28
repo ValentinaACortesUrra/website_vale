@@ -411,8 +411,208 @@
             opacity: 0.85;
         }
 
-        #addAnother {
+        #afterBtn {
             margin-top: 14px;
+        }
+
+        .publish-log button.link-btn {
+            margin-left: 4px;
+            font-size: 0.85rem;
+            color: inherit;
+            border-bottom-color: currentColor;
+        }
+
+        /* Tabs */
+        .view-tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid var(--grey-100);
+            margin: -16px 0 40px;
+        }
+
+        .view-tabs button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            color: var(--grey-500);
+            padding: 12px 18px;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .view-tabs button[aria-selected="true"] {
+            color: var(--terracotta);
+            border-bottom-color: var(--terracotta);
+        }
+
+        /* Edit mode banner */
+        .edit-banner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            align-items: baseline;
+            margin-bottom: 28px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: var(--terracotta-faint);
+            border: 1px solid var(--terracotta-pale);
+            font-size: 0.88rem;
+            color: var(--grey-800);
+        }
+
+        /* List of existing items */
+        #manageView {
+            max-width: 920px;
+        }
+
+        .manage-intro {
+            font-size: 0.9rem;
+            color: var(--grey-500);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        #reloadList {
+            margin-bottom: 24px;
+        }
+
+        #manageLog {
+            margin: 0 0 24px;
+        }
+
+        .manage-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .manage-item {
+            border: 1px solid var(--grey-100);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        .manage-row {
+            display: grid;
+            grid-template-columns: 72px 1fr auto;
+            gap: 16px;
+            align-items: center;
+            padding: 12px 16px;
+        }
+
+        .manage-thumb {
+            width: 72px;
+            height: 54px;
+            border-radius: 4px;
+            background: var(--grey-50);
+            object-fit: cover;
+            display: block;
+        }
+
+        .manage-thumb.none {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--grey-300);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+
+        .manage-meta {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--terracotta);
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .manage-title {
+            font-size: 0.95rem;
+            color: var(--ink);
+            line-height: 1.4;
+        }
+
+        .manage-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            font-family: var(--sans);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--grey-100);
+            background: var(--off-white);
+            color: var(--grey-800);
+        }
+
+        .btn-small:hover {
+            border-color: var(--terracotta-light);
+        }
+
+        .btn-small.danger {
+            color: #8a3324;
+        }
+
+        .btn-small.danger-solid {
+            background: #a33a2a;
+            border-color: #a33a2a;
+            color: #fff;
+        }
+
+        .btn-small:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .delete-confirm {
+            border-top: 1px dashed var(--grey-100);
+            padding: 18px 16px;
+            background: #fbefec;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .delete-confirm p {
+            font-size: 0.88rem;
+            color: var(--grey-800);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .delete-confirm .media-card-list {
+            margin-bottom: 16px;
+        }
+
+        .delete-confirm .card {
+            background: var(--white);
+        }
+
+        @media (max-width: 640px) {
+            .manage-row {
+                grid-template-columns: 56px 1fr;
+            }
+
+            .manage-thumb {
+                width: 56px;
+                height: 42px;
+            }
+
+            .manage-actions {
+                grid-column: 1 / -1;
+            }
         }
 
         /* Language switch + small extras */
@@ -548,12 +748,21 @@
                 <div class="admin-eyebrow" data-i18n="eyebrow">Website admin</div>
                 <h1 data-i18n="h1">Add a News &amp; Media item</h1>
                 <p class="admin-sub" data-i18n="intro"></p>
+                <nav class="view-tabs" role="tablist">
+                    <button type="button" role="tab" data-view="add" data-i18n="tab.add"></button>
+                    <button type="button" role="tab" data-view="manage" data-i18n="tab.manage"></button>
+                </nav>
             </header>
 
-            <div class="admin-grid">
+            <div class="admin-grid" id="addView">
 
                 <!-- ══════════ FORM ══════════ -->
                 <form id="itemForm" novalidate autocomplete="off">
+
+                    <div class="edit-banner" id="editBanner" hidden>
+                        <span data-i18n="edit.banner"></span> <strong id="editTitle"></strong>
+                        <button type="button" class="link-btn" id="cancelEdit" data-i18n="edit.cancel"></button>
+                    </div>
 
                     <h2 class="step-title" data-i18n="step1"></h2>
                     <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
@@ -675,7 +884,7 @@
                             <span class="hint" data-i18n="tags.hint"></span>
                         </div>
 
-                        <div class="form-actions">
+                        <div class="form-actions" id="formActions">
                             <button type="button" class="link-btn" id="clearForm" data-i18n="clear"></button>
                         </div>
                     </div>
@@ -710,11 +919,21 @@
                         <p class="hint publish-hint" id="publishHint"></p>
 
                         <div class="publish-log" id="publishLog" aria-live="polite" hidden></div>
-                        <button type="button" class="link-btn" id="addAnother" data-i18n="addAnother" hidden></button>
+                        <button type="button" class="link-btn" id="afterBtn" hidden></button>
                     </div>
                 </section>
 
             </div>
+
+            <!-- ══════════ EDIT OR DELETE ══════════ -->
+            <section id="manageView" hidden>
+                <h2 class="step-title" data-i18n="manage.title"></h2>
+                <p class="manage-intro" data-i18n="manage.intro"></p>
+                <button type="button" class="link-btn" id="reloadList" data-i18n="manage.reload"></button>
+                <div class="publish-log" id="manageLog" aria-live="polite" hidden></div>
+                <div class="manage-list" id="manageList"></div>
+            </section>
+
         </div><!-- /#app -->
     </div>
 
@@ -727,10 +946,42 @@
 
         const I18N = {
             en: {
-                docTitle: 'Add a News & Media item · Website admin',
+                docTitle: 'News & Media · Website admin',
                 eyebrow: 'Website admin',
-                h1: 'Add a News & Media item',
-                intro: 'Choose what you\'re adding and fill in the form. The preview shows exactly how the card will look on the website. Your text is kept in this browser while you work, so you won\'t lose it if you close the page (the image you\'ll need to choose again).',
+                h1: 'News & Media',
+                intro: 'Add new items to the News & Media page, or edit and delete existing ones. The preview shows exactly how a card will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page (the image you\'ll need to choose again).',
+                'tab.add': 'Add new item',
+                'tab.manage': 'Edit or delete',
+                'manage.title': 'Existing items',
+                'manage.intro': 'All items on the News & Media page, newest first. Changes are published straight away, and you can undo your last change.',
+                'manage.reload': 'Reload the list',
+                'manage.empty': 'There are no items yet.',
+                'manage.loading': 'Loading…',
+                'manage.edit': 'Edit',
+                'manage.delete': 'Delete',
+                'manage.untitled': '(no title)',
+                'manage.noImage': 'No image',
+                'del.question': 'Delete this item from the website?',
+                'del.note': 'Its image is removed too (unless another item uses it). You can undo this right afterwards.',
+                'del.yes': 'Yes, delete it',
+                'del.cancel': 'Cancel',
+                'edit.banner': 'You are editing an existing item:',
+                'edit.cancel': 'Stop editing',
+                'edit.leaveConfirm': 'Stop editing? Changes you made to this item will not be saved.',
+                'image.current': 'Current image',
+                save: 'Save changes',
+                backToList: 'Back to the list',
+                undo: 'Undo',
+                'step.undoing': 'Undoing…',
+                'done.saved': '✓ Saved!',
+                'done.deleted': '✓ Deleted.',
+                'done.undone': '✓ Undone.',
+                'done.updated': '✓ The website has been updated. ',
+                'reason.unchanged': 'No unsaved changes.',
+                'warn.lossy': 'This item contains formatting or parts that this form can\'t edit (for example italics or extra links). If you save, the item will look exactly like the preview, so those parts will be gone.',
+                'err.conflict': 'This item was changed or removed by someone else after you opened it. The list has been refreshed; please open the item again.',
+                'err.undoConflict': 'This item has been changed since, so the change can\'t be undone automatically. Please ask the site maintainer.',
+                'err.nothing': 'Nothing was changed, so there is nothing to save.',
                 step1: '1. What are you adding?',
                 typeAria: 'Type of item',
                 'type.linkedin': 'LinkedIn post',
@@ -845,7 +1096,6 @@
                 'done.title': '✓ Published!',
                 'done.text': 'The website usually updates within a minute or two.',
                 'done.waiting': 'Waiting for the website to update…',
-                'done.live': '✓ It\'s live on the website. ',
                 'done.viewSite': 'View News & Media',
                 'done.slow': 'The website is taking longer than usual to update. The change is saved, so just check again in a few minutes.',
                 'done.github': 'View the change on GitHub',
@@ -867,10 +1117,42 @@
             },
 
             es: {
-                docTitle: 'Agregar un ítem a News & Media · Administración del sitio',
+                docTitle: 'News & Media · Administración del sitio',
                 eyebrow: 'Administración del sitio',
-                h1: 'Agregar un ítem a News & Media',
-                intro: 'Elige qué vas a agregar y completa el formulario. La vista previa muestra exactamente cómo se verá la tarjeta en el sitio web. Tu texto se guarda en este navegador mientras trabajas, así que no lo perderás si cierras la página (solo tendrás que volver a elegir la imagen).',
+                h1: 'News & Media',
+                intro: 'Agrega ítems nuevos a la página News & Media, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá una tarjeta en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página (solo tendrás que volver a elegir la imagen).',
+                'tab.add': 'Agregar ítem nuevo',
+                'tab.manage': 'Editar o eliminar',
+                'manage.title': 'Ítems existentes',
+                'manage.intro': 'Todos los ítems de la página News & Media, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                'manage.reload': 'Actualizar la lista',
+                'manage.empty': 'Todavía no hay ítems.',
+                'manage.loading': 'Cargando…',
+                'manage.edit': 'Editar',
+                'manage.delete': 'Eliminar',
+                'manage.untitled': '(sin título)',
+                'manage.noImage': 'Sin imagen',
+                'del.question': '¿Eliminar este ítem del sitio web?',
+                'del.note': 'Su imagen también se elimina (a menos que otro ítem la use). Puedes deshacerlo justo después.',
+                'del.yes': 'Sí, eliminarlo',
+                'del.cancel': 'Cancelar',
+                'edit.banner': 'Estás editando un ítem existente:',
+                'edit.cancel': 'Dejar de editar',
+                'edit.leaveConfirm': '¿Dejar de editar? Los cambios que hiciste en este ítem no se guardarán.',
+                'image.current': 'Imagen actual',
+                save: 'Guardar cambios',
+                backToList: 'Volver a la lista',
+                undo: 'Deshacer',
+                'step.undoing': 'Deshaciendo…',
+                'done.saved': '✓ ¡Guardado!',
+                'done.deleted': '✓ Eliminado.',
+                'done.undone': '✓ Deshecho.',
+                'done.updated': '✓ El sitio web ya se actualizó. ',
+                'reason.unchanged': 'No hay cambios sin guardar.',
+                'warn.lossy': 'Este ítem tiene formato o partes que este formulario no puede editar (por ejemplo cursivas o enlaces adicionales). Si guardas, el ítem quedará exactamente como en la vista previa, así que esas partes desaparecerán.',
+                'err.conflict': 'Otra persona cambió o eliminó este ítem después de que lo abriste. La lista se actualizó; por favor abre el ítem de nuevo.',
+                'err.undoConflict': 'Este ítem cambió desde entonces, así que el cambio no se puede deshacer automáticamente. Pídeselo a quien mantiene el sitio.',
+                'err.nothing': 'No se cambió nada, así que no hay nada que guardar.',
                 step1: '1. ¿Qué vas a agregar?',
                 typeAria: 'Tipo de ítem',
                 'type.linkedin': 'Publicación de LinkedIn',
@@ -985,7 +1267,6 @@
                 'done.title': '✓ ¡Publicado!',
                 'done.text': 'El sitio web normalmente se actualiza en uno o dos minutos.',
                 'done.waiting': 'Esperando a que se actualice el sitio web…',
-                'done.live': '✓ Ya está en el sitio web. ',
                 'done.viewSite': 'Ver News & Media',
                 'done.slow': 'El sitio web está tardando más de lo normal en actualizarse. El cambio está guardado, así que vuelve a revisar en unos minutos.',
                 'done.github': 'Ver el cambio en GitHub',
@@ -1386,11 +1667,128 @@
             }
         }
 
-        // The whole publish. onStep(key) reports progress (a translation key).
-        // Returns { commitUrl, html, imagePath } or null if the user cancelled.
-        async function publishItem(token, d, image, onStep, confirmDuplicate) {
-            let imagePath = null, imageBlobSha = null;
+        // ════════════════════════════════════════════════════════════════
+        //  READING AN EXISTING CARD BACK INTO THE FORM (pure functions)
+        // ════════════════════════════════════════════════════════════════
 
+        function parseArticle(articleHtml) {
+            const doc = new DOMParser().parseFromString(`<body>${articleHtml}</body>`, 'text/html');
+            return doc.querySelector('article');
+        }
+
+        // Existing card HTML → form data (the same shape readForm() returns).
+        function parseCard(articleHtml) {
+            const a = parseArticle(articleHtml);
+            if (!a) return null;
+            const isLinkedIn = /SocialMediaPosting/.test(a.getAttribute('itemtype') || '');
+            const embedEl = a.querySelector('.video-embed iframe');
+            const links = a.querySelectorAll('p.intro-text a[itemprop="url"], p.intro-text a');
+            const link = links[links.length - 1];
+            const linkLabel = link ? oneLine(link.textContent) : '';
+            let type = isLinkedIn ? 'linkedin' : (embedEl || /^Watch on /.test(linkLabel) ? 'video' : 'news');
+            let newsKind = /^View event on /.test(linkLabel) ? 'event' : 'article';
+            const source = linkLabel.replace(/^(Read on|View event on|Watch on|View post on)\s+/, '');
+
+            // Text: <br><br> = new paragraph; everything else becomes plain text.
+            const textEl = a.querySelector('p.intro-text[itemprop="text"], p.intro-text[itemprop="description"]');
+            let text = '';
+            if (textEl) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = textEl.innerHTML
+                    .replace(/(\s*<br\s*\/?>\s*){2,}/gi, '\u2029')
+                    .replace(/<br\s*\/?>/gi, ' ');
+                text = tmp.textContent.split('\u2029').map(oneLine).filter(Boolean).join('\n\n');
+            }
+
+            const img = a.querySelector('figure img');
+            const url = link ? link.getAttribute('href') || '' : '';
+            const embedSrc = embedEl ? embedEl.getAttribute('src') || '' : '';
+            const video = type === 'video' ? parseVideoUrl(url) : null;
+            return {
+                type, newsKind,
+                title: (a.querySelector('meta[itemprop="headline"]') || {}).content || '',
+                date: (a.querySelector('.card-year') || { getAttribute: () => '' }).getAttribute('content') || '',
+                imagePath: img ? img.getAttribute('src') : null,
+                alt: img ? img.getAttribute('alt') || '' : '',
+                text, url,
+                source: type === 'linkedin' ? '' : source,
+                tags: [...a.querySelectorAll('.card-tags .tag')].map(x => oneLine(x.textContent)).join(', '),
+                // Only fill the embed field when the link itself isn't a recognised YouTube/Vimeo link.
+                embedInput: type === 'video' && !video ? embedSrc : '',
+            };
+        }
+
+        // A rough "what does it contain" fingerprint, used to warn when re-saving would drop
+        // something the form can't represent (hand-added italics, extra links, …).
+        function cardSignature(articleHtml) {
+            const a = parseArticle(articleHtml);
+            if (!a) return '';
+            a.querySelectorAll('span[itemprop="author"]').forEach(sp => sp.replaceWith(sp.textContent));
+            const tags = [...a.querySelectorAll('*')].map(e => e.tagName + (e.className ? '.' + e.className : '')).join(',');
+            return tags + '|' + oneLine(a.textContent);
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        //  CHANGES: add / edit / delete / undo, all expressed the same way:
+        //  { remove: [exact card html], insert: [{ html, date }],
+        //    files: [{ path, sha | null (= delete), onlyIfUnused }], message }
+        //  Applying a change also produces its exact opposite, which is what "Undo" uses.
+        // ════════════════════════════════════════════════════════════════
+
+        class ConflictError extends Error { }
+        class NothingChangedError extends Error { }
+
+        const normNl = s => String(s).replace(/\r\n/g, '\n');
+
+        function findCard(html, articleHtml) {
+            const want = normNl(articleHtml).trim();
+            return locateCards(html).cards.find(c => normNl(c.html) === want) || null;
+        }
+
+        // Removes a card plus the blank line after it, so the layout of the file stays tidy.
+        function removeCardText(html, card) {
+            const s = html.lastIndexOf('\n', card.start - 1) + 1;
+            let e = card.start + card.html.length;
+            const m = /^[ \t]*\r?\n([ \t]*\r?\n)?/.exec(html.slice(e));
+            if (m) e += m[0].length;
+            return { html: html.slice(0, s) + html.slice(e), indent: html.slice(s, card.start) };
+        }
+
+        function applyChange(html, treeMap, op) {
+            let out = html;
+            const removed = [], inserted = [];
+            for (const r of op.remove) {
+                const c = findCard(out, r);
+                if (!c) throw new ConflictError(op.isUndo ? 'undo' : 'item');
+                const res = removeCardText(out, c);
+                removed.push({ html: res.indent + c.html, date: c.date });
+                out = res.html;
+            }
+            for (const ins of op.insert) {
+                out = insertCard(out, ins.html, ins.date).html;
+                inserted.push(normNl(ins.html).trim());
+            }
+            const files = [], undoFiles = [];
+            for (const f of op.files) {
+                if (f.sha === null && f.onlyIfUnused && out.includes(f.path)) continue;   // still used elsewhere: keep
+                const before = treeMap.has(f.path) ? treeMap.get(f.path) : null;
+                if (before === f.sha) continue;
+                files.push({ path: f.path, sha: f.sha });
+                undoFiles.push({ path: f.path, sha: before });
+            }
+            if (normNl(out) === normNl(html) && !files.length) throw new NothingChangedError();
+            return {
+                html: out, files, inserted, removed: removed.map(r => normNl(r.html).trim()),
+                undo: {
+                    remove: inserted, insert: removed, files: undoFiles, isUndo: true,
+                    message: `Undo: ${op.message.split('\n')[0]}\n\nUndone via the website admin page.`
+                },
+            };
+        }
+
+        // Runs one change as one commit. makeOp(html, treeMap, attempt) builds the change from the
+        // current state of the repository (and may upload an image). Returns null if cancelled.
+        async function commitChange(token, makeOp, onStep) {
             for (let attempt = 1; attempt <= 3; attempt++) {
                 onStep('step.reading');
                 const ref = await gh(token, 'GET', `/git/ref/heads/${REPO.branch}`);
@@ -1398,45 +1796,47 @@
                 const head = await gh(token, 'GET', `/git/commits/${headSha}`);
                 const html = await gh(token, 'GET', `/contents/${REPO.file}?ref=${headSha}`, null, RAW);
                 locateCards(html);   // fails early (and clearly) if the markers are missing
+                const all = await gh(token, 'GET', `/git/trees/${head.tree.sha}?recursive=1`);
+                const treeMap = new Map(all.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha]));
 
-                if (attempt === 1 && hasCardWithLink(html, d.url) && !(await confirmDuplicate())) return null;
+                const op = await makeOp(html, treeMap, attempt);
+                if (!op) return null;
+                let change;
+                try { change = applyChange(html, treeMap, op); }
+                catch (err) { if (err instanceof ConflictError) err.html = html; throw err; }
 
-                const tree = [];
-                if (d.type !== 'video' && image) {
-                    if (!imageBlobSha) {
-                        const all = await gh(token, 'GET', `/git/trees/${head.tree.sha}?recursive=1`);
-                        imagePath = uniquePath(IMAGE_DIR + imageFileName(d), new Set(all.tree.map(x => x.path)));
-                        onStep('step.image');
-                        imageBlobSha = (await gh(token, 'POST', '/git/blobs', { content: await blobToBase64(image.blob), encoding: 'base64' })).sha;
-                    }
-                    tree.push({ path: imagePath, mode: '100644', type: 'blob', sha: imageBlobSha });
-                }
-
-                const result = insertCard(html, buildCardHtml(d, imagePath), d.date);
-
-                onStep('step.saving');
-                const htmlBlob = await gh(token, 'POST', '/git/blobs', { content: result.html, encoding: 'utf-8' });
-                tree.push({ path: REPO.file, mode: '100644', type: 'blob', sha: htmlBlob.sha });
+                onStep(op.isUndo ? 'step.undoing' : 'step.saving');
+                const htmlBlob = await gh(token, 'POST', '/git/blobs', { content: change.html, encoding: 'utf-8' });
+                const tree = [{ path: REPO.file, mode: '100644', type: 'blob', sha: htmlBlob.sha },
+                ...change.files.map(f => ({ path: f.path, mode: '100644', type: 'blob', sha: f.sha }))];
                 const newTree = await gh(token, 'POST', '/git/trees', { base_tree: head.tree.sha, tree });
-                const commit = await gh(token, 'POST', '/git/commits', {
-                    message: `Add News & Media item: ${oneLine(d.title)}\n\nAdded via the website admin page.`,
-                    tree: newTree.sha,
-                    parents: [headSha],
-                });
+                const commit = await gh(token, 'POST', '/git/commits', { message: op.message, tree: newTree.sha, parents: [headSha] });
 
                 try {
                     // The only step that changes the live branch. Fails if someone else changed it meanwhile.
                     await gh(token, 'PATCH', `/git/refs/heads/${REPO.branch}`, { sha: commit.sha, force: false });
                 } catch (err) {
-                    if (err instanceof GitHubError && err.status === 422 && attempt < 3) {
-                        onStep('step.retry');
-                        continue;
-                    }
+                    if (err instanceof GitHubError && err.status === 422 && attempt < 3) { onStep('step.retry'); continue; }
                     throw err;
                 }
-                return { commitUrl: commit.html_url, html: result.html, imagePath };
+                return { commitUrl: commit.html_url, html: change.html, change };
             }
         }
+
+        // Uploads the chosen image once (also across retries) and returns its path in the repository.
+        function imageUploader(token, d, image, onStep) {
+            const cache = { path: null, sha: null };
+            return async treeMap => {
+                if (!cache.sha) {
+                    cache.path = uniquePath(IMAGE_DIR + imageFileName(d), new Set(treeMap.keys()));
+                    onStep('step.image');
+                    cache.sha = (await gh(token, 'POST', '/git/blobs', { content: await blobToBase64(image.blob), encoding: 'base64' })).sha;
+                }
+                return cache;
+            };
+        }
+
+        const isMediaImagePath = p => typeof p === 'string' && /^assets\/media\/[^/]+$/.test(p);
 
         // ════════════════════════════════════════════════════════════════
         //  PAGE LOGIC
@@ -1447,16 +1847,20 @@
         const DRAFT_KEY = 'vale-admin-media-draft-v1';
 
         const state = {
-            image: null,             // { blob, width, height, previewUrl }
+            view: 'add',             // 'add' | 'manage'
+            image: null,             // new: { blob, width, height, previewUrl } · existing: { existing: true, path, previewUrl }
             imageErrorKey: null,     // translation key of the last image error
             sourceEdited: false,     // true once the user typed their own website name
             token: '',               // access key (GitHub fine-grained token)
-            tokenCheck: null,        // null | 'checking' | 'ok' | 'error'
-            tokenError: null,        // last error from checking the key
-            siteHtml: null,          // current index.html, used to show where the card will go
-            busy: false,             // publishing in progress
-            published: false,        // current form has been published
-            log: null,               // what the publish box shows: { kind, render() }
+            tokenCheck: null,        // null | 'empty' | 'checking' | 'ok' | 'error'
+            tokenError: null,
+            siteHtml: null,          // current index.html (from GitHub)
+            editing: null,           // { cardHtml, title, imagePath, signature } while editing an existing card
+            confirmDelete: null,     // card html whose delete confirmation is open
+            busy: false,             // a change is being saved
+            published: false,        // the current form has been saved
+            logs: { add: null, manage: null },   // what each view's result box shows: { kind, render(el) }
+            lastUndo: null,          // the opposite of the last change (for the Undo button)
         };
 
         function readForm() {
@@ -1480,6 +1884,26 @@
                 embedInput,
                 embed: type === 'video' ? (video ? video.embed : parseEmbedInput(embedInput)) : null,
             };
+        }
+
+        // Everything the user can change, as one string (used to see if an edit changed anything).
+        function formSnapshot() {
+            const d = readForm();
+            return JSON.stringify([d.type, d.title, d.date, d.newsKind, d.alt, d.text, d.url, d.source, d.tags, d.embedInput,
+            d.type === 'video' || !state.image ? null : (state.image.existing ? state.image.path : state.image.previewUrl)]);
+        }
+
+        function fillForm(data) {
+            form.reset();
+            const set = (name, value) => {
+                const el = form.elements[name];
+                if (!el) return;
+                if (el instanceof RadioNodeList) el.forEach(r => { r.checked = r.value === value; });
+                else el.value = value || '';
+            };
+            set('type', data.type); set('newsKind', data.newsKind || 'article');
+            ['title', 'date', 'alt', 'text', 'url', 'source', 'tags'].forEach(k => set(k, data[k]));
+            set('embed', data.embedInput || '');
         }
 
         // Show/hide fields, labels and hints for the chosen type.
@@ -1533,11 +1957,20 @@
             });
         }
 
+        // Site-relative paths (assets/…) must be loaded from one folder up, since this page lives in /admin/.
+        const siteUrl = path => (/^(https?:|data:|blob:|\/)/.test(path) ? path : '../' + path);
+
+        // The image path to use for a card being saved/previewed.
+        function currentImagePath(d) {
+            if (d.type === 'video' || !state.image) return null;
+            return state.image.existing ? state.image.path : null;   // a new image gets its path when saving
+        }
+
+        // ── Main render ──
         function update() {
             const d = readForm();
             applyType(d.type);
 
-            // Auto-fill the website name from the link, unless the user typed their own.
             if (d.type !== 'linkedin' && !state.sourceEdited) {
                 $('f-source').value = suggestedSource(d);
                 d.source = $('f-source').value;
@@ -1547,11 +1980,20 @@
             updateEmbedField(d);
 
             // Image status texts (re-rendered so they follow the language)
-            if (state.image) $('imageInfo').textContent = t('image.ready', { w: state.image.width, h: state.image.height, kb: Math.round(state.image.blob.size / 1024) });
+            if (state.image) {
+                $('imageInfo').textContent = state.image.existing ? t('image.current')
+                    : t('image.ready', { w: state.image.width, h: state.image.height, kb: Math.round(state.image.blob.size / 1024) });
+            }
             setStatus($('imageError'), 'err', state.imageErrorKey ? t(state.imageErrorKey) : '');
+
+            // Edit mode
+            $('editBanner').hidden = !state.editing;
+            if (state.editing) $('editTitle').textContent = state.editing.title || t('manage.untitled');
+            $('formActions').hidden = !!state.editing;
 
             // Checklist
             const { missing, warnings } = validateItem(d);
+            if (state.editing && state.editing.lossy) warnings.push('warn.lossy');
             const cl = $('checklist');
             cl.className = 'checklist' + (d.type && !missing.length ? ' done' : '');
             cl.innerHTML = '';
@@ -1572,7 +2014,7 @@
                 cl.append(ul);
             }
 
-            // Preview: shown as soon as the essentials for building a card are there.
+            // Preview
             const canPreview = d.type && isValidIsoDate(d.date);
             const preview = $('preview');
             if (!canPreview) {
@@ -1593,7 +2035,7 @@
                 preview.querySelectorAll('a').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === '#') e.preventDefault(); }));
                 applyUpcomingLabel(preview);
                 $('codeDetails').hidden = !!missing.length;
-                $('codeOut').textContent = missing.length ? '' : buildCardHtml(d);
+                $('codeOut').textContent = missing.length ? '' : buildCardHtml(d, currentImagePath(d));
             }
 
             updatePublishUI(d, missing);
@@ -1604,30 +2046,132 @@
             const pi = $('posInfo');
             pi.hidden = true;
             if (state.siteHtml && d.type && isValidIsoDate(d.date) && !state.published) {
-                try { pi.textContent = t('pos.prefix') + positionText(findInsertion(state.siteHtml, d.date)); pi.hidden = false; }
-                catch { /* markers missing: reported when publishing */ }
+                try {
+                    let html = state.siteHtml;
+                    if (state.editing) { const c = findCard(html, state.editing.cardHtml); if (c) html = removeCardText(html, c).html; }
+                    pi.textContent = t('pos.prefix') + positionText(findInsertion(html, d.date));
+                    pi.hidden = false;
+                } catch { /* markers missing: reported when saving */ }
             }
 
-
+            $('publishBtn').textContent = t(state.editing ? 'save' : 'publish');
             let reason = '';
-            if (state.published) reason = 'reason.published';
+            if (!state.editing && state.published) reason = 'reason.published';
             else if (!d.type || missing.length) reason = 'reason.incomplete';
+            else if (state.editing && formSnapshot() === state.editing.initial) reason = 'reason.unchanged';
             $('publishBtn').disabled = !!reason || state.busy;
             $('publishHint').textContent = state.busy ? '' : t(reason || 'reason.ready');
 
-            // Publish log (re-rendered so it follows the language)
-            const log = $('publishLog');
-            log.hidden = !state.log;
-            if (state.log) { log.className = 'publish-log' + (state.log.kind ? ' ' + state.log.kind : ''); state.log.render(log); }
+            $('afterBtn').textContent = t(state.editing ? 'backToList' : 'addAnother');
+            $('afterBtn').hidden = state.editing ? !state.editing.saved : !state.published;
+
+            renderLogs();
         }
 
-        function setLog(kind, render) { state.log = render ? { kind, render } : null; update(); }
-        function textLog(kind, textFn) { setLog(kind, el => { el.textContent = textFn(); }); }
+        // ── Result boxes (one per view), re-rendered so they follow the language ──
+        function renderLogs() {
+            for (const view of ['add', 'manage']) {
+                const el = $(view === 'add' ? 'publishLog' : 'manageLog');
+                const log = state.logs[view];
+                el.hidden = !log;
+                if (log) { el.className = 'publish-log' + (log.kind ? ' ' + log.kind : ''); log.render(el); }
+            }
+        }
+        function setLog(view, kind, render) { state.logs[view] = render ? { kind, render } : null; renderLogs(); }
+        function textLog(view, kind, textFn) { setLog(view, kind, el => { el.textContent = textFn(); }); }
 
-        // ── Draft: text fields are kept in this browser while working ──
+        function renderResult(el, res) {
+            el.innerHTML = '';
+            const strong = document.createElement('strong');
+            strong.textContent = t(res.titleKey);
+            el.append(strong, ' ' + t('done.text') + ' ');
+            const status = document.createElement('span');
+            if (res.live.status === 'waiting') status.textContent = t('done.waiting');
+            else if (res.live.status === 'slow') status.textContent = t('done.slow');
+            else if (res.live.status === 'live') {
+                status.textContent = t('done.updated');
+                const a = document.createElement('a');
+                a.href = '../#media'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('done.viewSite');
+                status.append(a);
+            }
+            el.append(status);
+            if (res.undo && state.lastUndo === res.undo) {
+                const u = document.createElement('button');
+                u.type = 'button'; u.className = 'link-btn'; u.textContent = t('undo');
+                u.disabled = state.busy;
+                u.addEventListener('click', () => runUndo(res.view));
+                el.append(' ', u);
+            }
+            el.append(document.createElement('br'));
+            const small = document.createElement('span');
+            small.className = 'small';
+            const gl = document.createElement('a');
+            gl.href = res.commitUrl; gl.target = '_blank'; gl.rel = 'noopener'; gl.textContent = t('done.github');
+            small.append(gl, ' ' + t('done.githubNote'));
+            el.append(small);
+        }
+
+        // After saving: wait until the live website shows (or no longer shows) the changed cards.
+        async function watchLive(change, live) {
+            if (!/^https?:$/.test(location.protocol)) { live.status = 'unknown'; renderLogs(); return; }
+            const page = new URL('../index.html', location.href).href;
+            const deadline = Date.now() + 6 * 60 * 1000;
+            while (Date.now() < deadline) {
+                await new Promise(r => setTimeout(r, 10000));
+                try {
+                    const res = await fetch(`${page}?check=${Date.now()}`, { cache: 'no-store' });
+                    const text = res.ok ? normNl(await res.text()) : '';
+                    if (text && change.inserted.every(h => text.includes(h)) && change.removed.every(h => !text.includes(h))) {
+                        live.status = 'live'; renderLogs(); return;
+                    }
+                } catch { /* keep trying */ }
+            }
+            live.status = 'slow'; renderLogs();
+        }
+
+        // Shared runner for every kind of change.
+        async function runChange(view, makeOp, titleKey) {
+            if (state.busy) return null;
+            state.busy = true; update(); renderManage();
+            textLog(view, '', () => t('step.reading'));
+            try {
+                const res = await commitChange(state.token, makeOp, key => textLog(view, '', () => t(key)));
+                if (!res) { textLog(view, '', () => t('cancelled')); return null; }
+                state.siteHtml = res.html;
+                state.lastUndo = res.change.undo;
+                const result = { view, titleKey, commitUrl: res.commitUrl, live: { status: 'waiting' }, undo: res.change.undo };
+                setLog(view, 'ok', el => renderResult(el, result));
+                watchLive(res.change, result.live);
+                return res;
+            } catch (err) {
+                console.error(err);
+                if (err instanceof ConflictError && err.html) state.siteHtml = err.html;   // show the current list
+                const msg = () => err instanceof ConflictError ? t(err.message === 'undo' ? 'err.undoConflict' : 'err.conflict') + t('err.nothingChanged')
+                    : err instanceof NothingChangedError ? t('err.nothing')
+                        : friendlyError(err);
+                textLog(view, 'err', msg);
+                return null;
+            } finally {
+                state.busy = false; update(); renderManage();
+            }
+        }
+
+        async function runUndo(view) {
+            const undo = state.lastUndo;
+            if (!undo) return;
+            if (state.editing) {
+                // Undoing an edit puts the old version back, so the open form no longer matches: go back to the list.
+                stopEdit(false); setView('manage'); view = 'manage';
+            }
+            const res = await runChange(view, async () => undo, 'done.undone');
+            if (res) state.lastUndo = null;   // one level of undo
+            renderLogs();
+        }
+
+        // ── Draft: text fields are kept in this browser while adding a new item ──
         const DRAFT_FIELDS = ['type', 'title', 'date', 'newsKind', 'alt', 'text', 'url', 'source', 'tags', 'embed'];
         function saveDraft() {
-            if (state.published) return;   // a published item is not a draft anymore
+            if (state.published || state.editing) return;   // only drafts of new, unpublished items
             try {
                 const fd = new FormData(form), draft = { sourceEdited: state.sourceEdited };
                 DRAFT_FIELDS.forEach(k => draft[k] = fd.get(k) || '');
@@ -1650,13 +2194,205 @@
         function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch { } }
 
         function setImage(img) {
-            if (state.image) URL.revokeObjectURL(state.image.previewUrl);
+            if (state.image && !state.image.existing) URL.revokeObjectURL(state.image.previewUrl);
             state.image = img;
             $('thumb').hidden = !img;
             if (img) $('thumbImg').src = img.previewUrl;
         }
 
-        // ── Access key ──
+        // ── Views ──
+        function setView(view) {
+            state.view = view;
+            $('addView').hidden = view !== 'add';
+            $('manageView').hidden = view !== 'manage';
+            document.querySelectorAll('.view-tabs button').forEach(b =>
+                b.setAttribute('aria-selected', String(b.dataset.view === (state.editing ? 'manage' : view))));
+            if (view === 'manage') renderManage();
+            window.scrollTo({ top: 0 });
+        }
+
+        // Back to a clean "add" form (restores the draft of a new item, if any).
+        function resetAddForm({ keepDraft }) {
+            form.reset(); setImage(null);
+            state.imageErrorKey = null; state.sourceEdited = false; state.published = false; state.editing = null;
+            state.logs.add = null;
+            if (keepDraft) loadDraft(); else clearDraft();
+            update();
+        }
+
+        function startEdit(cardHtml) {
+            const data = parseCard(cardHtml);
+            if (!data) return;
+            fillForm(data);
+            setImage(data.imagePath && data.type !== 'video'
+                ? { existing: true, path: data.imagePath, previewUrl: siteUrl(data.imagePath) } : null);
+            state.imageErrorKey = null;
+            state.sourceEdited = true;
+            state.published = false;
+            state.logs.add = null;
+            const signature = cardSignature(cardHtml);
+            const rebuilt = cardSignature(buildCardHtml({
+                ...data, hasImage: !!data.imagePath,
+                embed: data.type === 'video' ? (parseVideoUrl(data.url) || {}).embed || parseEmbedInput(data.embedInput) : null
+            }, data.imagePath));
+            state.editing = { cardHtml, title: data.title, imagePath: data.imagePath, signature, lossy: rebuilt !== signature, saved: false };
+            setView('add');
+            update();
+            state.editing.initial = formSnapshot();
+            update();
+        }
+
+        function stopEdit(ask) {
+            if (ask && state.editing && formSnapshot() !== state.editing.initial && !confirm(t('edit.leaveConfirm'))) return false;
+            resetAddForm({ keepDraft: true });
+            return true;
+        }
+
+        // ── List of existing items ──
+        function typeOfCard(info) { return info.type === 'linkedin' ? 'type.linkedin' : info.type === 'video' ? 'type.video' : 'type.news'; }
+
+        function renderManage() {
+            const list = $('manageList');
+            list.innerHTML = '';
+            if (!state.siteHtml) { list.textContent = t('manage.loading'); return; }
+            let cards;
+            try { cards = locateCards(state.siteHtml).cards; }
+            catch (err) { list.textContent = friendlyError(err, false); return; }
+            if (!cards.length) { list.textContent = t('manage.empty'); return; }
+
+            for (const card of cards) {
+                const info = parseCard(card.html) || {};
+                const item = document.createElement('div');
+                item.className = 'manage-item';
+                const row = document.createElement('div');
+                row.className = 'manage-row';
+
+                let thumb;
+                if (info.imagePath) {
+                    thumb = document.createElement('img'); thumb.src = siteUrl(info.imagePath); thumb.alt = ''; thumb.loading = 'lazy';
+                    // A just-uploaded image only exists on the website after it has updated: show a neutral box meanwhile.
+                    thumb.addEventListener('error', () => { const ph = document.createElement('div'); ph.className = 'manage-thumb none'; ph.textContent = '…'; thumb.replaceWith(ph); }, { once: true });
+                }
+                else { thumb = document.createElement('div'); thumb.textContent = info.type === 'video' ? '▶' : t('manage.noImage'); thumb.classList.add('none'); }
+                thumb.classList.add('manage-thumb');
+
+                const text = document.createElement('div');
+                const meta = document.createElement('div');
+                meta.className = 'manage-meta';
+                meta.textContent = (card.date ? formatDateUi(card.date) : '?') + ' · ' + t(typeOfCard(info));
+                const title = document.createElement('div');
+                title.className = 'manage-title';
+                title.textContent = info.title || t('manage.untitled');
+                text.append(meta, title);
+
+                const actions = document.createElement('div');
+                actions.className = 'manage-actions';
+                const edit = document.createElement('button');
+                edit.type = 'button'; edit.className = 'btn-small'; edit.textContent = t('manage.edit'); edit.disabled = state.busy;
+                edit.addEventListener('click', () => { state.confirmDelete = null; state.logs.manage = null; startEdit(card.html); });
+                const del = document.createElement('button');
+                del.type = 'button'; del.className = 'btn-small danger'; del.textContent = t('manage.delete'); del.disabled = state.busy;
+                del.addEventListener('click', () => { state.confirmDelete = card.html; renderManage(); });
+                actions.append(edit, del);
+                row.append(thumb, text, actions);
+                item.append(row);
+
+                if (state.confirmDelete && normNl(state.confirmDelete) === normNl(card.html)) {
+                    const box = document.createElement('div');
+                    box.className = 'delete-confirm';
+                    const q = document.createElement('p');
+                    const qs = document.createElement('strong'); qs.textContent = t('del.question');
+                    q.append(qs, ' ' + t('del.note'));
+                    const prev = document.createElement('div');
+                    prev.className = 'media-card-list';
+                    prev.innerHTML = card.html;
+                    prev.querySelectorAll('img[src]').forEach(im => { im.src = siteUrl(im.getAttribute('src')); });
+                    applyUpcomingLabel(prev);
+                    const yes = document.createElement('button');
+                    yes.type = 'button'; yes.className = 'btn-small danger-solid'; yes.textContent = t('del.yes'); yes.disabled = state.busy;
+                    yes.addEventListener('click', () => deleteCard(card.html, info));
+                    const no = document.createElement('button');
+                    no.type = 'button'; no.className = 'btn-small'; no.textContent = t('del.cancel');
+                    no.addEventListener('click', () => { state.confirmDelete = null; renderManage(); });
+                    const btns = document.createElement('div'); btns.className = 'manage-actions';
+                    btns.append(yes, no);
+                    box.append(q, prev, btns);
+                    item.append(box);
+                }
+                list.append(item);
+            }
+        }
+
+        async function reloadSite() {
+            try {
+                state.siteHtml = await gh(state.token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW);
+            } catch (err) {
+                textLog('manage', 'err', () => friendlyError(err, false));
+            }
+            renderManage(); update();
+        }
+
+        // ── The three kinds of change ──
+        async function publishNew() {
+            const d = readForm();
+            const image = d.type !== 'video' ? state.image : null;
+            const upload = image ? imageUploader(state.token, d, image, key => textLog('add', '', () => t(key))) : null;
+            const res = await runChange('add', async (html, treeMap, attempt) => {
+                if (attempt === 1 && hasCardWithLink(html, d.url) && !confirm(t('dup.confirm'))) return null;
+                const img = upload ? await upload(treeMap) : null;
+                return {
+                    remove: [],
+                    insert: [{ html: buildCardHtml(d, img ? img.path : null), date: d.date }],
+                    files: img ? [{ path: img.path, sha: img.sha }] : [],
+                    message: `Add News & Media item: ${oneLine(d.title)}\n\nAdded via the website admin page.`,
+                };
+            }, 'done.title');
+            if (res) { state.published = true; clearDraft(); update(); }
+        }
+
+        async function saveEdit() {
+            const d = readForm();
+            const orig = state.editing;
+            const newImage = d.type !== 'video' && state.image && !state.image.existing ? state.image : null;
+            const upload = newImage ? imageUploader(state.token, d, newImage, key => textLog('add', '', () => t(key))) : null;
+            const res = await runChange('add', async (html, treeMap) => {
+                let path = null, files = [];
+                if (upload) { const img = await upload(treeMap); path = img.path; files.push({ path: img.path, sha: img.sha }); }
+                else if (d.type !== 'video' && state.image && state.image.existing) path = state.image.path;
+                if (orig.imagePath && orig.imagePath !== path && isMediaImagePath(orig.imagePath)) {
+                    files.push({ path: orig.imagePath, sha: null, onlyIfUnused: true });   // old image: remove if no longer used
+                }
+                return {
+                    remove: [orig.cardHtml],
+                    insert: [{ html: buildCardHtml(d, path), date: d.date }],
+                    files,
+                    message: `Edit News & Media item: ${oneLine(d.title)}\n\nEdited via the website admin page.`,
+                };
+            }, 'done.saved');
+            if (res && state.editing === orig) {
+                // From now on, "the card being edited" is the saved version, so she can keep editing it.
+                const saved = parseCard(res.change.inserted[0]);
+                if (state.image && !state.image.existing && saved.imagePath) {
+                    state.image = { existing: true, path: saved.imagePath, previewUrl: state.image.previewUrl };
+                }
+                Object.assign(orig, { cardHtml: res.change.inserted[0], title: saved.title, imagePath: saved.imagePath, lossy: false, saved: true });
+                orig.initial = formSnapshot();
+                update();
+            }
+        }
+
+        async function deleteCard(cardHtml, info) {
+            await runChange('manage', async () => ({
+                remove: [cardHtml],
+                insert: [],
+                files: isMediaImagePath(info.imagePath) ? [{ path: info.imagePath, sha: null, onlyIfUnused: true }] : [],
+                message: `Delete News & Media item: ${oneLine(info.title)}\n\nDeleted via the website admin page.`,
+            }), 'done.deleted');
+            state.confirmDelete = null;
+            renderManage();
+        }
+
+        // ── Access key / lock screen ──
         function saveToken() {
             try {
                 localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY);
@@ -1696,6 +2432,7 @@
                 state.tokenCheck = 'ok';
                 saveToken();
                 showApp(true);
+                setView(state.view);
                 update();
             } catch (err) {
                 state.tokenCheck = 'error'; state.tokenError = err;
@@ -1709,60 +2446,12 @@
         }
 
         function signOut() {
-            state.token = ''; state.tokenCheck = null; state.siteHtml = null;
+            if (state.editing && !stopEdit(true)) return;
+            state.token = ''; state.tokenCheck = null; state.siteHtml = null; state.lastUndo = null;
+            state.logs = { add: null, manage: null };
             $('f-token').value = ''; $('f-remember').checked = false;
             saveToken(); showApp(false); renderLockStatus();
             $('f-token').focus();
-        }
-
-        // ── After publishing: wait until the live website shows the new card ──
-        async function watchLive(d, live) {
-            if (!/^https?:$/.test(location.protocol)) { live.status = 'unknown'; update(); return; }
-            const headline = `<meta itemprop="headline" content="${escapeHtml(oneLine(d.title))}" />`;
-            const link = `href="${escapeHtml(d.url)}"`;
-            const page = new URL('../index.html', location.href).href;
-            const deadline = Date.now() + 6 * 60 * 1000;
-            while (Date.now() < deadline) {
-                await new Promise(r => setTimeout(r, 10000));
-                try {
-                    const res = await fetch(`${page}?check=${Date.now()}`, { cache: 'no-store' });
-                    const text = res.ok ? await res.text() : '';
-                    if (text.includes(headline) && text.includes(link)) { live.status = 'live'; update(); return; }
-                } catch { /* keep trying */ }
-            }
-            live.status = 'slow'; update();
-        }
-
-        function renderPublished(el, commitUrl, live) {
-            el.innerHTML = '';
-            const strong = document.createElement('strong');
-            strong.textContent = t('done.title');
-            el.append(strong, ' ' + t('done.text') + ' ');
-            const status = document.createElement('span');
-            status.id = 'liveStatus';
-            if (live.status === 'waiting') status.textContent = t('done.waiting');
-            else if (live.status === 'slow') status.textContent = t('done.slow');
-            else if (live.status === 'live') {
-                status.textContent = t('done.live');
-                const a = document.createElement('a');
-                a.href = '../#media'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('done.viewSite');
-                status.append(a);
-            }
-            el.append(status, document.createElement('br'));
-            const small = document.createElement('span');
-            small.className = 'small';
-            const gl = document.createElement('a');
-            gl.href = commitUrl; gl.target = '_blank'; gl.rel = 'noopener'; gl.textContent = t('done.github');
-            small.append(gl, ' ' + t('done.githubNote'));
-            el.append(small);
-        }
-
-        function resetForm() {
-            form.reset(); setImage(null);
-            state.imageErrorKey = null; state.sourceEdited = false; state.published = false; state.log = null;
-            $('addAnother').hidden = true;
-            clearDraft(); update();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function setLang(l) {
@@ -1771,10 +2460,17 @@
             applyStaticTexts();
             renderLockStatus();
             update();
+            renderManage();
         }
 
         // ── Events ──
         document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+        document.querySelectorAll('.view-tabs button').forEach(b => b.addEventListener('click', () => {
+            if (b.dataset.view === 'add' && state.editing) { if (!stopEdit(true)) return; }
+            if (b.dataset.view === 'manage' && state.editing) { if (!stopEdit(true)) return; }
+            setView(b.dataset.view);
+        }));
 
         form.addEventListener('input', e => {
             if (e.target.name === 'source') state.sourceEdited = e.target.value.trim() !== '';
@@ -1790,7 +2486,6 @@
             try {
                 setImage(await processImage(file));
             } catch (ex) {
-                setImage(null);
                 state.imageErrorKey = ex instanceof UserError ? ex.message : 'image.failed';
             }
             e.target.value = '';   // allow choosing the same file again
@@ -1801,10 +2496,16 @@
 
         $('clearForm').addEventListener('click', () => {
             if (!confirm(t('clear.confirm'))) return;
-            resetForm();
+            resetAddForm({ keepDraft: false });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        $('addAnother').addEventListener('click', resetForm);
+        $('cancelEdit').addEventListener('click', () => { if (stopEdit(true)) setView('manage'); });
+
+        $('afterBtn').addEventListener('click', () => {
+            if (state.editing) { stopEdit(false); setView('manage'); }
+            else { resetAddForm({ keepDraft: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
 
         $('copyCode').addEventListener('click', async () => {
             try { await navigator.clipboard.writeText($('codeOut').textContent); $('copyStatus').textContent = t('code.copied'); }
@@ -1812,34 +2513,17 @@
             setTimeout(() => $('copyStatus').textContent = '', 3000);
         });
 
+        $('publishBtn').addEventListener('click', () => {
+            const d = readForm();
+            if (validateItem(d).missing.length || state.busy || state.published) return;
+            if (state.editing) saveEdit(); else publishNew();
+        });
+
+        $('reloadList').addEventListener('click', () => { state.logs.manage = null; reloadSite(); });
+
         $('lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('f-token').value.trim()); });
         $('f-remember').addEventListener('change', () => { if (state.tokenCheck === 'ok') saveToken(); });
         $('signOut').addEventListener('click', signOut);
-
-        $('publishBtn').addEventListener('click', async () => {
-            const d = readForm();
-            if (validateItem(d).missing.length || state.busy || state.published) return;
-            state.busy = true;
-            textLog('', () => t('step.reading'));
-            try {
-                const res = await publishItem(state.token, d, d.type !== 'video' ? state.image : null,
-                    key => textLog('', () => t(key)),
-                    async () => confirm(t('dup.confirm')));
-                if (!res) { textLog('', () => t('cancelled')); return; }
-                state.published = true;
-                state.siteHtml = res.html;
-                clearDraft();
-                const live = { status: 'waiting' };
-                setLog('ok', el => renderPublished(el, res.commitUrl, live));
-                $('addAnother').hidden = false;
-                watchLive(d, live);
-            } catch (err) {
-                console.error(err);
-                textLog('err', () => friendlyError(err));
-            } finally {
-                state.busy = false; update();
-            }
-        });
 
         // ── Start ──
         // The admin part stays hidden until a working key has been confirmed by GitHub.
