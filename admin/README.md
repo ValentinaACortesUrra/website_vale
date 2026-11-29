@@ -13,16 +13,16 @@ like the rest of the site and saves changes straight to this repository through 
 | `publications.html` | **Publications & presentations**: journal articles, books, chapters, conference papers, presentations. A conference paper and its presentation are linked (`data-pair`) and saved together. DOI auto-fill via Crossref. |
 | `teaching.html` | **Teaching**: courses, guest lectures, supervision. TU/e quarter helper, automatic "upcoming" labels. |
 | `awards.html` | **Awards & grants**: one list (Grants & Fellowships). Each item can have several logo lines ("Awarded by …", "Used at …", or own text); a logo is picked from the ones already on the site or uploaded (resized to max. 192 px, saved as PNG in `assets/logos/`). Logos are never deleted automatically, because they are shared. |
-| `leadership.html` | **Journals & leadership** (on the site's Education & Leadership page): editorial roles, peer-review journals, and academic leadership & knowledge exchange. Journals have no date: new ones go at the bottom, edits keep their place. |
+| `leadership.html` | **Education & leadership** (the site's whole Education & Leadership page): education (degrees and positions; a thesis title is shown in quotes and italics, an optional link on its own line), editorial roles, peer-review journals, and academic leadership & knowledge exchange. Journals have no date: new ones go at the bottom, edits keep their place. |
 
 ## How it works
 
 - **Markers.** Every managed list in `../index.html` sits between two comments, for example
   `<!-- MEDIA-CARDS:START … -->` and `<!-- MEDIA-CARDS:END -->`. The tool only ever changes what's
   between markers. Current markers: `MEDIA-CARDS`, `PUB-ARTICLES`, `PUB-BOOKS`, `PUB-PAPERS`,
-  `PRESENTATIONS`, `TEACH-COURSES`, `TEACH-GUEST`, `TEACH-SUPERVISION`, `AWARDS`, `JOURNAL-EDITORIAL`, `JOURNAL-REVIEWER`, `LEADERSHIP`. Don't remove or rename them.
+  `PRESENTATIONS`, `TEACH-COURSES`, `TEACH-GUEST`, `TEACH-SUPERVISION`, `AWARDS`, `EDUCATION`, `JOURNAL-EDITORIAL`, `JOURNAL-REVIEWER`, `LEADERSHIP`. Don't remove or rename them.
 - **Order.** Newest first, by a sort key per list: News & Media uses `datePublished`, Publications the
-  year in `.card-year`, Teaching the hidden `data-start="YYYY-MM-DD"` on each card, Awards the `content` of `.award-year` (`YYYY` or `YYYY-MM`, the year it was awarded or started), Leadership the hidden `data-start` (approximate, 1 January, where only the year is known). The two journal lists have no sort key: new items go at the bottom. A new item goes
+  year in `.card-year`, Teaching the hidden `data-start="YYYY-MM-DD"` on each card, Awards the `content` of `.award-year` (`YYYY` or `YYYY-MM`, the year it was awarded or started), Education and Leadership the hidden `data-start` (approximate, 1 January, where only the year is known). The two journal lists have no sort key: new items go at the bottom. A new item goes
   above the first item with the same or an older key; an edited item keeps its place unless its key changes.
 - **One change = one commit.** Index.html and any image are saved together. The branch is only moved
   at the very last step, so a failed save never leaves the site half-changed. If someone else pushed in

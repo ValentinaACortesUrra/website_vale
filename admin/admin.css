@@ -990,3 +990,14 @@ details.code pre {
     letter-spacing: 0;
     font-weight: 400;
 }
+
+/* Education & leadership: thesis kind (narrow) and title (wide) side by side */
+.inline-fields.thesis-fields {
+    grid-template-columns: 1fr 2fr;
+}
+
+@media (max-width: 560px) {
+    .inline-fields.thesis-fields {
+        grid-template-columns: 1fr;
+    }
+}

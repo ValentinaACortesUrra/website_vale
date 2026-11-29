@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Journals &amp; leadership · Website admin</title>
+    <title>Education &amp; leadership · Website admin</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
     <!-- The site's own stylesheet (so previews look exactly like the website), then the admin styles. -->
     <link rel="stylesheet" href="../style.css" />
@@ -14,13 +14,17 @@
 
 <body>
     <!-- The shared core (admin-core.js) adds the lock screen, section switch, preview and publish
-       parts around this form. This page only describes what is specific to Journal activities and
-       Academic leadership (both on the website's Education & Leadership page). -->
+       parts around this form. This page only describes what is specific to the website's
+       Education & Leadership page: Education, Journal activities, and Academic leadership. -->
     <div class="admin-wrap" id="adminRoot">
         <form id="itemForm" novalidate autocomplete="off" hidden>
 
             <h2 class="step-title" data-i18n="step1"></h2>
             <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
+                <label class="type-option"><input type="radio" name="type" value="study" /><strong
+                        data-i18n="type.study"></strong><span data-i18n="type.study.desc"></span></label>
+                <label class="type-option"><input type="radio" name="type" value="job" /><strong
+                        data-i18n="type.job"></strong><span data-i18n="type.job.desc"></span></label>
                 <label class="type-option"><input type="radio" name="type" value="editorial" /><strong
                         data-i18n="type.editorial"></strong><span data-i18n="type.editorial.desc"></span></label>
                 <label class="type-option"><input type="radio" name="type" value="reviewer" /><strong
@@ -32,6 +36,74 @@
             <div id="fields" hidden>
                 <h2 class="step-title" data-i18n="step2"></h2>
                 <p class="lang-note" data-i18n="englishNote"></p>
+
+                <!-- Shared by Education and Leadership -->
+                <div class="form-group" data-types="study job leadership">
+                    <label for="f-period"><span data-i18n="period.label"></span> <span class="req">*</span></label>
+                    <input id="f-period" name="period" type="text" class="short" maxlength="40" />
+                    <span class="hint" data-i18n="period.hint"></span>
+                </div>
+
+                <!-- Education -->
+                <div class="form-group" data-types="study job">
+                    <label for="f-eduTitle"><span data-label-type="study" data-i18n="eduTitle.label.study"></span><span
+                            data-label-type="job" data-i18n="eduTitle.label.job"></span> <span
+                            class="req">*</span></label>
+                    <input id="f-eduTitle" name="eduTitle" type="text" maxlength="300" />
+                    <span class="hint" data-hint-type="study" data-i18n="eduTitle.hint.study"></span>
+                    <span class="hint" data-hint-type="job" data-i18n="eduTitle.hint.job"></span>
+                </div>
+                <div class="form-group" data-types="study job">
+                    <label for="f-inst"><span data-i18n="inst.label"></span> <span class="req">*</span></label>
+                    <input id="f-inst" name="inst" type="text" maxlength="300" list="institutions" />
+                    <datalist id="institutions"></datalist>
+                    <span class="hint" data-i18n="inst.hint"></span>
+                </div>
+                <div class="form-group" data-types="study job">
+                    <label for="f-dept"><span data-i18n="dept.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-dept" name="dept" type="text" maxlength="400" />
+                    <span class="hint" data-i18n="dept.hint"></span>
+                </div>
+                <div class="form-group" data-types="study job">
+                    <span class="field-label"><span data-i18n="thesis.label"></span> <span class="optional"
+                            data-i18n="optional"></span></span>
+                    <div class="inline-fields thesis-fields">
+                        <input id="f-thesisLabel" name="thesisLabel" type="text" maxlength="80" list="thesisLabels"
+                            data-i18n-placeholder="thesisLabel.placeholder" />
+                        <input id="f-thesisTitle" name="thesisTitle" type="text" maxlength="400"
+                            data-i18n-placeholder="thesisTitle.placeholder" />
+                    </div>
+                    <datalist id="thesisLabels">
+                        <option value="Doctoral dissertation"></option>
+                        <option value="MSc thesis"></option>
+                        <option value="Thesis"></option>
+                        <option value="Final design project"></option>
+                    </datalist>
+                    <span class="hint" data-i18n="thesis.hint"></span>
+                </div>
+                <div class="form-group" data-types="study job">
+                    <label for="f-eduText"><span data-i18n="eduText.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <textarea id="f-eduText" name="eduText" class="small" maxlength="2000"></textarea>
+                    <span class="hint" data-i18n="eduText.hint"></span>
+                </div>
+                <div class="form-group" data-types="study job">
+                    <label for="f-linkUrl"><span data-i18n="linkUrl.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-linkUrl" name="linkUrl" type="url" placeholder="https://" />
+                    <span class="hint" data-i18n="linkUrl.hint"></span>
+                </div>
+                <div class="form-group" data-types="study job" id="linkTextGroup">
+                    <label for="f-linkText"><span data-i18n="linkText.label"></span> <span class="req">*</span></label>
+                    <input id="f-linkText" name="linkText" type="text" maxlength="200" list="linkTexts" />
+                    <datalist id="linkTexts">
+                        <option value="View dissertation"></option>
+                        <option value="View thesis"></option>
+                        <option value="View thesis in the UdeC repository"></option>
+                    </datalist>
+                    <span class="hint" data-i18n="linkText.hint"></span>
+                </div>
 
                 <!-- Journal activities -->
                 <div class="form-group" data-types="editorial reviewer">
@@ -55,11 +127,6 @@
                 </div>
 
                 <!-- Academic leadership & knowledge exchange -->
-                <div class="form-group" data-types="leadership">
-                    <label for="f-period"><span data-i18n="period.label"></span> <span class="req">*</span></label>
-                    <input id="f-period" name="period" type="text" class="short" maxlength="40" />
-                    <span class="hint" data-i18n="period.hint"></span>
-                </div>
                 <div class="form-group" data-types="leadership">
                     <label for="f-role"><span data-i18n="role.label"></span> <span class="req">*</span></label>
                     <input id="f-role" name="role" type="text" maxlength="300" />
@@ -90,12 +157,36 @@
     <script>
         (function () {
             'use strict';
-            const { escapeHtml, oneLine, parseHtmlElement, locateItems } = Admin;
+            const { escapeHtml, oneLine, parseUrl, parseHtmlElement, locateItems } = Admin;
             const t = (...a) => Admin.t(...a);
             const $ = id => document.getElementById(id);
 
             // ══════════════════ CARD TEMPLATES (same structure as the existing items) ══════════════════
-            const I1 = ' '.repeat(12), I2 = ' '.repeat(14), I3 = ' '.repeat(16);
+            const I1 = ' '.repeat(12), I2 = ' '.repeat(14), I3 = ' '.repeat(16), I4 = ' '.repeat(18);
+            const LINK_STYLE = 'color:var(--terracotta); border-bottom:1px solid var(--terracotta-pale);';
+
+            function buildEducation(d) {
+                const isJob = d.type === 'job';
+                const dept = oneLine(d.dept), label = oneLine(d.thesisLabel).replace(/:$/, '');
+                const title = oneLine(d.thesisTitle).replace(/^[“"]|[”"]$/g, ''), text = oneLine(d.eduText);
+                const url = oneLine(d.linkUrl);
+                let desc = '';
+                if (title) desc = `${label ? escapeHtml(label) + ': ' : ''}<cite>&ldquo;${escapeHtml(title)}&rdquo;</cite>.${text ? ' ' + escapeHtml(text) : ''}`;
+                else if (text) desc = (label ? escapeHtml(label) + ': ' : '') + escapeHtml(text);
+                const L = [
+                    `${I1}<div class="cv-item" data-start="${d.startDate}">`,
+                    `${I2}<div class="cv-year">${escapeHtml(oneLine(d.period))}</div>`,
+                    `${I2}<div>`,
+                    `${I3}<div class="cv-title"${isJob ? ' itemprop="jobTitle"' : ''}>${escapeHtml(oneLine(d.eduTitle))}</div>`,
+                    `${I3}<div class="cv-org" itemprop="${isJob ? 'worksFor' : 'alumniOf'}" itemscope itemtype="https://schema.org/${isJob ? 'Organization' : 'CollegeOrUniversity'}"><span itemprop="name">${escapeHtml(oneLine(d.inst))}</span>${dept ? ' — ' + escapeHtml(dept) : ''}</div>`,
+                ];
+                if (desc) L.push(`${I3}<p class="cv-desc">${desc}</p>`);
+                if (url) L.push(`${I3}<p class="cv-desc" style="margin-top: 6px;">`,
+                    `${I4}<a href="${escapeHtml(url)}" target="_blank" rel="noopener" style="${LINK_STYLE}">${escapeHtml(oneLine(d.linkText))}</a>`,
+                    `${I3}</p>`);
+                L.push(`${I2}</div>`, `${I1}</div>`);
+                return L.join('\n');
+            }
 
             function buildJournal(d) {
                 const name = `<strong itemprop="name">${escapeHtml(oneLine(d.journal))}</strong>`;
@@ -121,6 +212,50 @@
             }
 
             // ══════════════════ READING EXISTING ITEMS ══════════════════
+            // The organisation line: "<span itemprop=name>Name</span> — rest" (or plain text without a name).
+            function splitOrg(org, dashed) {
+                if (!org) return { name: '', rest: '' };
+                const name = org.querySelector('[itemprop="name"]');
+                if (!name) return { name: oneLine(org.textContent), rest: '' };
+                const rest = org.cloneNode(true);
+                rest.querySelector('[itemprop="name"]').remove();
+                let r = oneLine(rest.textContent);
+                if (dashed) r = r.replace(/^[—–-]\s*/, '');
+                return { name: oneLine(name.textContent), rest: r };
+            }
+
+            function parseEducation(html) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const org = a.querySelector('.cv-org');
+                const { name, rest } = splitOrg(org, true);
+                const isJob = org && org.getAttribute('itemprop') === 'worksFor';
+                // The description (the first .cv-desc without a link) and the link (a .cv-desc with only a link).
+                const descs = [...a.querySelectorAll('.cv-desc')];
+                const linkP = descs.find(p => p.querySelector('a') && !oneLine(p.textContent.replace(p.querySelector('a').textContent, '')));
+                const descP = descs.find(p => p !== linkP);
+                let thesisLabel = '', thesisTitle = '', eduText = '';
+                if (descP) {
+                    const cite = descP.querySelector('cite');
+                    if (cite) {
+                        const before = document.createElement('div'), after = document.createElement('div');
+                        let n = descP.firstChild, side = before;
+                        for (; n; n = n.nextSibling) { if (n === cite) { side = after; continue; } side.append(n.cloneNode(true)); }
+                        thesisLabel = oneLine(before.textContent).replace(/:$/, '').trim();
+                        thesisTitle = oneLine(cite.textContent).replace(/^[“"]|[”"]$/g, '');
+                        eduText = oneLine(after.textContent).replace(/^\.\s*/, '');
+                    } else eduText = oneLine(descP.textContent);
+                }
+                const link = linkP ? linkP.querySelector('a') : null;
+                return {
+                    type: isJob ? 'job' : 'study', period: oneLine((a.querySelector('.cv-year') || {}).textContent),
+                    eduTitle: oneLine((a.querySelector('.cv-title') || {}).textContent), inst: name, dept: rest,
+                    thesisLabel, thesisTitle, eduText,
+                    linkUrl: link ? link.getAttribute('href') || '' : '', linkText: link ? oneLine(link.textContent) : '',
+                    startDate: a.getAttribute('data-start') || '',
+                };
+            }
+
             function parseJournal(html, type) {
                 const li = parseHtmlElement(html);
                 if (!li) return null;
@@ -137,78 +272,98 @@
             function parseLeadership(html) {
                 const a = parseHtmlElement(html);
                 if (!a) return null;
-                const org = a.querySelector('.cv-org');
-                let orgName = '', orgRest = '';
-                if (org) {
-                    const name = org.querySelector('[itemprop="name"]');
-                    const rest = org.cloneNode(true);
-                    const rn = rest.querySelector('[itemprop="name"]');
-                    if (rn) rn.remove();
-                    orgName = name ? oneLine(name.textContent) : oneLine(org.textContent);
-                    orgRest = name ? oneLine(rest.textContent) : '';
-                }
+                const { name, rest } = splitOrg(a.querySelector('.cv-org'), false);
                 const desc = a.querySelector('.cv-desc');
                 return {
                     type: 'leadership', period: oneLine((a.querySelector('.cv-year') || {}).textContent),
-                    role: oneLine((a.querySelector('.cv-title') || {}).textContent), org: orgName, orgRest,
+                    role: oneLine((a.querySelector('.cv-title') || {}).textContent), org: name, orgRest: rest,
                     desc: desc ? oneLine(desc.textContent) : '', startDate: a.getAttribute('data-start') || '',
                 };
             }
 
-            const parseItem = (list, html) => (list === 'leadership' ? parseLeadership(html) : parseJournal(html, list));
+            const parseItem = (list, html) => (list === 'education' ? parseEducation(html) : list === 'leadership' ? parseLeadership(html) : parseJournal(html, list));
 
             // ══════════════════ SECTION ══════════════════
             const firstYear = s => (/\b(\d{4})\b/.exec(String(s || '')) || [])[1] || null;
             const startKey = h => (/data-start="(\d{4}-\d{2}-\d{2})"/.exec(h.slice(0, h.indexOf('>'))) || [])[1] || null;
             const journalKey = () => null;   // journals have no date: new ones go at the bottom, edits keep their place
+            const LIST_OF = { study: 'education', job: 'education', editorial: 'editorial', reviewer: 'reviewer', leadership: 'leadership' };
+            const isDated = type => ['study', 'job', 'leadership'].includes(type);
 
             function itemFor(d) {
-                if (d.type === 'leadership') {
-                    // The order follows the first year in the period. An existing item keeps its own date while that year stays the same.
-                    const y = firstYear(d.period);
-                    const key = d.startDate && y && d.startDate.slice(0, 4) === y ? d.startDate : `${y}-01-01`;
-                    return { list: 'leadership', html: buildLeadership({ ...d, startDate: key }), key };
-                }
-                return { list: d.type, html: buildJournal(d), key: null };
+                const list = LIST_OF[d.type];
+                if (!isDated(d.type)) return { list, html: buildJournal(d), key: null };
+                // The order follows the first year in the period. An existing item keeps its own date while that year stays the same.
+                const y = firstYear(d.period);
+                const key = d.startDate && y && d.startDate.slice(0, 4) === y ? d.startDate : `${y}-01-01`;
+                const dd = { ...d, startDate: key };
+                return { list, html: list === 'education' ? buildEducation(dd) : buildLeadership(dd), key };
             }
 
-            const titleOf = d => oneLine(d.type === 'leadership' ? d.role : d.journal);
+            const titleOf = d => oneLine(d.type === 'leadership' ? d.role : isDated(d.type) ? d.eduTitle : d.journal);
+            const nounOf = d => (isDated(d.type) ? (d.type === 'leadership' ? 'leadership item' : 'education item') : 'journal activity');
 
             const section = {
                 id: 'leadership',
                 draftKey: 'vale-admin-leadership-draft-v1',
-                commitNoun: 'journal or leadership item',
+                commitNoun: 'Education & Leadership item',
                 lists: {
+                    education: { marker: 'EDUCATION', label: 'list.education', sortKey: startKey },
                     editorial: { marker: 'JOURNAL-EDITORIAL', label: 'list.editorial', sortKey: journalKey },
                     reviewer: { marker: 'JOURNAL-REVIEWER', label: 'list.reviewer', sortKey: journalKey },
                     leadership: { marker: 'LEADERSHIP', label: 'list.leadership', sortKey: startKey },
                 },
-                fields: ['type', 'journal', 'edRole', 'period', 'role', 'org', 'orgRest', 'desc', 'startDate'],
+                fields: ['type', 'period', 'eduTitle', 'inst', 'dept', 'thesisLabel', 'thesisTitle', 'eduText', 'linkUrl', 'linkText',
+                    'journal', 'edRole', 'role', 'org', 'orgRest', 'desc', 'startDate'],
                 i18n: {
                     en: {
-                        docTitle: 'Journals & leadership · Website admin',
-                        h1: 'Journals & leadership',
-                        intro: 'Add editorial roles, journals Valentina reviews for, and academic leadership roles (all on the Education & Leadership page), or edit and delete existing ones. The preview shows exactly how each item will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page.',
-                        'manage.intro': 'Everything under Journal activities and Academic leadership & knowledge exchange. Changes are published straight away, and you can undo your last change.',
+                        docTitle: 'Education & leadership · Website admin',
+                        h1: 'Education & leadership',
+                        intro: 'Everything on the Education & Leadership page: education and positions, editorial roles, journals Valentina reviews for, and academic leadership roles. Add new items, or edit and delete existing ones. The preview shows exactly how each item will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page.',
+                        'manage.intro': 'Everything on the Education & Leadership page. Changes are published straight away, and you can undo your last change.',
+                        'list.education': 'Education',
                         'list.editorial': 'Journal activities → Editorial roles',
                         'list.reviewer': 'Journal activities → Peer reviewer',
                         'list.leadership': 'Academic leadership & knowledge exchange',
+                        'preview.on.education': 'Under Education & Leadership → Education',
                         'preview.on.editorial': 'Under Education & Leadership → Editorial roles',
                         'preview.on.reviewer': 'Under Education & Leadership → Peer reviewer',
                         'preview.on.leadership': 'Under Education & Leadership → Academic leadership & knowledge exchange',
                         'preview.empty': 'The item will appear here once you\'ve chosen a type and filled in the period.',
+                        'type.study': 'Degree or study',
+                        'type.study.desc': 'A degree, PhD or other study, under Education.',
+                        'type.job': 'Position',
+                        'type.job.desc': 'A job such as postdoc or lecturer, also under Education.',
                         'type.editorial': 'Editorial role',
                         'type.editorial.desc': 'Editor or board member of a journal.',
                         'type.reviewer': 'Peer reviewer',
                         'type.reviewer.desc': 'A journal Valentina reviews articles for.',
                         'type.leadership': 'Leadership or knowledge exchange',
-                        'type.leadership.desc': 'A coordinating, advisory or volunteer role, with a period.',
+                        'type.leadership.desc': 'A coordinating, advisory or volunteer role.',
+                        'period.label': 'Period, as shown',
+                        'period.hint': 'For example: 2025– (still ongoing), 2019–2025, or May–Dec 2013. The first year also decides the order.',
+                        'eduTitle.label.study': 'Degree or study',
+                        'eduTitle.label.job': 'Position',
+                        'eduTitle.hint.study': 'For example: Master\'s degree in Geographic Analysis, or PhD Candidate and researcher.',
+                        'eduTitle.hint.job': 'For example: Postdoctoral researcher and lecturer.',
+                        'inst.label': 'University or institution',
+                        'inst.hint': 'Shown first on the grey line, for example: Eindhoven University of Technology',
+                        'dept.label': 'Faculty, department and country',
+                        'dept.hint': 'Shown after a dash, for example: Department of the Built Environment, The Netherlands',
+                        'thesis.label': 'Thesis or dissertation',
+                        'thesisLabel.placeholder': 'Kind, e.g. MSc thesis',
+                        'thesisTitle.placeholder': 'Title',
+                        'thesis.hint': 'Shown as: MSc thesis: “Title” — the title in italics and quotes. The title may stay in its original language.',
+                        'eduText.label': 'Description',
+                        'eduText.hint': 'Shown after the thesis (if any), for example: Average weighted score: Approved with distinction, 6.5 (out of 7.0).',
+                        'linkUrl.label': 'Link',
+                        'linkUrl.hint': 'For example the DOI or repository page of the thesis. Shown as a separate line below.',
+                        'linkText.label': 'Link text',
+                        'linkText.hint': 'For example: View dissertation (DOI: 10.71690/abe.2025.13), or View thesis in the UdeC repository.',
                         'journal.label': 'Journal',
                         'journal.hint': 'The full name of the journal, as on its website. Shown in bold. New journals go at the bottom of the list.',
                         'edRole.label': 'Role',
                         'edRole.hint': 'For example: Associate Editor, Scientific Advisory Board Member.',
-                        'period.label': 'Period, as shown',
-                        'period.hint': 'For example: 2024– (still ongoing), 2022–2023, or May–Dec 2013. The first year also decides the order.',
                         'role.label': 'Role',
                         'role.hint': 'For example: Collaborator and consultant, Zonal coordinator.',
                         'org.label': 'Organisation',
@@ -217,9 +372,13 @@
                         'orgRest.hint': 'For a second organisation, for example: and the Chilean Ministry of Housing and Urbanism',
                         'desc.label': 'Description',
                         'desc.hint': 'One or two sentences about what Valentina did.',
+                        'miss.period': 'Period, with a year (for example 2024–)',
+                        'miss.eduTitle': 'Degree, study or position',
+                        'miss.inst': 'University or institution',
+                        'miss.linkUrl': 'A valid link (it should start with https://), or leave both link fields empty',
+                        'miss.linkText': 'Link text',
                         'miss.journal': 'Journal',
                         'miss.edRole': 'Role',
-                        'miss.period': 'Period, with a year (for example 2024–)',
                         'miss.role': 'Role',
                         'miss.org': 'Organisation',
                         'dup.confirm': 'This item is already listed under {list}. Do you want to add it anyway?',
@@ -230,29 +389,53 @@
                         'pos.item': 'the item from {x}',
                     },
                     es: {
-                        docTitle: 'Revistas y liderazgo · Administración del sitio',
-                        h1: 'Revistas y liderazgo',
-                        intro: 'Agrega roles editoriales, revistas para las que Valentina revisa artículos y roles de liderazgo académico (todo en la página Education & Leadership), o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá cada ítem en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página.',
-                        'manage.intro': 'Todo lo que aparece en Journal activities y Academic leadership & knowledge exchange. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        docTitle: 'Formación y liderazgo · Administración del sitio',
+                        h1: 'Formación y liderazgo',
+                        intro: 'Todo lo de la página Education & Leadership: formación y cargos, roles editoriales, revistas para las que Valentina revisa artículos y roles de liderazgo académico. Agrega ítems nuevos, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá cada ítem en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página.',
+                        'manage.intro': 'Todo lo que aparece en la página Education & Leadership. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        'list.education': 'Education',
                         'list.editorial': 'Journal activities → Editorial roles',
                         'list.reviewer': 'Journal activities → Peer reviewer',
                         'list.leadership': 'Academic leadership & knowledge exchange',
+                        'preview.on.education': 'En Education & Leadership → Education',
                         'preview.on.editorial': 'En Education & Leadership → Editorial roles',
                         'preview.on.reviewer': 'En Education & Leadership → Peer reviewer',
                         'preview.on.leadership': 'En Education & Leadership → Academic leadership & knowledge exchange',
                         'preview.empty': 'El ítem aparecerá aquí cuando hayas elegido un tipo y completado el periodo.',
+                        'type.study': 'Título o estudio',
+                        'type.study.desc': 'Un título, doctorado u otro estudio, en Education.',
+                        'type.job': 'Cargo',
+                        'type.job.desc': 'Un trabajo como postdoc o docente, también en Education.',
                         'type.editorial': 'Rol editorial',
                         'type.editorial.desc': 'Editora o miembro del comité de una revista.',
                         'type.reviewer': 'Revisora de artículos',
                         'type.reviewer.desc': 'Una revista para la que Valentina revisa artículos.',
                         'type.leadership': 'Liderazgo o vinculación',
-                        'type.leadership.desc': 'Un rol de coordinación, asesoría o voluntariado, con un periodo.',
+                        'type.leadership.desc': 'Un rol de coordinación, asesoría o voluntariado.',
+                        'period.label': 'Periodo, como se muestra',
+                        'period.hint': 'Por ejemplo: 2025– (todavía en curso), 2019–2025, o May–Dec 2013. El primer año también define el orden.',
+                        'eduTitle.label.study': 'Título o estudio',
+                        'eduTitle.label.job': 'Cargo',
+                        'eduTitle.hint.study': 'Por ejemplo: Master\'s degree in Geographic Analysis, o PhD Candidate and researcher.',
+                        'eduTitle.hint.job': 'Por ejemplo: Postdoctoral researcher and lecturer.',
+                        'inst.label': 'Universidad o institución',
+                        'inst.hint': 'Se muestra primero en la línea gris, por ejemplo: Eindhoven University of Technology',
+                        'dept.label': 'Facultad, departamento y país',
+                        'dept.hint': 'Se muestra después de un guion, por ejemplo: Department of the Built Environment, The Netherlands',
+                        'thesis.label': 'Tesis',
+                        'thesisLabel.placeholder': 'Tipo, ej. MSc thesis',
+                        'thesisTitle.placeholder': 'Título',
+                        'thesis.hint': 'Se muestra como: MSc thesis: “Título” — el título en cursiva y entre comillas. El título puede quedar en su idioma original.',
+                        'eduText.label': 'Descripción',
+                        'eduText.hint': 'Se muestra después de la tesis (si hay), por ejemplo: Average weighted score: Approved with distinction, 6.5 (out of 7.0).',
+                        'linkUrl.label': 'Enlace',
+                        'linkUrl.hint': 'Por ejemplo el DOI o la página del repositorio de la tesis. Se muestra en una línea aparte, abajo.',
+                        'linkText.label': 'Texto del enlace',
+                        'linkText.hint': 'Por ejemplo: View dissertation (DOI: 10.71690/abe.2025.13), o View thesis in the UdeC repository.',
                         'journal.label': 'Revista',
                         'journal.hint': 'El nombre completo de la revista, como aparece en su sitio web. Se muestra en negrita. Las revistas nuevas quedan al final de la lista.',
                         'edRole.label': 'Rol',
                         'edRole.hint': 'Por ejemplo: Associate Editor, Scientific Advisory Board Member.',
-                        'period.label': 'Periodo, como se muestra',
-                        'period.hint': 'Por ejemplo: 2024– (todavía en curso), 2022–2023, o May–Dec 2013. El primer año también define el orden.',
                         'role.label': 'Rol',
                         'role.hint': 'Por ejemplo: Collaborator and consultant, Zonal coordinator.',
                         'org.label': 'Organización',
@@ -261,9 +444,13 @@
                         'orgRest.hint': 'Para una segunda organización, por ejemplo: and the Chilean Ministry of Housing and Urbanism',
                         'desc.label': 'Descripción',
                         'desc.hint': 'Una o dos frases sobre lo que hizo Valentina.',
+                        'miss.period': 'Periodo, con un año (por ejemplo 2024–)',
+                        'miss.eduTitle': 'Título, estudio o cargo',
+                        'miss.inst': 'Universidad o institución',
+                        'miss.linkUrl': 'Un enlace válido (debe empezar con https://), o deja vacíos ambos campos del enlace',
+                        'miss.linkText': 'Texto del enlace',
                         'miss.journal': 'Revista',
                         'miss.edRole': 'Rol',
-                        'miss.period': 'Periodo, con un año (por ejemplo 2024–)',
                         'miss.role': 'Rol',
                         'miss.org': 'Organización',
                         'dup.confirm': 'Este ítem ya aparece en {list}. ¿Quieres agregarlo de todos modos?',
@@ -274,32 +461,33 @@
                         'pos.item': 'el ítem de {x}',
                     },
                 },
-                listClass: list => (list === 'leadership' ? 'cv-list' : 'cv-bullet-list'),
+                listClass: list => (list === 'education' || list === 'leadership' ? 'cv-list' : 'cv-bullet-list'),
                 describeKey(key, list, html) {   // "“Urban Planning”" or "the item from 2022–2023"
                     const d = parseItem(list, html) || {};
-                    return list === 'leadership' ? t('pos.item', { x: d.period || key }) : `“${d.journal || '?'}”`;
+                    return d.period !== undefined ? t('pos.item', { x: d.period || key }) : `“${d.journal || '?'}”`;
                 },
                 titleOf,
                 anchor: () => '../#education-leadership',
-                canPreview: d => (d.type === 'leadership' ? !!firstYear(d.period) : true),
+                canPreview: d => (isDated(d.type) ? !!firstYear(d.period) : true),
 
                 onReset() { $('f-startDate').value = ''; },
-                afterVisibility() {
-                    // Journal names already on the site, as suggestions.
-                    const names = new Set();
-                    const html = ctxRef && ctxRef.state.siteHtml;
-                    if (html) for (const l of ['editorial', 'reviewer']) {
-                        try { locateItems(html, l).items.forEach(i => names.add((parseJournal(i.html, l) || {}).journal)); } catch { }
-                    }
-                    const sig = JSON.stringify([...names]);
-                    const dl = $('journals');
-                    if (dl.dataset.sig !== sig) { dl.innerHTML = ''; names.forEach(n => n && dl.append(new Option(n))); dl.dataset.sig = sig; }
+                afterVisibility(d) {
+                    $('linkTextGroup').hidden = !(isDated(d.type) && d.type !== 'leadership' && (oneLine(d.linkUrl) || oneLine(d.linkText)));
+                    // Suggestions from what is already on the site.
+                    suggest('journals', ['editorial', 'reviewer'], x => x.journal);
+                    suggest('institutions', ['education'], x => x.inst);
                 },
 
                 validate(d) {
                     const missing = [];
-                    if (d.type === 'leadership') {
-                        if (!firstYear(d.period)) missing.push('miss.period');
+                    if (isDated(d.type) && !firstYear(d.period)) missing.push('miss.period');
+                    if (d.type === 'study' || d.type === 'job') {
+                        if (!oneLine(d.eduTitle)) missing.push('miss.eduTitle');
+                        if (!oneLine(d.inst)) missing.push('miss.inst');
+                        if (oneLine(d.linkText) && !oneLine(d.linkUrl)) missing.push('miss.linkUrl');
+                        if (oneLine(d.linkUrl) && !parseUrl(d.linkUrl)) missing.push('miss.linkUrl');
+                        if (oneLine(d.linkUrl) && !oneLine(d.linkText)) missing.push('miss.linkText');
+                    } else if (d.type === 'leadership') {
                         if (!oneLine(d.role)) missing.push('miss.role');
                         if (!oneLine(d.org)) missing.push('miss.org');
                     } else {
@@ -309,20 +497,23 @@
                     return { missing, warnings: [] };
                 },
 
-                previewData: d => ({ ...d, journal: d.journal || t('journal.label'), edRole: d.edRole || '…', role: d.role || t('role.label'), org: d.org || '…' }),
+                previewData: d => ({
+                    ...d, journal: d.journal || t('journal.label'), edRole: d.edRole || '…', role: d.role || t('role.label'), org: d.org || '…',
+                    eduTitle: d.eduTitle || t('eduTitle.label.' + (d.type === 'job' ? 'job' : 'study')), inst: d.inst || '…', linkText: d.linkText || '…'
+                }),
                 buildItems: d => [itemFor(d)],
                 isDuplicate(ins, html) {
-                    const sig = x => (x.type === 'leadership' ? `${oneLine(x.role)}|${oneLine(x.period)}` : oneLine(x.journal)).toLowerCase();
+                    const sig = x => (x.period !== undefined ? `${oneLine(x.role || x.eduTitle)}|${oneLine(x.period)}` : oneLine(x.journal)).toLowerCase();
                     const me = sig(parseItem(ins.list, ins.html));
                     return locateItems(html, ins.list).items.some(i => sig(parseItem(ins.list, i.html)) === me);
                 },
                 async makeAddOp(d) {
-                    return { remove: [], insert: [itemFor(d)], message: `Add ${d.type === 'leadership' ? 'leadership item' : 'journal activity'}: ${titleOf(d)}\n\nAdded via the website admin page.` };
+                    return { remove: [], insert: [itemFor(d)], message: `Add ${nounOf(d)}: ${titleOf(d)}\n\nAdded via the website admin page.` };
                 },
                 async makeEditOp(d, ed) {
-                    return { remove: ed.originals, insert: [itemFor(d)], message: `Edit ${d.type === 'leadership' ? 'leadership item' : 'journal activity'}: ${titleOf(d)}\n\nEdited via the website admin page.` };
+                    return { remove: ed.originals, insert: [itemFor(d)], message: `Edit ${nounOf(d)}: ${titleOf(d)}\n\nEdited via the website admin page.` };
                 },
-                afterSaveEdit(ed, res, d) {
+                afterSaveEdit(ed, res) {
                     // From now on the saved item's own date is "the original" one.
                     const saved = parseItem(res.op.insert[0].list, res.change.inserted[0]);
                     if (saved && saved.startDate) $('f-startDate').value = saved.startDate;
@@ -335,13 +526,14 @@
                 },
                 itemInfo(list, html) {
                     const d = parseItem(list, html) || {};
+                    if (list === 'education') return { title: d.eduTitle, meta: `${d.period || '?'} · ${d.inst || ''}` };
                     if (list === 'leadership') return { title: d.role, meta: `${d.period || '?'} · ${d.org || ''}` };
                     return { title: d.journal, meta: list === 'editorial' ? `${t('type.editorial')} · ${d.edRole || '?'}` : t('type.reviewer') };
                 },
 
                 init(ctx) {
                     ctxRef = ctx;
-                    // The hidden start date of an existing leadership item (kept so the item keeps its place).
+                    // The hidden start date of an existing dated item (kept so the item keeps its place).
                     const hidden = document.createElement('input');
                     hidden.type = 'hidden'; hidden.name = 'startDate'; hidden.id = 'f-startDate';
                     $('itemForm').append(hidden);
@@ -349,8 +541,18 @@
             };
             let ctxRef = null;
 
+            function suggest(datalistId, lists, pick) {
+                const names = new Set();
+                const html = ctxRef && ctxRef.state.siteHtml;
+                if (html) for (const l of lists) {
+                    try { locateItems(html, l).items.forEach(i => { const v = pick(parseItem(l, i.html) || {}); if (v) names.add(v); }); } catch { }
+                }
+                const dl = $(datalistId), sig = JSON.stringify([...names]);
+                if (dl.dataset.sig !== sig) { dl.innerHTML = ''; names.forEach(n => dl.append(new Option(n))); dl.dataset.sig = sig; }
+            }
+
             // for tests
-            window.LeadershipSection = { buildJournal, buildLeadership, parseItem, itemFor, section };
+            window.LeadershipSection = { buildEducation, buildJournal, buildLeadership, parseItem, itemFor, section };
             Admin.start(section);
         })();
     </script>
