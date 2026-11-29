@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Journals &amp; leadership · Website admin</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <!-- The site's own stylesheet (so previews look exactly like the website), then the admin styles. -->
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="admin.css" />
+</head>
+
+<body>
+    <!-- The shared core (admin-core.js) adds the lock screen, section switch, preview and publish
+       parts around this form. This page only describes what is specific to Journal activities and
+       Academic leadership (both on the website's Education & Leadership page). -->
+    <div class="admin-wrap" id="adminRoot">
+        <form id="itemForm" novalidate autocomplete="off" hidden>
+
+            <h2 class="step-title" data-i18n="step1"></h2>
+            <div class="type-choice" role="radiogroup" data-i18n-aria="typeAria">
+                <label class="type-option"><input type="radio" name="type" value="editorial" /><strong
+                        data-i18n="type.editorial"></strong><span data-i18n="type.editorial.desc"></span></label>
+                <label class="type-option"><input type="radio" name="type" value="reviewer" /><strong
+                        data-i18n="type.reviewer"></strong><span data-i18n="type.reviewer.desc"></span></label>
+                <label class="type-option"><input type="radio" name="type" value="leadership" /><strong
+                        data-i18n="type.leadership"></strong><span data-i18n="type.leadership.desc"></span></label>
+            </div>
+
+            <div id="fields" hidden>
+                <h2 class="step-title" data-i18n="step2"></h2>
+                <p class="lang-note" data-i18n="englishNote"></p>
+
+                <!-- Journal activities -->
+                <div class="form-group" data-types="editorial reviewer">
+                    <label for="f-journal"><span data-i18n="journal.label"></span> <span class="req">*</span></label>
+                    <input id="f-journal" name="journal" type="text" maxlength="300" list="journals" />
+                    <datalist id="journals"></datalist>
+                    <span class="hint" data-i18n="journal.hint"></span>
+                </div>
+                <div class="form-group" data-types="editorial">
+                    <label for="f-edRole"><span data-i18n="edRole.label"></span> <span class="req">*</span></label>
+                    <input id="f-edRole" name="edRole" type="text" maxlength="300" list="edRoles" />
+                    <datalist id="edRoles">
+                        <option value="Editor-in-Chief"></option>
+                        <option value="Associate Editor"></option>
+                        <option value="Guest Editor"></option>
+                        <option value="Editorial Board Member"></option>
+                        <option value="Scientific Advisory Board Member"></option>
+                        <option value="International Scientific Advisory Board Member"></option>
+                    </datalist>
+                    <span class="hint" data-i18n="edRole.hint"></span>
+                </div>
+
+                <!-- Academic leadership & knowledge exchange -->
+                <div class="form-group" data-types="leadership">
+                    <label for="f-period"><span data-i18n="period.label"></span> <span class="req">*</span></label>
+                    <input id="f-period" name="period" type="text" class="short" maxlength="40" />
+                    <span class="hint" data-i18n="period.hint"></span>
+                </div>
+                <div class="form-group" data-types="leadership">
+                    <label for="f-role"><span data-i18n="role.label"></span> <span class="req">*</span></label>
+                    <input id="f-role" name="role" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="role.hint"></span>
+                </div>
+                <div class="form-group" data-types="leadership">
+                    <label for="f-org"><span data-i18n="org.label"></span> <span class="req">*</span></label>
+                    <input id="f-org" name="org" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="org.hint"></span>
+                </div>
+                <div class="form-group" data-types="leadership">
+                    <label for="f-orgRest"><span data-i18n="orgRest.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-orgRest" name="orgRest" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="orgRest.hint"></span>
+                </div>
+                <div class="form-group" data-types="leadership">
+                    <label for="f-desc"><span data-i18n="desc.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <textarea id="f-desc" name="desc" class="small" maxlength="2000"></textarea>
+                    <span class="hint" data-i18n="desc.hint"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="admin-core.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const { escapeHtml, oneLine, parseHtmlElement, locateItems } = Admin;
+            const t = (...a) => Admin.t(...a);
+            const $ = id => document.getElementById(id);
+
+            // ══════════════════ CARD TEMPLATES (same structure as the existing items) ══════════════════
+            const I1 = ' '.repeat(12), I2 = ' '.repeat(14), I3 = ' '.repeat(16);
+
+            function buildJournal(d) {
+                const name = `<strong itemprop="name">${escapeHtml(oneLine(d.journal))}</strong>`;
+                if (d.type === 'editorial') {
+                    return `${I1}<li itemprop="memberOf" itemscope itemtype="https://schema.org/Periodical">${name} — ${escapeHtml(oneLine(d.edRole))}</li>`;
+                }
+                return `${I1}<li itemscope itemtype="https://schema.org/Periodical">${name}</li>`;
+            }
+
+            function buildLeadership(d) {
+                const rest = oneLine(d.orgRest), desc = oneLine(d.desc);
+                const restHtml = rest ? (/^[,;.]/.test(rest) ? '' : ' ') + escapeHtml(rest) : '';
+                return [
+                    `${I1}<div class="cv-item" data-start="${d.startDate}">`,
+                    `${I2}<div class="cv-year">${escapeHtml(oneLine(d.period))}</div>`,
+                    `${I2}<div>`,
+                    `${I3}<div class="cv-title">${escapeHtml(oneLine(d.role))}</div>`,
+                    `${I3}<div class="cv-org" itemscope itemtype="https://schema.org/Organization"><span itemprop="name">${escapeHtml(oneLine(d.org))}</span>${restHtml}</div>`,
+                    ...(desc ? [`${I3}<p class="cv-desc">${escapeHtml(desc)}</p>`] : []),
+                    `${I2}</div>`,
+                    `${I1}</div>`,
+                ].join('\n');
+            }
+
+            // ══════════════════ READING EXISTING ITEMS ══════════════════
+            function parseJournal(html, type) {
+                const li = parseHtmlElement(html);
+                if (!li) return null;
+                const strong = li.querySelector('[itemprop="name"]') || li.querySelector('strong');
+                const rest = li.cloneNode(true);
+                const rs = rest.querySelector('[itemprop="name"]') || rest.querySelector('strong');
+                if (rs) rs.remove();
+                return {
+                    type, journal: strong ? oneLine(strong.textContent) : oneLine(li.textContent),
+                    edRole: type === 'editorial' ? oneLine(rest.textContent).replace(/^[—–-]\s*/, '') : '',
+                };
+            }
+
+            function parseLeadership(html) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const org = a.querySelector('.cv-org');
+                let orgName = '', orgRest = '';
+                if (org) {
+                    const name = org.querySelector('[itemprop="name"]');
+                    const rest = org.cloneNode(true);
+                    const rn = rest.querySelector('[itemprop="name"]');
+                    if (rn) rn.remove();
+                    orgName = name ? oneLine(name.textContent) : oneLine(org.textContent);
+                    orgRest = name ? oneLine(rest.textContent) : '';
+                }
+                const desc = a.querySelector('.cv-desc');
+                return {
+                    type: 'leadership', period: oneLine((a.querySelector('.cv-year') || {}).textContent),
+                    role: oneLine((a.querySelector('.cv-title') || {}).textContent), org: orgName, orgRest,
+                    desc: desc ? oneLine(desc.textContent) : '', startDate: a.getAttribute('data-start') || '',
+                };
+            }
+
+            const parseItem = (list, html) => (list === 'leadership' ? parseLeadership(html) : parseJournal(html, list));
+
+            // ══════════════════ SECTION ══════════════════
+            const firstYear = s => (/\b(\d{4})\b/.exec(String(s || '')) || [])[1] || null;
+            const startKey = h => (/data-start="(\d{4}-\d{2}-\d{2})"/.exec(h.slice(0, h.indexOf('>'))) || [])[1] || null;
+            const journalKey = () => null;   // journals have no date: new ones go at the bottom, edits keep their place
+
+            function itemFor(d) {
+                if (d.type === 'leadership') {
+                    // The order follows the first year in the period. An existing item keeps its own date while that year stays the same.
+                    const y = firstYear(d.period);
+                    const key = d.startDate && y && d.startDate.slice(0, 4) === y ? d.startDate : `${y}-01-01`;
+                    return { list: 'leadership', html: buildLeadership({ ...d, startDate: key }), key };
+                }
+                return { list: d.type, html: buildJournal(d), key: null };
+            }
+
+            const titleOf = d => oneLine(d.type === 'leadership' ? d.role : d.journal);
+
+            const section = {
+                id: 'leadership',
+                draftKey: 'vale-admin-leadership-draft-v1',
+                commitNoun: 'journal or leadership item',
+                lists: {
+                    editorial: { marker: 'JOURNAL-EDITORIAL', label: 'list.editorial', sortKey: journalKey },
+                    reviewer: { marker: 'JOURNAL-REVIEWER', label: 'list.reviewer', sortKey: journalKey },
+                    leadership: { marker: 'LEADERSHIP', label: 'list.leadership', sortKey: startKey },
+                },
+                fields: ['type', 'journal', 'edRole', 'period', 'role', 'org', 'orgRest', 'desc', 'startDate'],
+                i18n: {
+                    en: {
+                        docTitle: 'Journals & leadership · Website admin',
+                        h1: 'Journals & leadership',
+                        intro: 'Add editorial roles, journals Valentina reviews for, and academic leadership roles (all on the Education & Leadership page), or edit and delete existing ones. The preview shows exactly how each item will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page.',
+                        'manage.intro': 'Everything under Journal activities and Academic leadership & knowledge exchange. Changes are published straight away, and you can undo your last change.',
+                        'list.editorial': 'Journal activities → Editorial roles',
+                        'list.reviewer': 'Journal activities → Peer reviewer',
+                        'list.leadership': 'Academic leadership & knowledge exchange',
+                        'preview.on.editorial': 'Under Education & Leadership → Editorial roles',
+                        'preview.on.reviewer': 'Under Education & Leadership → Peer reviewer',
+                        'preview.on.leadership': 'Under Education & Leadership → Academic leadership & knowledge exchange',
+                        'preview.empty': 'The item will appear here once you\'ve chosen a type and filled in the period.',
+                        'type.editorial': 'Editorial role',
+                        'type.editorial.desc': 'Editor or board member of a journal.',
+                        'type.reviewer': 'Peer reviewer',
+                        'type.reviewer.desc': 'A journal Valentina reviews articles for.',
+                        'type.leadership': 'Leadership or knowledge exchange',
+                        'type.leadership.desc': 'A coordinating, advisory or volunteer role, with a period.',
+                        'journal.label': 'Journal',
+                        'journal.hint': 'The full name of the journal, as on its website. Shown in bold. New journals go at the bottom of the list.',
+                        'edRole.label': 'Role',
+                        'edRole.hint': 'For example: Associate Editor, Scientific Advisory Board Member.',
+                        'period.label': 'Period, as shown',
+                        'period.hint': 'For example: 2024– (still ongoing), 2022–2023, or May–Dec 2013. The first year also decides the order.',
+                        'role.label': 'Role',
+                        'role.hint': 'For example: Collaborator and consultant, Zonal coordinator.',
+                        'org.label': 'Organisation',
+                        'org.hint': 'For example: Fundación Cohousing Chile',
+                        'orgRest.label': 'Text after the organisation',
+                        'orgRest.hint': 'For a second organisation, for example: and the Chilean Ministry of Housing and Urbanism',
+                        'desc.label': 'Description',
+                        'desc.hint': 'One or two sentences about what Valentina did.',
+                        'miss.journal': 'Journal',
+                        'miss.edRole': 'Role',
+                        'miss.period': 'Period, with a year (for example 2024–)',
+                        'miss.role': 'Role',
+                        'miss.org': 'Organisation',
+                        'dup.confirm': 'This item is already listed under {list}. Do you want to add it anyway?',
+                        'pos.first': '{list}: it will be the first item.',
+                        'pos.top': '{list}: at the top, above {next}.',
+                        'pos.bottom': '{list}: at the bottom, below {prev}.',
+                        'pos.middle': '{list}: item {n} of {total}, between {prev} and {next}.',
+                        'pos.item': 'the item from {x}',
+                    },
+                    es: {
+                        docTitle: 'Revistas y liderazgo · Administración del sitio',
+                        h1: 'Revistas y liderazgo',
+                        intro: 'Agrega roles editoriales, revistas para las que Valentina revisa artículos y roles de liderazgo académico (todo en la página Education & Leadership), o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá cada ítem en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página.',
+                        'manage.intro': 'Todo lo que aparece en Journal activities y Academic leadership & knowledge exchange. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        'list.editorial': 'Journal activities → Editorial roles',
+                        'list.reviewer': 'Journal activities → Peer reviewer',
+                        'list.leadership': 'Academic leadership & knowledge exchange',
+                        'preview.on.editorial': 'En Education & Leadership → Editorial roles',
+                        'preview.on.reviewer': 'En Education & Leadership → Peer reviewer',
+                        'preview.on.leadership': 'En Education & Leadership → Academic leadership & knowledge exchange',
+                        'preview.empty': 'El ítem aparecerá aquí cuando hayas elegido un tipo y completado el periodo.',
+                        'type.editorial': 'Rol editorial',
+                        'type.editorial.desc': 'Editora o miembro del comité de una revista.',
+                        'type.reviewer': 'Revisora de artículos',
+                        'type.reviewer.desc': 'Una revista para la que Valentina revisa artículos.',
+                        'type.leadership': 'Liderazgo o vinculación',
+                        'type.leadership.desc': 'Un rol de coordinación, asesoría o voluntariado, con un periodo.',
+                        'journal.label': 'Revista',
+                        'journal.hint': 'El nombre completo de la revista, como aparece en su sitio web. Se muestra en negrita. Las revistas nuevas quedan al final de la lista.',
+                        'edRole.label': 'Rol',
+                        'edRole.hint': 'Por ejemplo: Associate Editor, Scientific Advisory Board Member.',
+                        'period.label': 'Periodo, como se muestra',
+                        'period.hint': 'Por ejemplo: 2024– (todavía en curso), 2022–2023, o May–Dec 2013. El primer año también define el orden.',
+                        'role.label': 'Rol',
+                        'role.hint': 'Por ejemplo: Collaborator and consultant, Zonal coordinator.',
+                        'org.label': 'Organización',
+                        'org.hint': 'Por ejemplo: Fundación Cohousing Chile',
+                        'orgRest.label': 'Texto después de la organización',
+                        'orgRest.hint': 'Para una segunda organización, por ejemplo: and the Chilean Ministry of Housing and Urbanism',
+                        'desc.label': 'Descripción',
+                        'desc.hint': 'Una o dos frases sobre lo que hizo Valentina.',
+                        'miss.journal': 'Revista',
+                        'miss.edRole': 'Rol',
+                        'miss.period': 'Periodo, con un año (por ejemplo 2024–)',
+                        'miss.role': 'Rol',
+                        'miss.org': 'Organización',
+                        'dup.confirm': 'Este ítem ya aparece en {list}. ¿Quieres agregarlo de todos modos?',
+                        'pos.first': '{list}: será el primer ítem.',
+                        'pos.top': '{list}: arriba de todo, sobre {next}.',
+                        'pos.bottom': '{list}: al final, debajo de {prev}.',
+                        'pos.middle': '{list}: ítem {n} de {total}, entre {prev} y {next}.',
+                        'pos.item': 'el ítem de {x}',
+                    },
+                },
+                listClass: list => (list === 'leadership' ? 'cv-list' : 'cv-bullet-list'),
+                describeKey(key, list, html) {   // "“Urban Planning”" or "the item from 2022–2023"
+                    const d = parseItem(list, html) || {};
+                    return list === 'leadership' ? t('pos.item', { x: d.period || key }) : `“${d.journal || '?'}”`;
+                },
+                titleOf,
+                anchor: () => '../#education-leadership',
+                canPreview: d => (d.type === 'leadership' ? !!firstYear(d.period) : true),
+
+                onReset() { $('f-startDate').value = ''; },
+                afterVisibility() {
+                    // Journal names already on the site, as suggestions.
+                    const names = new Set();
+                    const html = ctxRef && ctxRef.state.siteHtml;
+                    if (html) for (const l of ['editorial', 'reviewer']) {
+                        try { locateItems(html, l).items.forEach(i => names.add((parseJournal(i.html, l) || {}).journal)); } catch { }
+                    }
+                    const sig = JSON.stringify([...names]);
+                    const dl = $('journals');
+                    if (dl.dataset.sig !== sig) { dl.innerHTML = ''; names.forEach(n => n && dl.append(new Option(n))); dl.dataset.sig = sig; }
+                },
+
+                validate(d) {
+                    const missing = [];
+                    if (d.type === 'leadership') {
+                        if (!firstYear(d.period)) missing.push('miss.period');
+                        if (!oneLine(d.role)) missing.push('miss.role');
+                        if (!oneLine(d.org)) missing.push('miss.org');
+                    } else {
+                        if (!oneLine(d.journal)) missing.push('miss.journal');
+                        if (d.type === 'editorial' && !oneLine(d.edRole)) missing.push('miss.edRole');
+                    }
+                    return { missing, warnings: [] };
+                },
+
+                previewData: d => ({ ...d, journal: d.journal || t('journal.label'), edRole: d.edRole || '…', role: d.role || t('role.label'), org: d.org || '…' }),
+                buildItems: d => [itemFor(d)],
+                isDuplicate(ins, html) {
+                    const sig = x => (x.type === 'leadership' ? `${oneLine(x.role)}|${oneLine(x.period)}` : oneLine(x.journal)).toLowerCase();
+                    const me = sig(parseItem(ins.list, ins.html));
+                    return locateItems(html, ins.list).items.some(i => sig(parseItem(ins.list, i.html)) === me);
+                },
+                async makeAddOp(d) {
+                    return { remove: [], insert: [itemFor(d)], message: `Add ${d.type === 'leadership' ? 'leadership item' : 'journal activity'}: ${titleOf(d)}\n\nAdded via the website admin page.` };
+                },
+                async makeEditOp(d, ed) {
+                    return { remove: ed.originals, insert: [itemFor(d)], message: `Edit ${d.type === 'leadership' ? 'leadership item' : 'journal activity'}: ${titleOf(d)}\n\nEdited via the website admin page.` };
+                },
+                afterSaveEdit(ed, res, d) {
+                    // From now on the saved item's own date is "the original" one.
+                    const saved = parseItem(res.op.insert[0].list, res.change.inserted[0]);
+                    if (saved && saved.startDate) $('f-startDate').value = saved.startDate;
+                },
+
+                loadForEdit(list, html) {
+                    const data = parseItem(list, html);
+                    if (!data) return null;
+                    return { data, originals: [{ list, html }], title: titleOf(data) };
+                },
+                itemInfo(list, html) {
+                    const d = parseItem(list, html) || {};
+                    if (list === 'leadership') return { title: d.role, meta: `${d.period || '?'} · ${d.org || ''}` };
+                    return { title: d.journal, meta: list === 'editorial' ? `${t('type.editorial')} · ${d.edRole || '?'}` : t('type.reviewer') };
+                },
+
+                init(ctx) {
+                    ctxRef = ctx;
+                    // The hidden start date of an existing leadership item (kept so the item keeps its place).
+                    const hidden = document.createElement('input');
+                    hidden.type = 'hidden'; hidden.name = 'startDate'; hidden.id = 'f-startDate';
+                    $('itemForm').append(hidden);
+                },
+            };
+            let ctxRef = null;
+
+            // for tests
+            window.LeadershipSection = { buildJournal, buildLeadership, parseItem, itemFor, section };
+            Admin.start(section);
+        })();
+    </script>
+</body>
+
+</html>
