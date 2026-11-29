@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Awards &amp; grants · Website admin</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <!-- The site's own stylesheet (so previews look exactly like the website), then the admin styles. -->
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="admin.css" />
+</head>
+
+<body>
+    <!-- The shared core (admin-core.js) adds the lock screen, section switch, preview and publish
+       parts around this form. This page only describes what is specific to Awards & Grants. -->
+    <div class="admin-wrap" id="adminRoot">
+        <form id="itemForm" novalidate autocomplete="off" hidden>
+            <!-- There is only one kind of item here, so no type choice: the type is fixed. -->
+            <input type="hidden" name="type" value="grant" />
+
+            <div id="fields">
+                <h2 class="step-title" data-i18n="step2"></h2>
+                <p class="lang-note" data-i18n="englishNote"></p>
+
+                <div class="form-group">
+                    <label for="f-title"><span data-i18n="title.label"></span> <span class="req">*</span></label>
+                    <input id="f-title" name="title" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="title.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <div class="inline-fields three">
+                        <div class="form-group">
+                            <label for="f-startYear"><span data-i18n="startYear.label"></span> <span
+                                    class="req">*</span></label>
+                            <input id="f-startYear" name="startYear" type="text" inputmode="numeric" maxlength="4"
+                                placeholder="2026" />
+                        </div>
+                        <div class="form-group">
+                            <label for="f-month"><span data-i18n="month.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <select id="f-month" name="month"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="f-endYear"><span data-i18n="endYear.label"></span> <span class="optional"
+                                    data-i18n="optional"></span></label>
+                            <input id="f-endYear" name="endYear" type="text" inputmode="numeric" maxlength="4"
+                                placeholder="2030" />
+                        </div>
+                    </div>
+                    <span class="hint" data-i18n="years.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-funder"><span data-i18n="funder.label"></span> <span class="req">*</span></label>
+                    <input id="f-funder" name="funder" type="text" maxlength="300" list="funders" />
+                    <datalist id="funders"></datalist>
+                    <span class="hint" data-i18n="funder.hint"></span>
+                </div>
+                <div class="form-group">
+                    <label for="f-funderFormer"><span data-i18n="funderFormer.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-funderFormer" name="funderFormer" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="funderFormer.hint"></span>
+                </div>
+                <div class="form-group">
+                    <label for="f-programme"><span data-i18n="programme.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <input id="f-programme" name="programme" type="text" maxlength="300" />
+                    <span class="hint" data-i18n="programme.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="f-desc"><span data-i18n="desc.label"></span> <span class="optional"
+                            data-i18n="optional"></span></label>
+                    <textarea id="f-desc" name="desc" maxlength="3000"></textarea>
+                    <span class="hint" data-i18n="desc.hint"></span>
+                </div>
+
+                <div class="form-group">
+                    <span class="field-label"><span data-i18n="affils.label"></span> <span class="optional"
+                            data-i18n="optional"></span></span>
+                    <span class="hint" data-i18n="affils.hint"></span>
+                    <div id="affilRows" class="affil-rows"></div>
+                    <div><button type="button" class="btn-small" id="addAffil" data-i18n="affils.add"></button></div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="admin-core.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const { escapeHtml, oneLine, slugify, parseHtmlElement, locateItems } = Admin;
+            const t = (...a) => Admin.t(...a);
+            const $ = id => document.getElementById(id);
+            const isYear = y => /^\d{4}$/.test(String(y || '').trim());
+
+            const LOGO_DIR = 'assets/logos/';
+            const LOGO_MAX_SIDE = 192;   // shown at 48 × 48 px on the site; 4× for sharp screens
+            const isLogoPath = p => typeof p === 'string' && p.startsWith(LOGO_DIR);
+
+            // ══════════════════ CARD TEMPLATE (same structure as the existing items) ══════════════════
+            const I1 = ' '.repeat(10), I2 = ' '.repeat(12), I3 = ' '.repeat(14), I4 = ' '.repeat(16), I5 = ' '.repeat(18);
+
+            const yearText = d => (isYear(d.endYear) && d.endYear !== d.startYear ? `${d.startYear}–${d.endYear}` : String(d.startYear || ''));
+            const sortKeyOf = d => (d.month ? `${d.startYear}-${d.month}` : String(d.startYear || ''));
+            const KIND_PREFIX = { awardedBy: 'Awarded by ', usedAt: 'Used at ' };
+
+            // The alt text of a logo: kept from the site when it is an existing logo, otherwise "<name> logo".
+            function logoAlt(row) {
+                if (row.alt && row.logo === row.origLogo) return row.alt;
+                const known = siteLogos().find(l => l.src === row.logo);
+                if (known && known.alt) return known.alt;
+                return `${oneLine(row.text)} logo`;
+            }
+
+            // srcOf(row) → the image path to write (or to preview); null = no logo.
+            function buildAward(d, srcOf) {
+                const funderFormer = oneLine(d.funderFormer), programme = oneLine(d.programme), desc = oneLine(d.desc);
+                const rows = (d.affils || []).filter(r => oneLine(r.text) || srcOf(r));
+                const L = [
+                    `${I1}<div class="award-item" itemscope itemtype="https://schema.org/MonetaryGrant">`,
+                    `${I2}<div class="award-year" itemprop="datePublished" content="${escapeHtml(sortKeyOf(d))}">${escapeHtml(yearText(d))}</div>`,
+                    `${I2}<div>`,
+                    `${I3}<div class="award-title" itemprop="name">${escapeHtml(oneLine(d.title))}</div>`,
+                    `${I3}<div class="award-org" itemprop="funder" itemscope itemtype="https://schema.org/Organization"><span itemprop="name">${escapeHtml(oneLine(d.funder))}</span>`
+                    + (funderFormer ? `<meta itemprop="alternateName" content="${escapeHtml(funderFormer)}" />` : '')
+                    + (programme ? ` · ${escapeHtml(programme)}` : '') + `</div>`,
+                ];
+                if (desc) L.push(`${I3}<p class="award-desc" itemprop="description">${escapeHtml(desc)}</p>`);
+                if (rows.length) {
+                    L.push(`${I3}<div class="award-affils">`);
+                    for (const r of rows) {
+                        const text = oneLine(r.text), src = srcOf(r);
+                        L.push(`${I4}<div class="award-affil">`);
+                        if (src) L.push(`${I5}<img src="${escapeHtml(src)}" alt="${escapeHtml(logoAlt(r))}" width="16" height="16" />`);
+                        if (r.kind === 'usedAt') L.push(`${I5}<span itemscope itemtype="https://schema.org/CollegeOrUniversity">Used at <span itemprop="name">${escapeHtml(text)}</span></span>`);
+                        else if (text) L.push(`${I5}<span>${escapeHtml((KIND_PREFIX[r.kind] || '') + text)}</span>`);
+                        L.push(`${I4}</div>`);
+                    }
+                    L.push(`${I3}</div>`);
+                }
+                L.push(`${I2}</div>`, `${I1}</div>`);
+                return L.join('\n');
+            }
+
+            // ══════════════════ READING EXISTING ITEMS ══════════════════
+            function parseAward(html) {
+                const a = parseHtmlElement(html);
+                if (!a) return null;
+                const yearEl = a.querySelector('.award-year');
+                const key = yearEl ? yearEl.getAttribute('content') || '' : '';
+                const shown = yearEl ? oneLine(yearEl.textContent) : '';
+                const ym = /^(\d{4})(?:-(\d{2}))?/.exec(key) || [];
+                const sm = /^(\d{4})(?:\s*[–-]\s*(\d{4}))?$/.exec(shown) || [];
+                const org = a.querySelector('.award-org');
+                let funder = '', funderFormer = '', programme = '';
+                if (org) {
+                    const name = org.querySelector('[itemprop="name"]');
+                    const alt = org.querySelector('meta[itemprop="alternateName"]');
+                    funder = name ? oneLine(name.textContent) : '';
+                    funderFormer = alt ? oneLine(alt.getAttribute('content')) : '';
+                    const rest = org.cloneNode(true);
+                    rest.querySelectorAll('[itemprop="name"], meta').forEach(e => e.remove());
+                    programme = oneLine(rest.textContent).replace(/^·\s*/, '');
+                    if (!name) { funder = programme; programme = ''; }
+                }
+                const affils = [...a.querySelectorAll('.award-affil')].map(row => {
+                    const img = row.querySelector('img');
+                    const text = oneLine(row.textContent);
+                    let kind = 'other', rest = text;
+                    for (const [k, prefix] of Object.entries(KIND_PREFIX)) {
+                        if (text.startsWith(prefix)) { kind = k; rest = text.slice(prefix.length); }
+                    }
+                    const src = img ? img.getAttribute('src') || '' : '';
+                    return { kind, text: rest, logo: src, origLogo: src, alt: img ? img.getAttribute('alt') || '' : '' };
+                });
+                const desc = a.querySelector('.award-desc');
+                return {
+                    type: 'grant', title: oneLine((a.querySelector('.award-title') || {}).textContent),
+                    startYear: ym[1] || sm[1] || '', month: ym[2] || '', endYear: sm[2] || '',
+                    funder, funderFormer, programme, desc: desc ? oneLine(desc.textContent) : '', affils,
+                };
+            }
+
+            // ══════════════════ LOGOS ══════════════════
+            // Logos already on the website (any section), so they can be picked again.
+            function siteLogos() {
+                const html = (ctxRef && ctxRef.state.siteHtml) || '';
+                const seen = new Map();
+                for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+                    const el = parseHtmlElement(m[0]);
+                    const src = el && el.getAttribute('src');
+                    if (isLogoPath(src) && !seen.has(src)) seen.set(src, el.getAttribute('alt') || src.slice(LOGO_DIR.length));
+                }
+                return [...seen].map(([src, alt]) => ({ src, alt }));
+            }
+
+            // Resize to at most LOGO_MAX_SIDE and save as PNG (keeps transparency, strips metadata).
+            async function processLogo(file) {
+                const fail = key => Object.assign(new Error(key), { userKey: key });
+                if (file.size > 20 * 1024 * 1024) throw fail('logo.tooLarge');
+                const srcUrl = URL.createObjectURL(file);
+                try {
+                    const img = new Image(); img.src = srcUrl;
+                    try { await img.decode(); } catch { throw fail('logo.cantOpen'); }
+                    const nw = img.naturalWidth || LOGO_MAX_SIDE, nh = img.naturalHeight || LOGO_MAX_SIDE;
+                    const scale = Math.min(1, LOGO_MAX_SIDE / Math.max(nw, nh));
+                    const w = Math.max(1, Math.round(nw * scale)), h = Math.max(1, Math.round(nh * scale));
+                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                    if (!blob) throw fail('logo.failed');
+                    return { blob, previewUrl: URL.createObjectURL(blob) };
+                } finally { URL.revokeObjectURL(srcUrl); }
+            }
+
+            // ══════════════════ LOGO LINES (rows in the form) ══════════════════
+            const local = { uploads: new Map(), nextId: 1, errors: new Map() };   // uploads: 'new:N' → { blob, previewUrl, upload? }
+            let ctxRef = null;
+
+            function rowEl(r = {}) {
+                const row = document.createElement('div');
+                row.className = 'affil-row';
+                row.dataset.alt = r.alt || '';
+                row.dataset.origLogo = r.origLogo || '';
+                row.innerHTML = `
+                    <div class="affil-line">
+                        <select data-k="kind">
+                            <option value="awardedBy"></option><option value="usedAt"></option><option value="other"></option>
+                        </select>
+                        <input type="text" data-k="text" maxlength="300" />
+                    </div>
+                    <div class="affil-line">
+                        <img class="affil-thumb" alt="" hidden />
+                        <select data-k="logo"></select>
+                        <label class="link-btn affil-upload"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden /><span data-i18n="logo.upload"></span></label>
+                        <button type="button" class="link-btn affil-remove" data-i18n="affils.remove"></button>
+                    </div>
+                    <span class="status err affil-error" hidden></span>`;
+                row.querySelector('[data-k="kind"]').value = r.kind || 'awardedBy';
+                row.querySelector('[data-k="text"]').value = r.text || '';
+                row.dataset.logo = r.logo && (!r.logo.startsWith('new:') || local.uploads.has(r.logo)) ? r.logo : '';
+                row.querySelector('.affil-remove').addEventListener('click', () => { row.remove(); ctxRef.update(); });
+                row.querySelector('[data-k="logo"]').addEventListener('change', e => { row.dataset.logo = e.target.value; });
+                row.querySelector('input[type="file"]').addEventListener('change', async e => {
+                    const file = e.target.files[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    local.errors.delete(row);
+                    try {
+                        const up = await processLogo(file);
+                        const id = `new:${local.nextId++}`;
+                        local.uploads.set(id, up);
+                        row.dataset.logo = id;
+                    } catch (ex) { local.errors.set(row, ex.userKey || 'logo.failed'); }
+                    ctxRef.update();
+                });
+                return row;
+            }
+
+            function readRows() {
+                return [...$('affilRows').children].map(row => ({
+                    kind: row.querySelector('[data-k="kind"]').value,
+                    text: row.querySelector('[data-k="text"]').value,
+                    logo: row.dataset.logo || '',
+                    origLogo: row.dataset.origLogo || '',
+                    alt: row.dataset.alt || '',
+                }));
+            }
+
+            // Fills each row's lists (logo choice, kind labels) in the current language, keeping the choice.
+            function refreshRows() {
+                const logos = siteLogos();
+                for (const row of $('affilRows').children) {
+                    const kind = row.querySelector('[data-k="kind"]');
+                    [...kind.options].forEach(o => { o.textContent = t('kind.' + o.value); });
+                    row.querySelector('[data-k="text"]').placeholder = t('text.placeholder.' + kind.value);
+                    const sel = row.querySelector('[data-k="logo"]');
+                    const want = row.dataset.logo || '';
+                    const opts = [['', t('logo.none')], ...logos.map(l => [l.src, l.alt])];
+                    for (const id of local.uploads.keys()) opts.push([id, t('logo.new')]);
+                    if (want && !opts.some(o => o[0] === want)) opts.push([want, want.slice(LOGO_DIR.length) || want]);
+                    const sig = JSON.stringify(opts);
+                    if (sel.dataset.sig !== sig) {
+                        sel.innerHTML = '';
+                        opts.forEach(([v, label]) => sel.append(new Option(label, v)));
+                        sel.dataset.sig = sig;
+                    }
+                    sel.value = want;
+                    const th = row.querySelector('.affil-thumb');
+                    const src = previewSrc(want);
+                    th.hidden = !src;
+                    if (src && th.getAttribute('src') !== src) th.src = src;
+                    row.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+                    const err = row.querySelector('.affil-error');
+                    const ek = local.errors.get(row);
+                    err.hidden = !ek; err.textContent = ek ? t(ek) : '';
+                }
+            }
+
+            const previewSrc = logo => (!logo ? null : logo.startsWith('new:') ? (local.uploads.get(logo) || {}).previewUrl || null : '../' + logo);
+            const logoFileName = r => `${LOGO_DIR}${slugify(r.text) || 'logo'}.png`;
+            // The path a logo will have on the site (for a new upload: the planned name, or the uploaded one).
+            const savedSrc = (r, paths = {}) => (!r.logo ? null : r.logo.startsWith('new:') ? (paths[r.logo] || logoFileName(r)) : r.logo);
+
+            // Uploads the new logos used in this item (once, also when saving is retried). Returns { files, paths }.
+            async function uploadLogos(d, treeMap, ctx) {
+                const files = [], paths = {};
+                for (const r of d.affils || []) {
+                    if (!r.logo.startsWith('new:') || paths[r.logo]) continue;
+                    const up = local.uploads.get(r.logo);
+                    if (!up) continue;
+                    up.upload = up.upload || ctx.uploader(up.blob, logoFileName(r), ctx.onStep);
+                    const res = await up.upload(treeMap);
+                    paths[r.logo] = res.path; files.push({ path: res.path, sha: res.sha });
+                }
+                return { files, paths };
+            }
+
+            // ══════════════════ SECTION ══════════════════
+            const startKey = h => (/itemprop="datePublished"\s+content="(\d{4}(?:-\d{2})?)"/.exec(h) || [])[1] || null;
+
+            const section = {
+                id: 'awards',
+                draftKey: 'vale-admin-awards-draft-v1',
+                commitNoun: 'award or grant',
+                lists: { awards: { marker: 'AWARDS', label: 'list.awards', sortKey: startKey } },
+                fields: ['type', 'title', 'startYear', 'month', 'endYear', 'funder', 'funderFormer', 'programme', 'desc'],
+                i18n: {
+                    en: {
+                        docTitle: 'Awards & grants · Website admin',
+                        h1: 'Awards & grants',
+                        intro: 'Add grants, scholarships, fellowships and prizes, or edit and delete existing ones. The preview shows exactly how each item will look on the website. While you add a new item, your text is kept in this browser, so you won\'t lose it if you close the page (new logos you\'ll need to choose again).',
+                        'manage.intro': 'Everything on the Awards & Grants page, newest first. Changes are published straight away, and you can undo your last change.',
+                        'list.awards': 'Grants & Fellowships',
+                        step2: '1. Details',
+                        step3: '2. Publish',
+                        'check.start': 'Fill in the form to get started.',
+                        'preview.empty': 'The item will appear here once you\'ve filled in the year.',
+                        'title.label': 'Name of the grant, scholarship or award',
+                        'title.hint': 'For example: Doctoral Scholarship Abroad - Beca Chile, 2018. Names may stay in their original language.',
+                        'startYear.label': 'Year',
+                        'month.label': 'Month',
+                        'month.none': '—',
+                        'endYear.label': 'Until (year)',
+                        'years.hint': 'The year it was awarded or started. Shown as “2018”, or “2007–2014” when you fill in “Until”. The month is not shown: it only puts items from the same year in the right order.',
+                        'funder.label': 'Awarded by (organisation)',
+                        'funder.hint': 'The full name, for example: Agencia Nacional de Investigación y Desarrollo (ANID)',
+                        'funderFormer.label': 'Former name of the organisation',
+                        'funderFormer.hint': 'Not shown on the page; it helps search engines connect old and new names. For example: Comisión Nacional de Investigación Científica y Tecnológica (CONICYT)',
+                        'programme.label': 'Programme',
+                        'programme.hint': 'Shown after the organisation, for example: Advanced Human Capital Training Programme',
+                        'desc.label': 'Description',
+                        'desc.hint': 'One paragraph about what the grant or award was for.',
+                        'affils.label': 'Logo lines',
+                        'affils.hint': 'The small lines with a logo at the bottom of the item, for example “Awarded by ANID” or “Used at Delft University of Technology”.',
+                        'affils.add': '+ Add a logo line',
+                        'affils.remove': 'Remove this line',
+                        'kind.awardedBy': 'Awarded by …',
+                        'kind.usedAt': 'Used at …',
+                        'kind.other': 'Other text',
+                        'text.placeholder.awardedBy': 'ANID (formerly CONICYT), Chile',
+                        'text.placeholder.usedAt': 'Delft University of Technology',
+                        'text.placeholder.other': 'Your own text',
+                        'logo.none': 'No logo',
+                        'logo.new': 'New logo (uploaded)',
+                        'logo.upload': 'Upload a new logo',
+                        'logo.tooLarge': 'This image is larger than 20 MB. Please choose a smaller one.',
+                        'logo.cantOpen': 'This image can\'t be opened. Please save it as PNG or JPG and try again.',
+                        'logo.failed': 'Something went wrong while preparing the logo. Please try another file.',
+                        'miss.title': 'Name of the grant or award',
+                        'miss.startYear': 'Year (4 digits)',
+                        'miss.endYear': '“Until” year (4 digits, not before the start), or leave it empty',
+                        'miss.funder': 'Awarded by (organisation)',
+                        'miss.affilText': 'A text for every logo line (or remove the empty line)',
+                        'dup.confirm': 'An item with this name is already listed under {list}. Do you want to add it anyway?',
+                    },
+                    es: {
+                        docTitle: 'Premios y becas · Administración del sitio',
+                        h1: 'Premios y becas',
+                        intro: 'Agrega becas, fondos, fellowships y premios, o edita y elimina los existentes. La vista previa muestra exactamente cómo se verá cada ítem en el sitio web. Mientras agregas un ítem nuevo, tu texto se guarda en este navegador, así que no lo perderás si cierras la página (solo tendrás que volver a elegir los logos nuevos).',
+                        'manage.intro': 'Todo lo que aparece en la página Awards & Grants, del más reciente al más antiguo. Los cambios se publican de inmediato, y puedes deshacer tu último cambio.',
+                        'list.awards': 'Grants & Fellowships',
+                        step2: '1. Detalles',
+                        step3: '2. Publicar',
+                        'check.start': 'Completa el formulario para empezar.',
+                        'preview.empty': 'El ítem aparecerá aquí cuando hayas completado el año.',
+                        'title.label': 'Nombre de la beca, el fondo o el premio',
+                        'title.hint': 'Por ejemplo: Doctoral Scholarship Abroad - Beca Chile, 2018. Los nombres pueden quedar en su idioma original.',
+                        'startYear.label': 'Año',
+                        'month.label': 'Mes',
+                        'month.none': '—',
+                        'endYear.label': 'Hasta (año)',
+                        'years.hint': 'El año en que se otorgó o empezó. Se muestra como “2018”, o “2007–2014” si completas “Hasta”. El mes no se muestra: solo sirve para ordenar ítems del mismo año.',
+                        'funder.label': 'Otorgado por (organización)',
+                        'funder.hint': 'El nombre completo, por ejemplo: Agencia Nacional de Investigación y Desarrollo (ANID)',
+                        'funderFormer.label': 'Nombre anterior de la organización',
+                        'funderFormer.hint': 'No se muestra en la página; ayuda a los buscadores a relacionar el nombre antiguo con el nuevo. Por ejemplo: Comisión Nacional de Investigación Científica y Tecnológica (CONICYT)',
+                        'programme.label': 'Programa',
+                        'programme.hint': 'Se muestra después de la organización, por ejemplo: Advanced Human Capital Training Programme',
+                        'desc.label': 'Descripción',
+                        'desc.hint': 'Un párrafo sobre para qué fue la beca o el premio.',
+                        'affils.label': 'Líneas con logo',
+                        'affils.hint': 'Las líneas pequeñas con un logo al final del ítem, por ejemplo “Awarded by ANID” o “Used at Delft University of Technology”.',
+                        'affils.add': '+ Agregar una línea con logo',
+                        'affils.remove': 'Quitar esta línea',
+                        'kind.awardedBy': 'Awarded by … (otorgado por)',
+                        'kind.usedAt': 'Used at … (usado en)',
+                        'kind.other': 'Otro texto',
+                        'text.placeholder.awardedBy': 'ANID (formerly CONICYT), Chile',
+                        'text.placeholder.usedAt': 'Delft University of Technology',
+                        'text.placeholder.other': 'Tu propio texto (en inglés)',
+                        'logo.none': 'Sin logo',
+                        'logo.new': 'Logo nuevo (subido)',
+                        'logo.upload': 'Subir un logo nuevo',
+                        'logo.tooLarge': 'Esta imagen pesa más de 20 MB. Por favor elige una más pequeña.',
+                        'logo.cantOpen': 'No se puede abrir esta imagen. Guárdala como PNG o JPG e inténtalo de nuevo.',
+                        'logo.failed': 'Algo salió mal al preparar el logo. Por favor prueba con otro archivo.',
+                        'miss.title': 'Nombre de la beca o el premio',
+                        'miss.startYear': 'Año (4 dígitos)',
+                        'miss.endYear': 'Año “Hasta” (4 dígitos, no antes del inicio), o déjalo vacío',
+                        'miss.funder': 'Otorgado por (organización)',
+                        'miss.affilText': 'Un texto para cada línea con logo (o quita la línea vacía)',
+                        'dup.confirm': 'Ya hay un ítem con este nombre en {list}. ¿Quieres agregarlo de todos modos?',
+                    },
+                },
+                listClass: () => 'award-list',
+                describeKey(key, list, html) {   // "the item from 2007–2014" (the years as shown)
+                    const y = parseHtmlElement(html).querySelector('.award-year');
+                    return (y && oneLine(y.textContent)) || key;
+                },
+                titleOf: d => oneLine(d.title),
+                anchor: () => '../#awards',
+                canPreview: d => isYear(d.startYear),
+                deleteNote: 'del.note',
+
+                readExtra(d) { d.affils = readRows(); },
+                fillExtra(d) {
+                    $('affilRows').innerHTML = '';
+                    (d.affils || []).forEach(r => $('affilRows').append(rowEl(r)));
+                },
+                onReset() {
+                    $('affilRows').innerHTML = '';
+                    for (const up of local.uploads.values()) URL.revokeObjectURL(up.previewUrl);
+                    local.uploads.clear(); local.errors.clear();
+                },
+                afterVisibility(d) {
+                    $('f-month').options[0].textContent = t('month.none');
+                    const funders = [...new Set(locateSafe().map(i => (parseAward(i.html) || {}).funder).filter(Boolean))];
+                    const dl = $('funders');
+                    if (dl.dataset.sig !== JSON.stringify(funders)) { dl.innerHTML = ''; funders.forEach(f => dl.append(new Option(f))); dl.dataset.sig = JSON.stringify(funders); }
+                    refreshRows();
+                },
+
+                validate(d) {
+                    const missing = [];
+                    if (!oneLine(d.title)) missing.push('miss.title');
+                    if (!isYear(d.startYear)) missing.push('miss.startYear');
+                    if (String(d.endYear || '').trim() && (!isYear(d.endYear) || +d.endYear < +d.startYear)) missing.push('miss.endYear');
+                    if (!oneLine(d.funder)) missing.push('miss.funder');
+                    if ((d.affils || []).some(r => !oneLine(r.text))) missing.push('miss.affilText');
+                    return { missing, warnings: [] };
+                },
+
+                previewData: d => ({ ...d, title: d.title || t('preview.title'), funder: d.funder || '…' }),
+                buildItems(d, opts = {}) {
+                    const srcOf = opts.preview ? r => previewSrc(r.logo) : r => savedSrc(r, opts.paths);
+                    return [{ list: 'awards', html: buildAward(d, srcOf), key: sortKeyOf(d) }];
+                },
+                isDuplicate(ins, html) {
+                    const sig = h => oneLine((parseAward(h) || {}).title).toLowerCase();
+                    return locateItems(html, 'awards').items.some(i => sig(i.html) === sig(ins.html));
+                },
+                // Logos are shared and tiny, so they are never deleted automatically (undo still removes a logo it uploaded).
+                async makeAddOp(d, html, treeMap, ctx) {
+                    const { files, paths } = await uploadLogos(d, treeMap, ctx);
+                    return { remove: [], insert: this.buildItems(d, { paths }), files, message: `Add award or grant: ${this.titleOf(d)}\n\nAdded via the website admin page.` };
+                },
+                async makeEditOp(d, ed, html, treeMap, ctx) {
+                    const { files, paths } = await uploadLogos(d, treeMap, ctx);
+                    return { remove: ed.originals, insert: this.buildItems(d, { paths }), files, message: `Edit award or grant: ${this.titleOf(d)}\n\nEdited via the website admin page.` };
+                },
+
+                loadForEdit(list, html) {
+                    const data = parseAward(html);
+                    if (!data) return null;
+                    return { data, originals: [{ list, html }], title: this.titleOf(data) };
+                },
+                itemInfo(list, html) {
+                    const d = parseAward(html) || {};
+                    return { title: d.title, meta: `${yearText(d) || '?'}${d.funder ? ' · ' + d.funder : ''}` };
+                },
+
+                init(ctx) {
+                    ctxRef = ctx;
+                    const m = $('f-month');
+                    m.append(new Option('', ''));
+                    for (let i = 1; i <= 12; i++) m.append(new Option('', String(i).padStart(2, '0')));
+                    const fillMonths = () => { t('months').split(' ').forEach((name, i) => { m.options[i + 1].textContent = name; }); };
+                    fillMonths();
+                    document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', fillMonths));
+                    $('addAffil').addEventListener('click', () => {
+                        const rows = readRows();
+                        $('affilRows').append(rowEl({ kind: rows.length ? 'usedAt' : 'awardedBy' }));
+                        ctx.update();
+                        $('affilRows').lastElementChild.querySelector('[data-k="text"]').focus();
+                    });
+                },
+            };
+
+            function locateSafe() {
+                try { return ctxRef && ctxRef.state.siteHtml ? locateItems(ctxRef.state.siteHtml, 'awards').items : []; } catch { return []; }
+            }
+
+            // for tests
+            window.AwardsSection = {
+                buildAward, parseAward, section, local,
+                addUpload(blob, previewUrl = 'blob:test') { const id = `new:${local.nextId++}`; local.uploads.set(id, { blob, previewUrl }); return id; },
+            };
+            Admin.start(section);
+        })();
+    </script>
+</body>
+
+</html>

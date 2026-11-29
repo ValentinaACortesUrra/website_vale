@@ -929,3 +929,64 @@ details.code pre {
     align-items: center;
     flex-wrap: wrap;
 }
+
+/* Awards & grants: three fields in a row (year, month, until) and the logo lines */
+.inline-fields.three {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.inline-fields.three>.form-group,
+.inline-fields.three input,
+.inline-fields.three select {
+    min-width: 0;
+    width: 100%;
+}
+
+@media (max-width: 560px) {
+    .inline-fields.three {
+        grid-template-columns: 1fr;
+    }
+}
+
+.affil-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.affil-rows:empty {
+    display: none;
+}
+
+.affil-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--grey-100);
+    border-radius: 6px;
+    background: var(--off-white);
+}
+
+.affil-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+}
+
+.affil-line input[type="text"] {
+    flex: 1 1 240px;
+}
+
+.affil-thumb {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.form-group .affil-upload {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}

@@ -21,6 +21,7 @@
         { id: 'news', href: './', key: 'nav.news' },
         { id: 'pubs', href: 'publications.html', key: 'nav.pubs' },
         { id: 'teaching', href: 'teaching.html', key: 'nav.teaching' },
+        { id: 'awards', href: 'awards.html', key: 'nav.awards' },
     ];
     const TOKEN_KEY = 'vale-admin-token';
     const LANG_KEY = 'vale-admin-lang';
@@ -98,6 +99,7 @@
             'nav.news': 'News & Media',
             'nav.pubs': 'Publications & presentations',
             'nav.teaching': 'Teaching',
+            'nav.awards': 'Awards & grants',
             'tab.add': 'Add new item',
             'tab.manage': 'Edit or delete',
             'lock.title': 'Enter the access key',
@@ -201,6 +203,7 @@
             'nav.news': 'News & Media',
             'nav.pubs': 'Publicaciones y presentaciones',
             'nav.teaching': 'Docencia',
+            'nav.awards': 'Premios y becas',
             'tab.add': 'Agregar ítem nuevo',
             'tab.manage': 'Editar o eliminar',
             'lock.title': 'Ingresa la clave de acceso',
