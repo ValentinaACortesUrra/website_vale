@@ -23,6 +23,7 @@
         { id: 'teaching', href: 'teaching.html', key: 'nav.teaching' },
         { id: 'awards', href: 'awards.html', key: 'nav.awards' },
         { id: 'leadership', href: 'leadership.html', key: 'nav.leadership' },
+        { id: 'cv', href: 'cv.html', key: 'nav.cv' },
     ];
     const TOKEN_KEY = 'vale-admin-token';
     const LANG_KEY = 'vale-admin-lang';
@@ -102,6 +103,7 @@
             'nav.teaching': 'Teaching',
             'nav.awards': 'Awards & grants',
             'nav.leadership': 'Education & leadership',
+            'nav.cv': 'CV',
             'tab.add': 'Add new item',
             'tab.manage': 'Edit or delete',
             'lock.title': 'Enter the access key',
@@ -207,6 +209,7 @@
             'nav.teaching': 'Docencia',
             'nav.awards': 'Premios y becas',
             'nav.leadership': 'Formación y liderazgo',
+            'nav.cv': 'CV',
             'tab.add': 'Agregar ítem nuevo',
             'tab.manage': 'Editar o eliminar',
             'lock.title': 'Ingresa la clave de acceso',
@@ -515,16 +518,12 @@
     }
 
     // ══════════════════ PAGE SCAFFOLD ══════════════════
-    // The parts every admin page has. The section's own <form id="itemForm"> is moved into place.
-    function buildScaffold(section) {
-        const root = document.getElementById('adminRoot');
-        const form = document.getElementById('itemForm');
-        root.insertAdjacentHTML('afterbegin', `
+    const LANG_SWITCH_HTML = `
       <div class="lang-switch" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="en">English</button>
         <button type="button" data-lang="es">Español</button>
-      </div>
-      <section class="lock" id="lock">
+      </div>`;
+    const LOCK_HTML = `      <section class="lock" id="lock">
         <div class="admin-eyebrow" data-i18n="eyebrow"></div>
         <h1 data-i18n="lock.title"></h1>
         <p class="admin-sub" data-i18n="lock.intro"></p>
@@ -539,9 +538,18 @@
           <button type="submit" class="form-submit" id="unlockBtn" data-i18n="lock.button"></button>
         </form>
       </section>
-      <div id="app" hidden>
+`;
+    const navHtml = current => SECTIONS.map(s => `<a href="${s.href}"${s.id === current ? ' aria-current="page"' : ''} data-i18n="${s.key}"></a>`).join('\n          ');
+
+    // The parts every admin page has. The section's own <form id="itemForm"> is moved into place.
+    function buildScaffold(section) {
+        const root = document.getElementById('adminRoot');
+        const form = document.getElementById('itemForm');
+        root.insertAdjacentHTML('afterbegin', `
+${LANG_SWITCH_HTML}
+${LOCK_HTML}      <div id="app" hidden>
         <nav class="section-nav" data-i18n-aria="nav.aria">
-          ${SECTIONS.map(s => `<a href="${s.href}"${s.id === section.id ? ' aria-current="page"' : ''} data-i18n="${s.key}"></a>`).join('\n          ')}
+          ${navHtml(section.id)}
         </nav>
         <header class="admin-header">
           <div class="admin-eyebrow" data-i18n="eyebrow"></div>
@@ -1158,9 +1166,88 @@
         else { showApp(false); $('f-token').focus(); }
     }
 
+    // ══════════════════ TOOL PAGES ══════════════════
+    // A page that isn't a list editor (for example the CV). It gets the same lock screen, section
+    // switch and language switch; tool.render(ctx) fills #toolRoot once the key is confirmed.
+    function startTool(tool) {
+        I18N = { en: { ...CORE_I18N.en, ...tool.i18n.en }, es: { ...CORE_I18N.es, ...tool.i18n.es } };
+        LISTS = tool.lists || {};
+        const $ = id => document.getElementById(id);
+        const root = $('adminRoot');
+        root.insertAdjacentHTML('afterbegin', `${LANG_SWITCH_HTML}
+${LOCK_HTML}
+      <div id="app" hidden>
+        <nav class="section-nav" data-i18n-aria="nav.aria">
+          ${navHtml(tool.id)}
+        </nav>
+        <header class="admin-header">
+          <div class="admin-eyebrow" data-i18n="eyebrow"></div>
+          <h1 data-i18n="h1"></h1>
+          <p class="admin-sub" data-i18n="intro"></p>
+          <p class="signed-in">
+            <span class="status ok" data-i18n="token.ok"></span>
+            <button type="button" class="link-btn" id="signOut" data-i18n="signOut"></button>
+          </p>
+        </header>
+      </div>`);
+        $('app').append($('toolRoot'));
+        $('toolRoot').hidden = false;
+        const state = { token: '', tokenCheck: null, tokenError: null, siteHtml: null };
+        const ctx = {
+            t, state, $, gh: (...a) => gh(state.token, ...a), friendlyError, get lang() { return lang; },
+            async reload() { state.siteHtml = await gh(state.token, 'GET', `/contents/${REPO.file}?ref=${REPO.branch}`, null, RAW); return state.siteHtml; },
+        };
+        function saveToken() {
+            try {
+                localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY);
+                if (state.token) ($('f-remember').checked ? localStorage : sessionStorage).setItem(TOKEN_KEY, state.token);
+            } catch { }
+        }
+        function renderLockStatus() {
+            const el = $('tokenStatus');
+            const set = (kind, text) => { el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text || ''; el.hidden = !text; };
+            if (state.tokenCheck === 'checking') set('', t('token.checking'));
+            else if (state.tokenCheck === 'empty') set('err', t('token.empty'));
+            else if (state.tokenCheck === 'error') set('err', friendlyError(state.tokenError, false));
+            else set('', '');
+        }
+        const showApp = on => { $('lock').hidden = on; $('app').hidden = !on; };
+        async function unlock(token) {
+            if (!token) { state.tokenCheck = 'empty'; renderLockStatus(); return; }
+            state.tokenCheck = 'checking'; renderLockStatus(); $('unlockBtn').disabled = true;
+            try {
+                await gh(token, 'GET', '');
+                state.token = token;
+                await ctx.reload();
+                state.tokenCheck = 'ok'; saveToken(); showApp(true); tool.render(ctx);
+            } catch (err) {
+                state.tokenCheck = 'error'; state.tokenError = err;
+                if (err instanceof GitHubError && err.status !== 0) { state.token = ''; saveToken(); }
+                showApp(false);
+            } finally { $('unlockBtn').disabled = false; renderLockStatus(); }
+        }
+        document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {
+            lang = b.dataset.lang;
+            try { localStorage.setItem(LANG_KEY, lang); } catch { }
+            applyStaticTexts(); renderLockStatus();
+            if (state.tokenCheck === 'ok' && tool.onLang) tool.onLang(ctx);
+        }));
+        $('lockForm').addEventListener('submit', e => { e.preventDefault(); unlock($('f-token').value.trim()); });
+        $('f-remember').addEventListener('change', () => { if (state.tokenCheck === 'ok') saveToken(); });
+        $('signOut').addEventListener('click', () => {
+            state.token = ''; state.tokenCheck = null; state.siteHtml = null;
+            $('f-token').value = ''; $('f-remember').checked = false;
+            saveToken(); showApp(false); renderLockStatus();
+        });
+        applyStaticTexts();
+        let saved = '';
+        try { saved = localStorage.getItem(TOKEN_KEY) || ''; if (saved) $('f-remember').checked = true; else saved = sessionStorage.getItem(TOKEN_KEY) || ''; } catch { }
+        if (saved) { $('f-token').value = saved; unlock(saved); } else showApp(false);
+    }
+
     // Exposed for the section pages (and for tests).
     window.Admin = {
-        start, t: (...a) => t(...a), escapeHtml, oneLine, stripDot, slugify, parseUrl, isValidIsoDate, isFutureDate,
+        start, startTool, t: (...a) => t(...a), escapeHtml, oneLine, stripDot, slugify, parseUrl, isValidIsoDate, isFutureDate,
         addDays, formatDateEn, formatDateUi: iso => formatDateUi(iso), parseTags, parseHtmlElement, cardSignature, normNl,
         locateItems, findItem, findInsertion, removeItemText, applyChange, setLists: l => { LISTS = l; },
         MarkerError, ConflictError, NothingChangedError, REPO,

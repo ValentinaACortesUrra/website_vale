@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>CV · Website admin</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <style>
+        /* ── The tool: settings on the left, the CV (an A4 sheet) on the right ── */
+        .cv-tool {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 36px;
+            align-items: start;
+            margin-top: 28px;
+        }
+
+        .cv-controls {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow: auto;
+            padding-right: 6px;
+        }
+
+        .cv-controls .step-title {
+            margin-top: 26px;
+        }
+
+        .cv-controls .hint {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--grey-500);
+            line-height: 1.55;
+            margin-top: 6px;
+        }
+
+        .cv-option {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 0.9rem;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .cv-option input {
+            accent-color: var(--terracotta);
+            width: 16px;
+            height: 16px;
+        }
+
+        .cv-sec {
+            border: 1px solid var(--grey-100);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background: var(--off-white);
+        }
+
+        .cv-sec.off {
+            opacity: 0.55;
+        }
+
+        .cv-sec-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+        }
+
+        .cv-sec-head label {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .cv-sec-head input {
+            accent-color: var(--terracotta);
+        }
+
+        .cv-move {
+            background: none;
+            border: 1px solid var(--grey-100);
+            border-radius: 4px;
+            width: 26px;
+            height: 24px;
+            cursor: pointer;
+            color: var(--grey-500);
+            font-size: 0.8rem;
+        }
+
+        .cv-move:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .cv-sec details {
+            padding: 0 10px 8px 32px;
+            font-size: 0.8rem;
+            color: var(--grey-500);
+        }
+
+        .cv-sec summary {
+            cursor: pointer;
+        }
+
+        .cv-sec details label {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+            margin: 5px 0;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .cv-sec details input {
+            margin-top: 2px;
+            accent-color: var(--terracotta);
+            flex-shrink: 0;
+        }
+
+        .cv-edited {
+            font-size: 0.8rem;
+            color: #9a5b12;
+            margin-top: 8px;
+        }
+
+        .cv-stage {
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+
+        /* ── The CV itself ── */
+        .cv-paper {
+            width: 210mm;
+            min-height: 297mm;
+            box-sizing: border-box;
+            padding: 16mm 18mm;
+            margin: 0 auto;
+            background: #fff;
+            color: #222;
+            box-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
+            font-family: var(--sans);
+            font-size: 9.5pt;
+            line-height: 1.45;
+        }
+
+        .cv-paper [data-k] {
+            outline: none;
+            border-radius: 2px;
+        }
+
+        .cv-paper [data-k]:hover {
+            box-shadow: 0 0 0 2px rgba(184, 92, 62, 0.15);
+        }
+
+        .cv-paper [data-k]:focus {
+            box-shadow: 0 0 0 2px rgba(184, 92, 62, 0.45);
+        }
+
+        .cv-paper [data-k].edited {
+            background: #fff7e6;
+        }
+
+        .cv-head {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            border-bottom: 1.5px solid var(--terracotta);
+            padding-bottom: 10px;
+            margin-bottom: 4px;
+        }
+
+        .cv-head img {
+            width: 26mm;
+            height: 26mm;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .cv-name {
+            font-family: var(--serif);
+            font-size: 22pt;
+            line-height: 1.1;
+            color: #111;
+        }
+
+        .cv-sub {
+            font-size: 10.5pt;
+            color: var(--terracotta);
+            margin-top: 2px;
+        }
+
+        .cv-affil,
+        .cv-contact {
+            font-size: 8.5pt;
+            color: #555;
+            margin-top: 3px;
+        }
+
+        .cv-paper h2 {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: 13.5pt;
+            color: #111;
+            margin: 16px 0 4px;
+            padding-bottom: 2px;
+            border-bottom: 0.5px solid #ccc;
+            break-after: avoid;
+        }
+
+        .cv-paper h3 {
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--terracotta);
+            font-weight: 500;
+            margin: 10px 0 2px;
+            break-after: avoid;
+        }
+
+        .cv-e {
+            display: grid;
+            grid-template-columns: 24mm 1fr;
+            gap: 4mm;
+            padding: 3px 0;
+            break-inside: avoid;
+        }
+
+        .cv-e-year {
+            color: var(--terracotta);
+            font-weight: 500;
+            font-size: 8.5pt;
+            padding-top: 1px;
+        }
+
+        .cv-e-body .t {
+            font-weight: 500;
+            color: #111;
+        }
+
+        .cv-e-body .m {
+            color: #555;
+        }
+
+        .cv-e-body .d {
+            color: #555;
+            margin-top: 2px;
+        }
+
+        .cv-e-body strong {
+            font-weight: 600;
+            color: #111;
+        }
+
+        .cv-e-body a,
+        .cv-contact a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .cv-inline {
+            padding: 3px 0;
+            color: #555;
+        }
+
+        .cv-inline strong {
+            font-weight: 500;
+            color: #222;
+        }
+
+        .cv-foot {
+            margin-top: 18px;
+            font-size: 7.5pt;
+            color: #999;
+            text-align: right;
+        }
+
+        @media (max-width: 1100px) {
+            .cv-tool {
+                grid-template-columns: 1fr;
+            }
+
+            .cv-controls {
+                position: static;
+                max-height: none;
+            }
+        }
+
+        /* ── Printing (Download PDF): only the CV, on A4 ── */
+        @page {
+            size: A4;
+            margin: 14mm 16mm;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+            }
+
+            .admin-wrap {
+                padding: 0 !important;
+                max-width: none !important;
+            }
+
+            .lang-switch,
+            #lock,
+            .section-nav,
+            .admin-header,
+            .cv-controls {
+                display: none !important;
+            }
+
+            .cv-tool {
+                display: block;
+                margin: 0;
+            }
+
+            .cv-stage {
+                overflow: visible;
+                padding: 0;
+            }
+
+            .cv-paper {
+                width: auto;
+                min-height: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .cv-paper [data-k].edited {
+                background: none;
+            }
+
+            .cv-paper [data-k]:hover,
+            .cv-paper [data-k]:focus {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-wrap" id="adminRoot">
+        <div id="toolRoot" hidden>
+            <div class="cv-tool">
+                <aside class="cv-controls">
+                    <button type="button" class="form-submit" id="printBtn" data-i18n="print"></button>
+                    <span class="hint" data-i18n="print.hint"></span>
+
+                    <h2 class="step-title" data-i18n="opts.title"></h2>
+                    <label class="cv-option"><input type="checkbox" id="optDetails" /> <span
+                            data-i18n="opts.details"></span></label>
+                    <label class="cv-option"><input type="checkbox" id="optPhoto" /> <span
+                            data-i18n="opts.photo"></span></label>
+                    <span class="hint" data-i18n="opts.edit"></span>
+                    <p class="cv-edited" id="editedNote" hidden></p>
+
+                    <h2 class="step-title" data-i18n="secs.title"></h2>
+                    <span class="hint" data-i18n="secs.hint"></span>
+                    <div id="sectionList" style="margin-top: 10px;"></div>
+
+                    <p style="margin-top: 18px;"><button type="button" class="link-btn" id="reloadBtn"
+                            data-i18n="reload"></button></p>
+                    <p style="margin-top: 8px;"><button type="button" class="link-btn" id="resetBtn"
+                            data-i18n="reset"></button></p>
+                    <p class="status" id="toolStatus" hidden></p>
+                </aside>
+                <div class="cv-stage">
+                    <div class="cv-paper" id="paper"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-core.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            const { escapeHtml, oneLine, parseHtmlElement, locateItems, cardSignature } = Admin;
+            const t = (...a) => Admin.t(...a);
+            const $ = id => document.getElementById(id);
+            const SETTINGS_KEY = 'vale-admin-cv-v1';
+            const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+            // ══════════════════ WHERE THE CONTENT COMES FROM (the lists on the website) ══════════════════
+            const L = (marker, label) => ({ marker, label, sortKey: () => null });
+            const lists = {
+                education: L('EDUCATION', 'Education'), articles: L('PUB-ARTICLES', 'Journal articles'), books: L('PUB-BOOKS', 'Books & chapters'),
+                papers: L('PUB-PAPERS', 'Conference papers'), presentations: L('PRESENTATIONS', 'Conference presentations'),
+                courses: L('TEACH-COURSES', 'Courses'), guest: L('TEACH-GUEST', 'Guest lectures'), supervision: L('TEACH-SUPERVISION', 'Supervision'),
+                awards: L('AWARDS', 'Grants & awards'), editorial: L('JOURNAL-EDITORIAL', 'Editorial roles'), reviewer: L('JOURNAL-REVIEWER', 'Peer reviewer'),
+                leadership: L('LEADERSHIP', 'Leadership'),
+            };
+
+            // The CV's sections, in their default order. Titles are in English, like the website.
+            const SECTIONS = [
+                { id: 'positions', list: 'education', title: 'Academic positions', only: el => isJob(el), render: renderCvItem },
+                { id: 'education', list: 'education', title: 'Education', only: el => !isJob(el), render: renderCvItem },
+                { id: 'articles', list: 'articles', group: 'Publications', title: 'Journal articles', render: renderCard },
+                { id: 'books', list: 'books', group: 'Publications', title: 'Books & chapters', render: renderCard },
+                { id: 'papers', list: 'papers', group: 'Publications', title: 'Conference papers', render: renderCard },
+                { id: 'presentations', list: 'presentations', title: 'Conference presentations', render: renderCard },
+                { id: 'awards', list: 'awards', title: 'Grants & awards', render: renderAward },
+                { id: 'courses', list: 'courses', group: 'Teaching', title: 'Courses', render: renderCourse },
+                { id: 'guest', list: 'guest', group: 'Teaching', title: 'Guest lectures', render: renderCourse },
+                { id: 'supervision', list: 'supervision', group: 'Teaching', title: 'Master and PhD supervision', render: renderSupervision },
+                { id: 'editorial', list: 'editorial', group: 'Journal activities', title: 'Editorial roles', render: renderEditorial },
+                { id: 'reviewer', list: 'reviewer', group: 'Journal activities', title: 'Peer reviewer', inline: true, render: renderReviewer },
+                { id: 'leadership', list: 'leadership', title: 'Academic leadership & knowledge exchange', render: renderCvItem },
+            ];
+
+            // ══════════════════ TURNING WEBSITE ITEMS INTO CV ENTRIES ══════════════════
+            // Keeps only simple formatting (bold, italics, quotes, links); everything else becomes plain text.
+            function clean(node) {
+                let out = '';
+                for (const n of node.childNodes) {
+                    if (n.nodeType === 3) { out += escapeHtml(n.textContent); continue; }
+                    if (n.nodeType !== 1) continue;
+                    const tag = n.tagName.toLowerCase();
+                    if (['svg', 'meta', 'script', 'style', 'img', 'iframe'].includes(tag)) continue;
+                    if (tag === 'br') { out += '<br>'; continue; }
+                    const inner = clean(n);
+                    if (['strong', 'b', 'em', 'i', 'cite', 'sup', 'sub'].includes(tag)) out += `<${tag}>${inner}</${tag}>`;
+                    else if (tag === 'a' && /^(https?:|mailto:)/.test(n.getAttribute('href') || '')) out += `<a href="${escapeHtml(n.getAttribute('href'))}">${inner}</a>`;
+                    else out += inner;
+                }
+                return out;
+            }
+            const tidy = html => html.replace(/\s+/g, ' ').replace(/\s*<br>\s*/g, '<br>').trim();
+            const lines = html => tidy(html).split('<br>').map(s => s.trim()).filter(s => s && !/^[.,;:·\s]*$/.test(s.replace(/<[^>]+>/g, '')));
+            const text = (el, sel) => { const e = sel ? el.querySelector(sel) : el; return e ? oneLine(e.textContent) : ''; };
+
+            // The website's date labels ("upcoming", "To be presented at" → "Presented at"), applied as on the site today.
+            function applyDateLabels(el) {
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+                el.querySelectorAll('.upcoming-label[data-upcoming-until]').forEach(e => { const d = parse(e.dataset.upcomingUntil); if (d && today >= d) e.remove(); });
+                el.querySelectorAll('[data-switch-on]').forEach(e => { const d = parse(e.dataset.switchOn); if (d && today >= d) e.textContent = e.dataset.switchText || ''; });
+            }
+
+            const isJob = el => (el.querySelector('.cv-org') || { getAttribute: () => '' }).getAttribute('itemprop') === 'worksFor';
+            const descs = parts => parts.length ? `<div class="d">${parts.join('<br>')}</div>` : '';
+
+            function renderCard(el) {   // publications and presentations
+                const meta = el.querySelector('.card-meta');
+                if (meta) meta.querySelectorAll('a').forEach(a => { if (!/^DOI\b/i.test(oneLine(a.textContent))) a.remove(); });   // keep the DOI, drop "Physical"/"Online" links
+                const ls = meta ? lines(clean(meta)) : [];
+                return { year: text(el, '.card-year'), body: `<span class="t">${tidy(clean(el.querySelector('.card-title') || document.createElement('i')))}</span>${ls.length ? '<br><span class="m">' + ls.join('<br>') + '</span>' : ''}` };
+            }
+            function renderCourse(el) {
+                const title = el.querySelector('.course-title'), role = el.querySelector('.course-role');
+                el.querySelectorAll('.course-responsible').forEach(r => r.before(' '));   // on the site the gap comes from styling
+                const inst = el.querySelector('.course-institution');
+                const m = [text(el, '.course-level'), inst ? oneLine(inst.textContent) : ''].filter(Boolean).join(' · ');
+                return { year: text(el, '.course-year'), body: `<span class="t">${tidy(clean(title || document.createElement('i')))}</span><br><span class="m">${escapeHtml(m)}${role ? '<br>' + tidy(clean(role)) : ''}</span>` };
+            }
+            function renderSupervision(el) {
+                const theme = text(el, '.course-theme');
+                return { year: text(el, '.course-year'), body: `<span class="t">${escapeHtml(text(el, '.course-title'))}</span><br><span class="m">${escapeHtml([text(el, '.course-level'), text(el, '.course-role')].filter(Boolean).join(' · '))}${theme ? '<br>' + escapeHtml(theme) : ''}</span>` };
+            }
+            function renderAward(el, opts) {
+                const desc = el.querySelector('.award-desc');
+                return { year: text(el, '.award-year'), body: `<span class="t">${escapeHtml(text(el, '.award-title'))}</span><br><span class="m">${escapeHtml(text(el, '.award-org'))}</span>${opts.details && desc ? descs([tidy(clean(desc))]) : ''}` };
+            }
+            function renderCvItem(el, opts) {   // education, positions, leadership
+                const ds = [...el.querySelectorAll('.cv-desc')].map(p => tidy(clean(p))).filter(Boolean);
+                return { year: text(el, '.cv-year'), body: `<span class="t">${escapeHtml(text(el, '.cv-title'))}</span><br><span class="m">${tidy(clean(el.querySelector('.cv-org') || document.createElement('i')))}</span>${opts.details ? descs(ds) : ''}` };
+            }
+            function renderEditorial(el) { return { year: '', body: tidy(clean(el)) }; }
+            function renderReviewer(el) { return { year: '', body: tidy(clean(el)) }; }
+
+            // All entries of a section, read from the current website file.
+            function entriesOf(sec, html, opts) {
+                const items = locateItems(html, sec.list).items;
+                const out = [];
+                for (const it of items) {
+                    const el = parseHtmlElement(it.html);
+                    if (!el || (sec.only && !sec.only(el))) continue;
+                    applyDateLabels(el);
+                    const id = sec.id + ':' + hash(cardSignature(it.html));
+                    const e = sec.render(el, opts);
+                    const plain = parseHtmlElement(`<div>${e.body}</div>`);
+                    out.push({ id, ...e, label: `${e.year ? e.year + ' · ' : ''}${oneLine(plain ? plain.textContent : '').slice(0, 70)}` });
+                }
+                return out;
+            }
+            function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+
+            // ══════════════════ SETTINGS (kept in this browser) ══════════════════
+            const defaults = () => ({ order: SECTIONS.map(s => s.id), off: [], hidden: [], details: true, photo: false, edits: {} });
+            function loadSettings() {
+                let s;
+                try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch { }
+                s = { ...defaults(), ...(s || {}) };
+                const known = SECTIONS.map(x => x.id);
+                s.order = s.order.filter(id => known.includes(id)).concat(known.filter(id => !s.order.includes(id)));
+                return s;
+            }
+            let S = loadSettings();
+            const save = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(S)); } catch { } };
+
+            // ══════════════════ DRAWING THE CV ══════════════════
+            let ctx = null, model = null;
+
+            function header(doc) {
+                const name = text(doc, '.sidebar-name') || 'Valentina Cortés-Urra';
+                const affilEl = doc.querySelector('.sidebar-affil');
+                const affil = affilEl ? lines(clean(affilEl)).join(', ') : '';
+                const mails = [...doc.querySelectorAll('.sidebar-links a[href^="mailto:"]')].map(a => a.getAttribute('href').slice(7));
+                const orcid = doc.querySelector('.sidebar-links a[href*="orcid.org"]');
+                const contact = [
+                    ...mails.map(m => `<a href="mailto:${escapeHtml(m)}">${escapeHtml(m)}</a>`),
+                    orcid ? `ORCID <a href="${escapeHtml(orcid.getAttribute('href'))}">${escapeHtml(orcid.getAttribute('href').replace(/^https?:\/\/(www\.)?orcid\.org\//, ''))}</a>` : '',
+                    '<a href="https://valentinacortes-urra.org">valentinacortes-urra.org</a>',
+                ].filter(Boolean).join(' · ');
+                const photo = doc.querySelector('.profile-photo-wrap img');
+                return { name: escapeHtml(name), sub: escapeHtml(text(doc, '.sidebar-title')), affil, contact, photo: photo ? photo.getAttribute('src') : null };
+            }
+
+            function buildModel() {
+                const html = ctx.state.siteHtml;
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const opts = { details: S.details };
+                const sections = {};
+                for (const sec of SECTIONS) {
+                    try { sections[sec.id] = { ...sec, entries: entriesOf(sec, html, opts) }; }
+                    catch { sections[sec.id] = { ...sec, entries: [], error: true }; }
+                }
+                model = { head: header(doc), sections };
+            }
+
+            // An editable block: shows the saved text change if there is one.
+            const editable = (k, html, tag = 'div', cls = '') => {
+                const has = Object.prototype.hasOwnProperty.call(S.edits, k);
+                return `<${tag} class="${cls}${has ? ' edited' : ''}" data-k="${escapeHtml(k)}" contenteditable="true" spellcheck="true">${has ? S.edits[k] : html}</${tag}>`;
+            };
+
+            function renderPaper() {
+                const h = model.head;
+                const out = [];
+                out.push(`<div class="cv-head">${S.photo && h.photo ? `<img src="../${escapeHtml(h.photo)}" alt="" />` : ''}<div>`,
+                    editable('head:name', h.name, 'div', 'cv-name'), editable('head:sub', h.sub, 'div', 'cv-sub'),
+                    editable('head:affil', h.affil, 'div', 'cv-affil'), editable('head:contact', h.contact, 'div', 'cv-contact'), `</div></div>`);
+                let lastGroup = null;
+                for (const id of S.order) {
+                    const sec = model.sections[id];
+                    if (!sec || S.off.includes(id)) continue;
+                    const entries = sec.entries.filter(e => !S.hidden.includes(e.id));
+                    if (!entries.length) continue;
+                    if (sec.group) {
+                        if (sec.group !== lastGroup) out.push(editable('group:' + sec.group, escapeHtml(sec.group), 'h2'));
+                        out.push(editable('title:' + id, escapeHtml(sec.title), 'h3'));
+                    } else out.push(editable('title:' + id, escapeHtml(sec.title), 'h2'));
+                    lastGroup = sec.group || null;
+                    if (sec.inline) out.push(editable('inline:' + id, entries.map(e => e.body).join('; ') + '.', 'div', 'cv-inline'));
+                    else for (const e of entries) {
+                        out.push(`<div class="cv-e">${editable('y:' + e.id, e.year, 'div', 'cv-e-year')}${editable('b:' + e.id + (S.details ? '' : ':short'), e.body, 'div', 'cv-e-body')}</div>`);
+                    }
+                }
+                const now = new Date();
+                out.push(editable('foot', `Last updated: ${MONTHS[now.getMonth()]} ${now.getFullYear()}`, 'div', 'cv-foot'));
+                $('paper').innerHTML = out.join('\n');
+                const n = Object.keys(S.edits).length;
+                $('editedNote').hidden = !n;
+                $('editedNote').textContent = t('edited', { n });
+            }
+
+            function renderControls() {
+                $('optDetails').checked = S.details; $('optPhoto').checked = S.photo;
+                const box = $('sectionList');
+                box.innerHTML = '';
+                S.order.forEach((id, i) => {
+                    const sec = model.sections[id];
+                    const wrap = document.createElement('div');
+                    wrap.className = 'cv-sec' + (S.off.includes(id) ? ' off' : '');
+                    const head = document.createElement('div'); head.className = 'cv-sec-head';
+                    const lab = document.createElement('label');
+                    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !S.off.includes(id);
+                    cb.addEventListener('change', () => { S.off = cb.checked ? S.off.filter(x => x !== id) : [...S.off, id]; changed(); });
+                    lab.append(cb, ' ' + (sec.group ? sec.group + ' → ' : '') + sec.title);
+                    const up = document.createElement('button'); up.type = 'button'; up.className = 'cv-move'; up.textContent = '↑'; up.title = t('up'); up.disabled = i === 0;
+                    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'cv-move'; dn.textContent = '↓'; dn.title = t('down'); dn.disabled = i === S.order.length - 1;
+                    const move = d => { const o = S.order.slice();[o[i], o[i + d]] = [o[i + d], o[i]]; S.order = o; changed(); };
+                    up.addEventListener('click', () => move(-1)); dn.addEventListener('click', () => move(1));
+                    head.append(lab, up, dn);
+                    wrap.append(head);
+                    if (sec.error) {
+                        const p = document.createElement('details'); p.textContent = t('secError'); wrap.append(p);
+                    } else if (sec.entries.length) {
+                        const det = document.createElement('details');
+                        det.open = openSecs.has(id);
+                        det.addEventListener('toggle', () => { det.open ? openSecs.add(id) : openSecs.delete(id); });
+                        const shown = sec.entries.filter(e => !S.hidden.includes(e.id)).length;
+                        const sum = document.createElement('summary'); sum.textContent = t('items', { n: shown, total: sec.entries.length });
+                        det.append(sum);
+                        for (const e of sec.entries) {
+                            const l = document.createElement('label');
+                            const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !S.hidden.includes(e.id);
+                            c.addEventListener('change', () => { S.hidden = c.checked ? S.hidden.filter(x => x !== e.id) : [...S.hidden, e.id]; changed(); });
+                            l.append(c, e.label);
+                            det.append(l);
+                        }
+                        wrap.append(det);
+                    }
+                    box.append(wrap);
+                });
+            }
+            const openSecs = new Set();
+
+            function changed() { save(); renderControls(); renderPaper(); }
+            function rebuild() { buildModel(); renderControls(); renderPaper(); }
+
+            function setStatus(kind, msg) { const el = $('toolStatus'); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = msg || ''; el.hidden = !msg; }
+
+            // ══════════════════ EVENTS ══════════════════
+            // Text typed in the CV is remembered per block (in this browser), and only used for the CV.
+            $('paper').addEventListener('input', e => {
+                const blk = e.target.closest('[data-k]');
+                if (!blk) return;
+                S.edits[blk.dataset.k] = blk.innerHTML;
+                blk.classList.add('edited');
+                save();
+                const n = Object.keys(S.edits).length;
+                $('editedNote').hidden = !n; $('editedNote').textContent = t('edited', { n });
+            });
+            $('paper').addEventListener('paste', e => {   // paste as plain text, so no outside formatting sneaks in
+                e.preventDefault();
+                const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+                document.execCommand('insertText', false, txt);
+            });
+            $('optDetails').addEventListener('change', e => { S.details = e.target.checked; save(); rebuild(); });
+            $('optPhoto').addEventListener('change', e => { S.photo = e.target.checked; changed(); });
+            $('printBtn').addEventListener('click', () => {
+                const now = new Date();
+                const before = document.title;
+                document.title = `CV Valentina Cortés-Urra - ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;   // the suggested PDF file name
+                const restore = () => { document.title = before; window.removeEventListener('afterprint', restore); };
+                window.addEventListener('afterprint', restore);
+                window.print();
+                setTimeout(restore, 1000);
+            });
+            $('reloadBtn').addEventListener('click', async () => {
+                setStatus('', t('reloading'));
+                try { await ctx.reload(); rebuild(); setStatus('ok', t('reloaded')); }
+                catch (err) { setStatus('err', ctx.friendlyError(err, false)); }
+            });
+            $('resetBtn').addEventListener('click', () => {
+                if (!confirm(t('reset.confirm'))) return;
+                S = defaults(); save(); rebuild();
+            });
+
+            // ══════════════════ START ══════════════════
+            Admin.startTool({
+                id: 'cv',
+                lists,
+                i18n: {
+                    en: {
+                        docTitle: 'CV · Website admin',
+                        h1: 'CV',
+                        intro: 'A CV made automatically from everything on the website. Choose what to include, change the order, correct any text right in the CV, and download it as a PDF. Nothing here changes the website.',
+                        print: 'Download PDF',
+                        'print.hint': 'In the window that opens, choose “Save as PDF” as the printer (on a Mac: the PDF button at the bottom left).',
+                        'opts.title': 'Options',
+                        'opts.details': 'Include descriptions (education, grants, leadership)',
+                        'opts.photo': 'Show profile photo',
+                        'opts.edit': 'To correct or shorten a text, just click in the CV and type. Your changes are remembered in this browser (highlighted in yellow here, not in the PDF). They only change the CV, not the website.',
+                        edited: '{n} text change(s) in the CV. Use “Start over” below to undo them.',
+                        'secs.title': 'Sections',
+                        'secs.hint': 'Tick what to include, and use the arrows to change the order. Open “items” to leave out single items.',
+                        items: 'Items: {n} of {total}',
+                        secError: 'This list couldn\'t be read from the website.',
+                        up: 'Move up', down: 'Move down',
+                        reload: 'Get the latest version of the website',
+                        reloading: 'Reading the website…',
+                        reloaded: '✓ Up to date with the website.',
+                        reset: 'Start over (undo all choices and text changes)',
+                        'reset.confirm': 'Undo all your choices and text changes in the CV?',
+                    },
+                    es: {
+                        docTitle: 'CV · Administración del sitio',
+                        h1: 'CV',
+                        intro: 'Un CV generado automáticamente con todo lo que hay en el sitio web. Elige qué incluir, cambia el orden, corrige cualquier texto directamente en el CV y descárgalo como PDF. Nada de lo que hagas aquí cambia el sitio web.',
+                        print: 'Descargar PDF',
+                        'print.hint': 'En la ventana que se abre, elige “Guardar como PDF” como impresora (en Mac: el botón PDF abajo a la izquierda).',
+                        'opts.title': 'Opciones',
+                        'opts.details': 'Incluir descripciones (formación, becas, liderazgo)',
+                        'opts.photo': 'Mostrar foto de perfil',
+                        'opts.edit': 'Para corregir o acortar un texto, haz clic en el CV y escribe. Tus cambios se recuerdan en este navegador (aquí se marcan en amarillo, en el PDF no). Solo cambian el CV, no el sitio web. Recuerda que el CV está en inglés.',
+                        edited: '{n} cambio(s) de texto en el CV. Usa “Empezar de nuevo” abajo para deshacerlos.',
+                        'secs.title': 'Secciones',
+                        'secs.hint': 'Marca lo que quieres incluir y usa las flechas para cambiar el orden. Abre “ítems” para dejar fuera ítems sueltos.',
+                        items: 'Ítems: {n} de {total}',
+                        secError: 'No se pudo leer esta lista del sitio web.',
+                        up: 'Subir', down: 'Bajar',
+                        reload: 'Traer la versión más reciente del sitio web',
+                        reloading: 'Leyendo el sitio web…',
+                        reloaded: '✓ Actualizado con el sitio web.',
+                        reset: 'Empezar de nuevo (deshacer todas las opciones y cambios de texto)',
+                        'reset.confirm': '¿Deshacer todas tus opciones y cambios de texto en el CV?',
+                    },
+                },
+                render(c) { ctx = c; rebuild(); },
+                onLang() { renderControls(); if ($('editedNote').textContent) $('editedNote').textContent = t('edited', { n: Object.keys(S.edits).length }); },
+            });
+
+            // for tests
+            window.CvTool = { SECTIONS, clean, get settings() { return S; }, get model() { return model; } };
+        })();
+    </script>
+</body>
+
+</html>

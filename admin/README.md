@@ -14,6 +14,7 @@ like the rest of the site and saves changes straight to this repository through 
 | `teaching.html` | **Teaching**: courses, guest lectures, supervision. TU/e quarter helper, automatic "upcoming" labels. |
 | `awards.html` | **Awards & grants**: one list (Grants & Fellowships). Each item can have several logo lines ("Awarded by …", "Used at …", or own text); a logo is picked from the ones already on the site or uploaded (resized to max. 192 px, saved as PNG in `assets/logos/`). Logos are never deleted automatically, because they are shared. |
 | `leadership.html` | **Education & leadership** (the site's whole Education & Leadership page): education (degrees and positions; a thesis title is shown in quotes and italics, an optional link on its own line), editorial roles, peer-review journals, and academic leadership & knowledge exchange. Journals have no date: new ones go at the bottom, edits keep their place. |
+| `cv.html` | **CV** (admin only; the public `../cv.html` is left as is): builds a printable A4 CV from the lists in `index.html` (the same markers). Sections can be switched off and reordered, single items left out, and any text corrected right in the CV; these choices and text changes are kept in the browser (`localStorage`) and never change the website. "Download PDF" uses the browser's print dialog (Save as PDF), so the text in the PDF stays selectable and links keep working. Uses `Admin.startTool` (lock screen + section switch, without the add/edit/delete parts). |
 
 ## How it works
 
